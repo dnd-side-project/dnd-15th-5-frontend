@@ -46,12 +46,13 @@ export default function ImageChangeSheet({
           <h2
             id={titleId}
             data-image-change-title
+            data-analytics-public=""
             tabIndex={-1}
             className="text-title-01-bold text-neutral-700 outline-none"
           >
             이미지 변경
           </h2>
-          <div className="mt-6 flex flex-col gap-4">
+          <div data-analytics-public="" className="mt-6 flex flex-col gap-4">
             {actions.map(({ label, Icon, onSelect }) => (
               <button
                 key={label}
@@ -72,6 +73,7 @@ export default function ImageChangeSheet({
             ))}
           </div>
           <Button
+            data-analytics-public=""
             onClick={() => close()}
             className="mt-8 bg-neutral-400 text-neutral-00 hover:bg-neutral-500"
           >

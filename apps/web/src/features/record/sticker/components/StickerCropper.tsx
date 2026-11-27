@@ -134,12 +134,16 @@ export default function StickerCropper({
             </div>
           </div>
         </div>
-        <p className="mt-5 shrink-0 text-center text-body-02-regular text-neutral-500">
+        <p
+          data-analytics-public=""
+          className="mt-5 shrink-0 text-center text-body-02-regular text-neutral-500"
+        >
           {isCropping ? '사진을 자르고 있어요' : '모서리를 드래그하여 자르기'}
         </p>
       </div>
       <div className="grid shrink-0 grid-cols-2 gap-3 px-4 pt-8 pb-[max(32px,env(safe-area-inset-bottom))]">
         <Button
+          data-analytics-public=""
           onClick={onReselect}
           disabled={isCropping}
           className="bg-neutral-600 hover:bg-neutral-500 active:bg-neutral-700"
@@ -147,6 +151,7 @@ export default function StickerCropper({
           사진 다시 고르기
         </Button>
         <Button
+          data-analytics-public=""
           onClick={() => onConfirm(crop)}
           disabled={!ratio || isCropping}
           isLoading={isCropping}

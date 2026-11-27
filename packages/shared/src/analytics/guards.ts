@@ -1,5 +1,6 @@
 import { SPENDING_CATEGORIES } from '../common/constants';
 
+import { isAnalyticsCampaign } from './campaign';
 import { ANALYTICS_SCREEN_NAMES } from './constants';
 
 import type {
@@ -42,6 +43,11 @@ const session = { record_session_id: isSessionId };
 const duration = { ...session, duration_sec: isNonNegativeNumber };
 
 const EVENT_SCHEMAS: Record<AnalyticsEventName, Record<string, Validator>> = {
+  campaign_opened: {
+    source: (value) => typeof value === 'string',
+    medium: (value) => typeof value === 'string',
+    campaign: (value) => typeof value === 'string',
+  },
   app_opened: {},
   signup_completed: {},
   login: {},
@@ -94,6 +100,7 @@ export const isNativeAnalyticsEvent = (value: unknown): value is NativeAnalytics
   if (Object.keys(value).some((key) => key !== 'eventName' && key !== 'properties')) return false;
   const schema = EVENT_SCHEMAS[value.eventName as AnalyticsEventName];
   const properties = value.properties ?? {};
+  if (value.eventName === 'campaign_opened' && !isAnalyticsCampaign(properties)) return false;
   if (!isObject(properties) || value.properties === null) return false;
   return (
     Object.keys(properties).every((key) => Object.hasOwn(schema, key)) &&

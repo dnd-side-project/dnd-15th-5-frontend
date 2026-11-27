@@ -1,3 +1,4 @@
+import type { AnalyticsCampaign } from './campaign';
 import type { ANALYTICS_SCREEN_NAMES } from './constants';
 import type { SPENDING_CATEGORIES } from '../common/constants';
 
@@ -21,6 +22,7 @@ type RecordDurationProperties = RecordSessionProperties & { duration_sec: number
 
 /** 자유 입력값과 URL 대신 정해진 코드와 집계값만 전달한다. */
 export type AnalyticsEventProperties = {
+  campaign_opened: AnalyticsCampaign;
   app_opened: undefined;
   signup_completed: undefined;
   login: undefined;

@@ -16,7 +16,7 @@ export default function MyPageProfileSection({
   onEdit,
 }: MyPageProfileSectionProps) {
   return (
-    <section className="shrink-0 pb-7" aria-labelledby="my-page-nickname">
+    <section data-analytics-public="" className="shrink-0 pb-7" aria-labelledby="my-page-nickname">
       <div className="px-4 pt-4 pb-5">
         <BackButton onClick={onBack} className="mt-0" />
       </div>
@@ -25,6 +25,7 @@ export default function MyPageProfileSection({
         <button
           type="button"
           aria-label="프로필 수정"
+          data-analytics-public=""
           onClick={onEdit}
           className="relative size-25 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
         >
@@ -36,7 +37,7 @@ export default function MyPageProfileSection({
         <h1
           id="my-page-nickname"
           className="text-title-02-semibold text-neutral-700"
-          data-mp-mask=""
+          data-analytics-public=""
         >
           {nickname || '닉네임'}
         </h1>

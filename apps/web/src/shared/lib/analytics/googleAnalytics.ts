@@ -7,6 +7,7 @@ import {
 import { isNativeApp, notifyNative } from '@/shared/lib/bridge';
 import { GA_MEASUREMENT_ID } from '@/shared/lib/env';
 
+import { getCurrentAnalyticsCampaign } from './campaignAttribution';
 import { isAnalyticsCollectionEnabled } from './collectionPolicy';
 
 import type { AnalyticsCommand } from '@chapchap/shared/analytics';
@@ -37,7 +38,15 @@ export const initializeGoogleAnalytics = () => {
       ad_personalization: 'denied',
     });
     tag('js', new Date());
+    const campaign = getCurrentAnalyticsCampaign();
     tag('config', GA_MEASUREMENT_ID, {
+      ...(campaign
+        ? {
+            campaign_source: campaign.source,
+            campaign_medium: campaign.medium,
+            campaign_name: campaign.campaign,
+          }
+        : {}),
       send_page_view: false,
       allow_google_signals: false,
       allow_ad_personalization_signals: false,

@@ -2,7 +2,7 @@
 import mixpanel from 'mixpanel-browser';
 
 import { sanitizeMixpanelPayload } from './mixpanelPrivacy';
-import { REPLAY_BLOCK_SELECTOR } from './replayPolicy';
+import { REPLAY_BLOCK_SELECTOR, REPLAY_UNMASK_TEXT_SELECTOR } from './replayPolicy';
 
 /** 실제 SDK의 rrweb 스냅샷과 전송 본문을 사용하되 모든 네트워크는 가짜 응답으로 대체한다. */
 it('실제 Replay 스냅샷에 사진 URL·입력·소비 내역·지도·접근성 개인정보가 남지 않는다', async () => {
@@ -16,10 +16,22 @@ it('실제 Replay 스냅샷에 사진 URL·입력·소비 내역·지도·접근
   window.fetch = fetchMock as unknown as typeof fetch;
   const xhr = jest.spyOn(XMLHttpRequest.prototype, 'send').mockImplementation(() => {});
   document.body.innerHTML = `<main>
-    <p>PRIVATE_TEXT</p><input value="PRIVATE_INPUT">
+    <p>PRIVATE_TEXT</p>
+    <form data-analytics-public aria-label="소비정보">
+      <label>금액<span data-analytics-public aria-hidden="true">금액을 입력해주세요</span><input value="PRIVATE_INPUT"></label>
+      <span data-analytics-public aria-hidden="true">기록을 남겨주세요</span><textarea>PRIVATE_MEMO</textarea>
+      <button data-analytics-private aria-label="PRIVATE_DATE">PRIVATE_DATE</button>
+      <div data-mp-mask class="preserved-selected-shop">PRIVATE_SELECTED_SHOP</div>
+    </form>
+    <section data-analytics-public><h1>공개 닉네임</h1><img data-analytics-public src="/fixed-profile-eyes.png"></section>
     <img src="https://example.com/PRIVATE_PHOTO.jpg">
     <div class="gm-style" data-coordinates="PRIVATE_LOCATION">map</div>
-    <div data-analytics-private data-store="PRIVATE_STORE">PRIVATE_AMOUNT</div>
+    <section data-analytics-private class="preserved-card-layout">
+      <h2 data-analytics-public>이번달의 가게</h2>
+      <div class="preserved-item-layout"><span data-mp-mask>PRIVATE_STORE</span><span data-mp-mask>PRIVATE_AMOUNT</span></div>
+    </section>
+    <div data-analytics-block data-store="PRIVATE_ATTRIBUTE">hidden</div>
+    <svg aria-hidden="true" class="preserved-icon"><path d="M0 0h4v4z"></path></svg>
     <button aria-label="PRIVATE_DATE">date</button>
     <div style="background-image:url(https://example.com/PRIVATE_BACKGROUND)"></div>
     <button data-analytics-public data-analytics-id="record.save">저장</button>
@@ -53,7 +65,7 @@ it('실제 Replay 스냅샷에 사진 URL·입력·소비 내역·지도·접근
       record_sessions_percent: 0,
       record_block_selector: REPLAY_BLOCK_SELECTOR,
       record_mask_all_text: true,
-      record_unmask_text_selector: '[data-analytics-public]',
+      record_unmask_text_selector: REPLAY_UNMASK_TEXT_SELECTOR,
       record_mask_all_inputs: true,
       record_canvas: false,
       record_console: false,
@@ -77,6 +89,15 @@ it('실제 Replay 스냅샷에 사진 URL·입력·소비 내역·지도·접근
     expect(events.some((event) => event.type === 2)).toBe(true);
     const snapshot = JSON.stringify(events);
     expect(snapshot).toContain('record.save');
+    expect(snapshot).toContain('금액을 입력해주세요');
+    expect(snapshot).toContain('기록을 남겨주세요');
+    expect(snapshot).toContain('공개 닉네임');
+    expect(snapshot).toContain('fixed-profile-eyes.png');
+    expect(snapshot).toContain('이번달의 가게');
+    expect(snapshot).toContain('preserved-card-layout');
+    expect(snapshot).toContain('preserved-item-layout');
+    expect(snapshot).toContain('preserved-selected-shop');
+    expect(snapshot).toContain('preserved-icon');
     expect(snapshot).not.toContain('PRIVATE_');
     expect(clicks).toEqual([
       expect.objectContaining({

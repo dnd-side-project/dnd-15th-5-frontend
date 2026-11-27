@@ -5,6 +5,11 @@ import {
   isNativeAnalyticsEvent,
 } from '@chapchap/shared/analytics';
 
+import {
+  captureInitialAnalyticsCampaign,
+  setCurrentAnalyticsCampaign,
+} from './campaignAttribution';
+import { isAnalyticsCollectionEnabled } from './collectionPolicy';
 import { initializeGoogleAnalytics, sendGoogleAnalyticsCommand } from './googleAnalytics';
 import {
   initializeAnalytics as initializeMixpanel,
@@ -23,8 +28,15 @@ import type {
 
 export { ANALYTICS_EVENTS, ANALYTICS_SCREEN_NAMES };
 export const initializeAnalytics = () => {
+  let campaign;
+  try {
+    campaign = isAnalyticsCollectionEnabled() ? captureInitialAnalyticsCampaign() : null;
+  } catch {
+    return;
+  }
   initializeMixpanel();
   initializeGoogleAnalytics();
+  if (campaign) trackEvent(ANALYTICS_EVENTS.campaignOpened, campaign);
 };
 
 export const identifyUser = (userId: number) => {
@@ -34,6 +46,7 @@ export const identifyUser = (userId: number) => {
 };
 
 export const resetUser = () => {
+  setCurrentAnalyticsCampaign(null);
   resetAnalyticsUser();
   sendGoogleAnalyticsCommand({ action: 'reset' });
 };
@@ -58,5 +71,6 @@ export const setUserProperties = (properties: AnalyticsUserProperties) => {
 
 /** DOM을 거친 데이터도 다시 검증하고 네이티브 출처를 내부에서 부여한다. */
 export const trackNativeEvent = (event: NativeAnalyticsEvent) => {
-  if (isNativeAnalyticsEvent(event)) trackMixpanelEvent(event, 'mobile');
+  if (!isNativeAnalyticsEvent(event)) return;
+  trackMixpanelEvent(event, 'mobile');
 };

@@ -49,7 +49,10 @@ export default function FrequentShopSummary({
 
       <h1 className="sr-only">자주 소비한 곳</h1>
       {!isEmpty && (
-        <p className="mt-2 text-center text-body-02-medium text-neutral-500">
+        <p
+          data-analytics-public=""
+          className="mt-2 text-center text-body-02-medium text-neutral-500"
+        >
           이번달 가장 많이 방문했어요!
         </p>
       )}
@@ -103,6 +106,7 @@ export default function FrequentShopSummary({
 
       {!isEmpty && (
         <Link
+          data-analytics-public=""
           to={ROUTE_PATHS.frequentShopList}
           className="mt-4 mb-28 inline-flex h-8 self-center items-center justify-center rounded-full bg-neutral-100 px-4 text-body-02-medium text-neutral-600 outline-none hover:bg-neutral-200 focus-visible:ring-2 focus-visible:ring-primary-300 focus-visible:ring-offset-1 active:bg-neutral-300"
         >

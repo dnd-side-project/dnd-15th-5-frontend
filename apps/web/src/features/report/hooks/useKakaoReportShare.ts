@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useIssueShareLink } from '@/features/report/apis/mutations';
 import { captureReportImageBlob, createImageFileList } from '@/features/report/utils/reportImage';
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
+import { createAnalyticsCampaignUrl } from '@/shared/lib/analytics/campaignLinks';
 import {
   getKakaoSdk,
   isKakaoShareCancelled,
@@ -64,7 +65,10 @@ export const useKakaoReportShare = ({
       if (!shareToken) throw new Error('공유 링크를 발급하지 못했습니다');
 
       const sharePath = ROUTE_PATHS.sharedReport(shareToken);
-      const shareUrl = new URL(sharePath, window.location.origin).href;
+      const shareUrl = createAnalyticsCampaignUrl(
+        new URL(sharePath, window.location.origin).href,
+        'kakao_taste_card'
+      );
       const kakao = getKakaoSdk();
       const captureTarget = captureRef.current;
 

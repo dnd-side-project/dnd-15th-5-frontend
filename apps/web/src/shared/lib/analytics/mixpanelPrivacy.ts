@@ -51,6 +51,7 @@ export const sanitizeMixpanelPayload = (payload: {
   properties: Record<string, unknown>;
 }) => {
   const { event, properties } = payload;
+  if (event === 'campaign_opened') return null;
   const safe: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(properties)) {
     if (!METADATA.has(key) || (typeof value !== 'string' && typeof value !== 'number')) continue;

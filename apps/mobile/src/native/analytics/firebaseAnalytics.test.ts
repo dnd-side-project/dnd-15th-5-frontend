@@ -40,6 +40,30 @@ describe('Firebase Analytics 운영 수집', () => {
     expect(mockGetApps).not.toHaveBeenCalled();
     expect(mockGetAnalytics).not.toHaveBeenCalled();
   });
+  it('검증된 직접 유입만 Firebase campaign_details로 전달한다', async () => {
+    await handleAnalyticsCommand({
+      action: 'track',
+      event: {
+        eventName: 'campaign_opened',
+        properties: { source: 'qr', medium: 'offline', campaign: 'qr_poster' },
+      },
+    });
+    expect(mockLogEvent).toHaveBeenCalledWith('campaign_details', {
+      source: 'qr',
+      medium: 'offline',
+      campaign: 'qr_poster',
+    });
+    mockLogEvent.mockClear();
+    await handleAnalyticsCommand({
+      action: 'track',
+      event: {
+        eventName: 'campaign_opened',
+        // @ts-expect-error 외부 링크가 타입을 우회해도 등록되지 않은 값은 전송하지 않는다.
+        properties: { source: 'private@example.com', medium: 'offline', campaign: 'qr_poster' },
+      },
+    });
+    expect(mockLogEvent).not.toHaveBeenCalled();
+  });
 
   it('Firebase 설정이 없거나 SDK 로딩에 실패해도 서비스 오류로 전파하지 않는다', async () => {
     mockGetApps.mockReturnValue([]);

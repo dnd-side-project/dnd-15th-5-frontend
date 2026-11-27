@@ -27,3 +27,12 @@ export { isRecordAnalyticsCommand, isAnalyticsTasteType } from './guards';
 export { getAnalyticsErrorType } from './recordError';
 export { isPastAnalyticsRecord } from './calendar';
 export { getAnalyticsEventPropertyKeys } from './guards';
+export {
+  ANALYTICS_CAMPAIGNS,
+  isAnalyticsCampaign,
+  parseAnalyticsCampaignParameters,
+  isCampaignTrackingParameter,
+  createAnalyticsCampaignQuery,
+  createCampaignAppStoreUrl,
+} from './campaign';
+export type { AnalyticsCampaign, AnalyticsCampaignCode } from './campaign';

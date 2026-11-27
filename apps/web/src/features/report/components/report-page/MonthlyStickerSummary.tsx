@@ -21,7 +21,7 @@ export default function MonthlyStickerSummary({
   if (stickers.length === 0) {
     return (
       <div
-        data-analytics-private=""
+        data-analytics-public=""
         className={cn(
           REPORT_PANEL_CLASS_NAME,
           'flex min-h-25.25 py-7.5 flex-col items-center justify-center gap-2 text-center'
@@ -29,6 +29,7 @@ export default function MonthlyStickerSummary({
       >
         <p className="text-body-02-semibold text-neutral-600">아직 받은 스티커가 없어요</p>
         <Link
+          data-analytics-public=""
           className="inline-flex items-center text-caption-01-medium text-neutral-500 focus-visible:ring-2 focus-visible:ring-primary-300 focus-visible:outline-none"
           to={emptyActionPath}
         >
@@ -61,6 +62,7 @@ export default function MonthlyStickerSummary({
         </div>
         {additionalCount > 0 && (
           <Link
+            data-analytics-public=""
             aria-label={`추가 스티커 ${additionalCount}개 모두 보기`}
             className="flex size-8.75 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-label-01-medium text-neutral-500 outline-none focus-visible:ring-2 focus-visible:ring-primary-300 focus-visible:ring-offset-1"
             to={ROUTE_PATHS.monthlyRecordList}

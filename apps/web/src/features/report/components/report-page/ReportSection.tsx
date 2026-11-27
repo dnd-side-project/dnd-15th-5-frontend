@@ -11,7 +11,9 @@ export default function ReportSection({ action, children, title }: ReportSection
   return (
     <section className="flex flex-col gap-3">
       <header className="flex items-center justify-between gap-2">
-        <h2 className="min-w-0 text-title-02-bold text-neutral-900">{title}</h2>
+        <h2 data-analytics-public="" className="min-w-0 text-title-02-bold text-neutral-900">
+          {title}
+        </h2>
         {action}
       </header>
       {children}

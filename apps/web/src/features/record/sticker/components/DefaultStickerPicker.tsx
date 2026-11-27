@@ -58,7 +58,9 @@ export default function DefaultStickerPicker({
         <StickerFlowHeader onClose={onClose} closeButtonLabel={closeButtonLabel} />
       </header>
 
-      <h1 className="mx-4 mt-2.5 text-heading-01-bold">스티커를 골라주세요</h1>
+      <h1 data-analytics-public="" className="mx-4 mt-2.5 text-heading-01-bold">
+        스티커를 골라주세요
+      </h1>
 
       <div
         role="group"

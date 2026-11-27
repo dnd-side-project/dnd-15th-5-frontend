@@ -1,4 +1,5 @@
 export const ANALYTICS_EVENTS = {
+  campaignOpened: 'campaign_opened',
   appOpened: 'app_opened',
   signupCompleted: 'signup_completed',
   login: 'login',

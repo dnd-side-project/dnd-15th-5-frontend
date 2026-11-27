@@ -1,8 +1,8 @@
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
 
-/** 사용자 사진·위치·금액·DOM 속성을 텍스트 마스킹과 별도로 차단한다. */
+/** 사진·지도와 민감한 DOM 속성만 전체 차단하고, 비공개 텍스트 영역의 배치는 보존한다. */
 export const REPLAY_BLOCK_SELECTOR = [
-  'img',
+  'img:not([data-analytics-public])',
   'video',
   'audio',
   'canvas',
@@ -14,18 +14,20 @@ export const REPLAY_BLOCK_SELECTOR = [
   'textarea',
   'select',
   '[contenteditable]',
-  '[aria-hidden="true"]',
   '[role="alert"]',
   '[data-visit-id]',
   '[data-mp-block]',
-  '[data-mp-mask]',
-  '[data-analytics-private]',
+  '[data-analytics-block]',
   '.gm-style',
   '[style*="url"]',
   '[aria-label]:not([data-analytics-public])',
   '[title]:not([data-analytics-public])',
   'a[href]:not([data-analytics-public])',
 ].join(', ');
+
+/** 폼의 공개 표시는 고정 aria-label만 허용한다. 입력 폼 전체의 동적 텍스트를 공개하지 않는다. */
+export const REPLAY_UNMASK_TEXT_SELECTOR =
+  '[data-analytics-public]:not(form):not([data-analytics-private]):not([data-mp-mask])';
 
 const REPLAY_PATHS = new Set<string>([
   ROUTE_PATHS.home,

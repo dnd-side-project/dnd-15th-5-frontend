@@ -13,7 +13,12 @@ import { isAnalyticsCollectionEnabled } from './collectionPolicy';
 import { getOrCreateAnalyticsDeviceId } from './deviceIdentity';
 import { sanitizeMixpanelPayload } from './mixpanelPrivacy';
 import { createReplayController } from './replayController';
-import { getReplayPath, isHeatmapEvent, REPLAY_BLOCK_SELECTOR } from './replayPolicy';
+import {
+  getReplayPath,
+  isHeatmapEvent,
+  REPLAY_BLOCK_SELECTOR,
+  REPLAY_UNMASK_TEXT_SELECTOR,
+} from './replayPolicy';
 
 import type { AnalyticsUserProperties, NativeAnalyticsEvent } from '@chapchap/shared/analytics';
 import type { Config, Mixpanel } from 'mixpanel-browser';
@@ -69,12 +74,7 @@ export const initializeAnalytics = () => {
               'name',
               'value',
             ],
-            block_selectors: [
-              '[data-analytics-private]',
-              '[data-mp-block]',
-              '[data-mp-mask]',
-              '.gm-style',
-            ],
+            block_selectors: ['[data-analytics-block]', '[data-mp-block]', '.gm-style'],
           }
         : false,
       debug: IS_DEVELOPMENT,
@@ -107,7 +107,7 @@ export const initializeAnalytics = () => {
       record_heatmap_data: false,
       record_mask_all_inputs: true,
       record_mask_all_text: true,
-      record_unmask_text_selector: '[data-analytics-public]',
+      record_unmask_text_selector: REPLAY_UNMASK_TEXT_SELECTOR,
       record_network: false,
       record_sessions_percent: 0,
       hooks: {
@@ -214,7 +214,7 @@ export const setMixpanelUserProperties = (properties: AnalyticsUserProperties) =
 
 /** 공통 모듈에서 검증한 이벤트를 전송하며 SDK 의존은 이 파일에 한정한다. */
 export const trackMixpanelEvent = (event: NativeAnalyticsEvent, app?: 'mobile') => {
-  if (!isInitialized) return;
+  if (!isInitialized || event.eventName === 'campaign_opened') return;
   runAnalytics(() =>
     mixpanel.track(event.eventName, {
       ...replaySdk?.get_session_recording_properties(),
