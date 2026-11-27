@@ -7,10 +7,9 @@ import {
 import { isNativeApp, notifyNative } from '@/shared/lib/bridge';
 import { GA_MEASUREMENT_ID } from '@/shared/lib/env';
 
-import { getCurrentAnalyticsCampaign } from './campaignAttribution';
 import { isAnalyticsCollectionEnabled } from './collectionPolicy';
 
-import type { AnalyticsCommand } from '@chapchap/shared/analytics';
+import type { AnalyticsCampaign, AnalyticsCommand } from '@chapchap/shared/analytics';
 
 type GoogleTag = (...args: unknown[]) => void;
 type AnalyticsWindow = Window & { dataLayer?: unknown[]; gtag?: GoogleTag };
@@ -19,7 +18,7 @@ let googleTag: GoogleTag | undefined;
 const isEnabled = isAnalyticsCollectionEnabled;
 
 /** WebView에는 웹 태그를 설치하지 않아 앱 스트림과 웹 스트림의 이중 집계를 막는다. */
-export const initializeGoogleAnalytics = () => {
+export const initializeGoogleAnalytics = (campaign?: AnalyticsCampaign | null) => {
   if (!isEnabled() || isNativeApp() || googleTag || !/^G-[A-Z0-9]+$/.test(GA_MEASUREMENT_ID ?? ''))
     return;
   try {
@@ -38,7 +37,6 @@ export const initializeGoogleAnalytics = () => {
       ad_personalization: 'denied',
     });
     tag('js', new Date());
-    const campaign = getCurrentAnalyticsCampaign();
     tag('config', GA_MEASUREMENT_ID, {
       ...(campaign
         ? {
@@ -75,6 +73,9 @@ export const sendGoogleAnalyticsCommand = (command: AnalyticsCommand) => {
   if (!googleTag) return;
   try {
     switch (command.action) {
+      case 'campaign':
+        googleTag('event', 'campaign_details', command.campaign);
+        break;
       case 'track': {
         const event = toGoogleAnalyticsEvent(command.event);
         if (event?.name === 'screen_view') {

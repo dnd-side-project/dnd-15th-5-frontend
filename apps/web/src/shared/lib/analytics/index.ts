@@ -5,10 +5,7 @@ import {
   isNativeAnalyticsEvent,
 } from '@chapchap/shared/analytics';
 
-import {
-  captureInitialAnalyticsCampaign,
-  setCurrentAnalyticsCampaign,
-} from './campaignAttribution';
+import { captureInitialAnalyticsCampaign } from './campaignAttribution';
 import { isAnalyticsCollectionEnabled } from './collectionPolicy';
 import { initializeGoogleAnalytics, sendGoogleAnalyticsCommand } from './googleAnalytics';
 import {
@@ -35,8 +32,8 @@ export const initializeAnalytics = () => {
     return;
   }
   initializeMixpanel();
-  initializeGoogleAnalytics();
-  if (campaign) trackEvent(ANALYTICS_EVENTS.campaignOpened, campaign);
+  initializeGoogleAnalytics(campaign);
+  if (campaign) sendGoogleAnalyticsCommand({ action: 'campaign', campaign });
 };
 
 export const identifyUser = (userId: number) => {
@@ -46,7 +43,6 @@ export const identifyUser = (userId: number) => {
 };
 
 export const resetUser = () => {
-  setCurrentAnalyticsCampaign(null);
   resetAnalyticsUser();
   sendGoogleAnalyticsCommand({ action: 'reset' });
 };

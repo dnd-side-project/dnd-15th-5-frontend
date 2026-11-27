@@ -28,9 +28,6 @@ export const trackNativeAnalyticsEvent = (...[eventName, properties]: AnalyticsE
     pendingImmediateEvents.push(event);
   } else immediateListeners.forEach((listener) => listener(event));
 
-  // NOTE: 유입은 Firebase/GA 전용이며 Mixpanel용 WebView 큐에는 전달하지 않는다.
-  if (eventName === 'campaign_opened') return;
-
   if (!isWebViewReady || listeners.size === 0) {
     if (pendingEvents.length >= MAX_PENDING_EVENTS) pendingEvents.shift();
     pendingEvents.push(event);

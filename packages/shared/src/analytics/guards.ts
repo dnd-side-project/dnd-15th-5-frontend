@@ -43,11 +43,6 @@ const session = { record_session_id: isSessionId };
 const duration = { ...session, duration_sec: isNonNegativeNumber };
 
 const EVENT_SCHEMAS: Record<AnalyticsEventName, Record<string, Validator>> = {
-  campaign_opened: {
-    source: (value) => typeof value === 'string',
-    medium: (value) => typeof value === 'string',
-    campaign: (value) => typeof value === 'string',
-  },
   app_opened: {},
   signup_completed: {},
   login: {},
@@ -100,7 +95,6 @@ export const isNativeAnalyticsEvent = (value: unknown): value is NativeAnalytics
   if (Object.keys(value).some((key) => key !== 'eventName' && key !== 'properties')) return false;
   const schema = EVENT_SCHEMAS[value.eventName as AnalyticsEventName];
   const properties = value.properties ?? {};
-  if (value.eventName === 'campaign_opened' && !isAnalyticsCampaign(properties)) return false;
   if (!isObject(properties) || value.properties === null) return false;
   return (
     Object.keys(properties).every((key) => Object.hasOwn(schema, key)) &&
@@ -134,6 +128,8 @@ export const isAnalyticsCommand = (value: unknown): value is AnalyticsCommand =>
   if (!isObject(value)) return false;
   const hasOnly = (...keys: string[]) => Object.keys(value).every((key) => keys.includes(key));
   switch (value.action) {
+    case 'campaign':
+      return hasOnly('action', 'campaign') && isAnalyticsCampaign(value.campaign);
     case 'record':
       return hasOnly('action', 'command') && isRecordAnalyticsCommand(value.command);
     case 'track':

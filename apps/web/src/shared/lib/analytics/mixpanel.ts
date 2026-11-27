@@ -214,7 +214,7 @@ export const setMixpanelUserProperties = (properties: AnalyticsUserProperties) =
 
 /** 공통 모듈에서 검증한 이벤트를 전송하며 SDK 의존은 이 파일에 한정한다. */
 export const trackMixpanelEvent = (event: NativeAnalyticsEvent, app?: 'mobile') => {
-  if (!isInitialized || event.eventName === 'campaign_opened') return;
+  if (!isInitialized) return;
   runAnalytics(() =>
     mixpanel.track(event.eventName, {
       ...replaySdk?.get_session_recording_properties(),

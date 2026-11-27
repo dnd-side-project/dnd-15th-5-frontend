@@ -9,7 +9,7 @@ import { createAnalyticsCampaignUrl } from './campaignLinks';
 import { resetGoogleAnalyticsForTest } from './googleAnalytics';
 import { resetAnalyticsForTest } from './mixpanel';
 
-import { initializeAnalytics, resetUser, trackEvent, trackNativeEvent } from './index';
+import { initializeAnalytics, resetUser, trackEvent } from './index';
 
 jest.mock('mixpanel-browser', () => ({
   __esModule: true,
@@ -101,14 +101,6 @@ it('주소 정리가 불가능하면 SDK 초기화 자체를 건너뛴다', () =
   expect(document.getElementById('chapchap-google-analytics')).toBeNull();
 });
 
-it('네이티브 유입을 Mixpanel에 보내거나 Firebase로 되돌리지 않는다', () => {
-  jest.mocked(isNativeApp).mockReturnValue(true);
-  initializeAnalytics();
-  trackNativeEvent({ eventName: 'campaign_opened', properties: ANALYTICS_CAMPAIGNS.qr_poster });
-  expect(sdk.track).not.toHaveBeenCalled();
-  expect(notifyNative).not.toHaveBeenCalled();
-});
-
 it('WebView의 캠페인 링크는 Firebase 브릿지로만 전송한다', () => {
   jest.mocked(isNativeApp).mockReturnValue(true);
   history.replaceState(null, '', createAnalyticsCampaignUrl(location.href, 'qr_poster'));
@@ -116,8 +108,8 @@ it('WebView의 캠페인 링크는 Firebase 브릿지로만 전송한다', () =>
   initializeAnalytics();
   expect(notifyNative).toHaveBeenCalledTimes(1);
   expect(notifyNative).toHaveBeenCalledWith('analyticsCommand', {
-    action: 'track',
-    event: { eventName: 'campaign_opened', properties: ANALYTICS_CAMPAIGNS.qr_poster },
+    action: 'campaign',
+    campaign: ANALYTICS_CAMPAIGNS.qr_poster,
   });
   expect(sdk.track).not.toHaveBeenCalled();
 });

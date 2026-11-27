@@ -10,7 +10,6 @@ export type {
   AnalyticsEventArguments,
   AnalyticsEventName,
   AnalyticsEventProperties,
-  AnalyticsPropertyValue,
   AnalyticsScreenName,
   AnalyticsUserProperties,
   NativeAnalyticsEvent,

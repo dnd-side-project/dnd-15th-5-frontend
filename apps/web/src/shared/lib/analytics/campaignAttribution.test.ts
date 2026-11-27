@@ -3,9 +3,7 @@ import { ANALYTICS_CAMPAIGNS } from '@chapchap/shared/analytics';
 
 import {
   captureInitialAnalyticsCampaign,
-  getCurrentAnalyticsCampaign,
   resetCampaignAttributionForTest,
-  setCurrentAnalyticsCampaign,
 } from './campaignAttribution';
 import { createAnalyticsCampaignUrl } from './campaignLinks';
 import { sanitizeMixpanelPayload } from './mixpanelPrivacy';
@@ -37,16 +35,12 @@ it('SDK 초기화 전에 자유 UTM·광고 클릭 ID를 지우고 기능 query�
   expect(captureInitialAnalyticsCampaign()).toBeNull();
   expect(location.search).toBe('?yearMonth=2026-11');
   expect(history.state).toEqual({ auth: 'keep' });
-  expect(getCurrentAnalyticsCampaign()).toBeNull();
 });
 
-it('유효한 진입은 한 번만 반환하고 GA 초기 설정용 캠페인만 보관한다', () => {
+it('유효한 진입은 GA 초기 설정용으로 한 번만 반환한다', () => {
   history.replaceState(null, '', createAnalyticsCampaignUrl(location.href, 'instagram_profile'));
   expect(captureInitialAnalyticsCampaign()).toEqual(ANALYTICS_CAMPAIGNS.instagram_profile);
   expect(captureInitialAnalyticsCampaign()).toBeNull();
-  expect(getCurrentAnalyticsCampaign()).toEqual(ANALYTICS_CAMPAIGNS.instagram_profile);
-  setCurrentAnalyticsCampaign(null);
-  expect(getCurrentAnalyticsCampaign()).toBeNull();
 });
 
 it.each(['private@example.com', 'instagram'])(
@@ -72,5 +66,4 @@ it('주소 정리에 실패하면 재시도에도 오류를 내고 수집을 허
   });
   expect(() => captureInitialAnalyticsCampaign()).toThrow('Analytics URL preparation failed');
   expect(() => captureInitialAnalyticsCampaign()).toThrow('Analytics URL preparation failed');
-  expect(getCurrentAnalyticsCampaign()).toBeNull();
 });

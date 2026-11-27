@@ -170,7 +170,7 @@ DebugView는 기기 0대·이벤트 0건이었다. 따라서 서버 전송 성�
 
 | 공통 이벤트 | GA 이벤트 |
 | --- | --- |
-| campaign_opened | campaign_details |
+| campaign | campaign_details |
 | signup_completed | sign_up |
 | login | login |
 | screen_view | 일반 웹은 page_view, 앱은 screen_view |
@@ -193,7 +193,6 @@ GA4 웹 스트림의 향상된 측정도 꺼서 URL 변경·폼·스크롤 등 �
 
 | 이벤트 | 필수 속성 |
 | --- | --- |
-| campaign_opened | source, medium, campaign — 등록된 조합만 허용. GA 전용 내부 이벤트, Mixpanel 제외 |
 | app_opened | 없음 |
 | signup_completed | 없음 |
 | login | 없음 |
@@ -545,15 +544,15 @@ pnpm analytics:links qr_poster 실제_App_Store_provider_token
 
 - 웹 진입 시 SDK 초기화 **전** UTM을 검사하고 주소의 모든 `utm_*`와 광고 클릭 ID를 지운다.
   기능 query·hash·history state는 유지한다. 주소 정리에 실패하면 분석 SDK 초기화를 중단한다.
-- 유효한 진입만 공통 내부 이벤트 `campaign_opened`를 GA의 `campaign_details`로 문서당 1회 전송한다. SPA 화면 전환·리렌더로 반복하지 않는다.
-- Mixpanel 어댑터와 최종 전송 hook에서 `campaign_opened`를 차단한다. 후속 행동에 출처 속성을 붙이지 않으며 저장소·SDK에 남은 `attribution_*` 속성도 최종 허용 목록에서 제거한다.
+- 유효한 진입만 GA 전용 `campaign` 명령으로 `campaign_details`를 문서당 1회 전송한다. SPA 화면 전환·리렌더로 반복하지 않는다.
+- 유입은 공통 행동 이벤트·Mixpanel 어댑터·네이티브 행동 이벤트 큐를 거치지 않는다. 후속 행동에 출처 속성을 붙이지 않으며 SDK의 불필요한 속성은 최종 허용 목록에서 제거한다.
 - GA 웹 태그의 최초 설정에는 검증된 campaign_source/campaign_medium/campaign_name만 넣고,
   공통 유입 이벤트는 `campaign_details`로 매핑한다. 원본 페이지 URL 대신 고정 origin을 유지한다.
 - iOS는 `chapchap://campaign?utm_source=...&utm_medium=...&utm_campaign=...`를 cold/warm 진입에서
-  처리하고 기존 메인 WebView로 연결한다. Firebase는 앱 루트에서 campaign_details를 즉시 수신하고,
-  GA 전용 이벤트는 Mixpanel용 웹 준비 큐에 넣지 않으며 웹에서 Firebase로 되돌려 중복 전송하지 않는다.
+  처리하고 기존 메인 WebView로 연결한다. 검증된 캠페인 명령을 Firebase 처리기에 직접 전달해 campaign_details를 수집한다.
+  Mixpanel용 웹 준비 큐에 넣지 않으며 웹에서 Firebase로 되돌려 중복 전송하지 않는다.
   OAuth callback과 기존 촬영·확인 딥링크는 기존 처리 경로를 유지한다.
-- 웹의 검증된 캠페인 컨텍스트는 GA 초기 설정용으로 메모리에만 유지한다. 로그아웃 시 정리하며 사용자 프로필에 저장하지 않는다.
+- 웹은 검증된 캠페인을 GA 초기 설정과 캠페인 명령에 직접 전달한다. 별도의 캠페인 상태·저장소·사용자 프로필에 보관하지 않는다.
   유입 후 가입·기록 완료는 GA 자체의 세션/기여 분석과 퍼널에서 확인한다. 전체 페이지 인증 리다이렉트를 거친 연결은 배포 후 검증해야 한다. 임의의 장기 attribution window를 추가하지 않는다.
 
 ### 설치 전후 유입 연결 검토 결과

@@ -42,11 +42,8 @@ describe('Firebase Analytics 운영 수집', () => {
   });
   it('검증된 직접 유입만 Firebase campaign_details로 전달한다', async () => {
     await handleAnalyticsCommand({
-      action: 'track',
-      event: {
-        eventName: 'campaign_opened',
-        properties: { source: 'qr', medium: 'offline', campaign: 'qr_poster' },
-      },
+      action: 'campaign',
+      campaign: { source: 'qr', medium: 'offline', campaign: 'qr_poster' },
     });
     expect(mockLogEvent).toHaveBeenCalledWith('campaign_details', {
       source: 'qr',
@@ -55,12 +52,9 @@ describe('Firebase Analytics 운영 수집', () => {
     });
     mockLogEvent.mockClear();
     await handleAnalyticsCommand({
-      action: 'track',
-      event: {
-        eventName: 'campaign_opened',
-        // @ts-expect-error 외부 링크가 타입을 우회해도 등록되지 않은 값은 전송하지 않는다.
-        properties: { source: 'private@example.com', medium: 'offline', campaign: 'qr_poster' },
-      },
+      action: 'campaign',
+      // @ts-expect-error 외부 링크가 타입을 우회해도 등록되지 않은 값은 전송하지 않는다.
+      campaign: { source: 'private@example.com', medium: 'offline', campaign: 'qr_poster' },
     });
     expect(mockLogEvent).not.toHaveBeenCalled();
   });

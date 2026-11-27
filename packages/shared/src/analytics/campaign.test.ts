@@ -5,7 +5,6 @@ import {
   isAnalyticsCampaign,
   parseAnalyticsCampaignParameters,
 } from './campaign';
-import { toGoogleAnalyticsEvent } from './googleAnalytics';
 import { isAnalyticsCommand } from './guards';
 
 const parameters = (code: keyof typeof ANALYTICS_CAMPAIGNS): [string, string][] => {
@@ -18,7 +17,7 @@ const parameters = (code: keyof typeof ANALYTICS_CAMPAIGNS): [string, string][] 
 };
 describe('허용한 캠페인 코드', () => {
   it.each(Object.entries(ANALYTICS_CAMPAIGNS))(
-    '%s의 키·값 조합만 허용하고 GA로 매핑한다',
+    '%s의 키·값 조합만 GA 캠페인 명령으로 허용한다',
     (code, campaign) => {
       expect(
         parseAnalyticsCampaignParameters(parameters(code as keyof typeof ANALYTICS_CAMPAIGNS))
@@ -28,13 +27,10 @@ describe('허용한 캠페인 코드', () => {
       );
       expect(
         isAnalyticsCommand({
-          action: 'track',
-          event: { eventName: 'campaign_opened', properties: campaign },
+          action: 'campaign',
+          campaign,
         })
       ).toBe(true);
-      expect(
-        toGoogleAnalyticsEvent({ eventName: 'campaign_opened', properties: campaign })
-      ).toEqual({ name: 'campaign_details', parameters: campaign });
     }
   );
   it('개인정보·추가 필드·조합 변경·중복 UTM은 거부한다', () => {
@@ -54,6 +50,19 @@ describe('허용한 캠페인 코드', () => {
     ] as [string, string][][])
       expect(parseAnalyticsCampaignParameters(invalid)).toBeNull();
     expect(isAnalyticsCampaign({ ...ANALYTICS_CAMPAIGNS.qr_poster, email: 'private' })).toBe(false);
+    expect(
+      isAnalyticsCommand({
+        action: 'campaign',
+        campaign: { ...ANALYTICS_CAMPAIGNS.qr_poster, email: 'private' },
+      })
+    ).toBe(false);
+    expect(
+      isAnalyticsCommand({
+        action: 'campaign',
+        campaign: ANALYTICS_CAMPAIGNS.qr_poster,
+        extra: 'private',
+      })
+    ).toBe(false);
     expect(isAnalyticsCampaign({ source: 'qr', medium: 'offline', campaign: '__proto__' })).toBe(
       false
     );

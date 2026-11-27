@@ -1,4 +1,4 @@
-import { ANALYTICS_CAMPAIGNS, ANALYTICS_EVENTS } from '@chapchap/shared/analytics';
+import { ANALYTICS_EVENTS } from '@chapchap/shared/analytics';
 
 import {
   markNativeAnalyticsNotReady,
@@ -12,26 +12,6 @@ import {
 describe('nativeAnalytics', () => {
   beforeEach(() => resetNativeAnalyticsForTest());
   afterEach(() => resetNativeAnalyticsForTest());
-
-  it.each([false, true])(
-    '유입은 Firebase에만 보내고 WebView 준비 여부(%s)와 무관하게 Mixpanel에서 제외한다',
-    (ready) => {
-      const web = jest.fn();
-      subscribeNativeAnalytics(web);
-      if (ready) markNativeAnalyticsReady();
-      trackNativeAnalyticsEvent('campaign_opened', ANALYTICS_CAMPAIGNS.qr_poster);
-      const firebase = jest.fn();
-      subscribeImmediateNativeAnalytics(firebase);
-      expect(firebase.mock.calls[0][0]).toEqual({
-        eventName: 'campaign_opened',
-        properties: ANALYTICS_CAMPAIGNS.qr_poster,
-      });
-      trackNativeAnalyticsEvent('campaign_opened', ANALYTICS_CAMPAIGNS.instagram_story);
-      expect(firebase).toHaveBeenCalledTimes(2);
-      markNativeAnalyticsReady();
-      expect(web).not.toHaveBeenCalled();
-    }
-  );
 
   it('WebView 준비 전 이벤트를 보관하고 준비 신호 뒤에 전달한다', () => {
     const listener = jest.fn();

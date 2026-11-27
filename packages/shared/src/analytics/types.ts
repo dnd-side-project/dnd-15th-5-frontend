@@ -22,7 +22,6 @@ type RecordDurationProperties = RecordSessionProperties & { duration_sec: number
 
 /** 자유 입력값과 URL 대신 정해진 코드와 집계값만 전달한다. */
 export type AnalyticsEventProperties = {
-  campaign_opened: AnalyticsCampaign;
   app_opened: undefined;
   signup_completed: undefined;
   login: undefined;
@@ -54,7 +53,6 @@ export type AnalyticsEventProperties = {
 };
 
 export type AnalyticsEventName = keyof AnalyticsEventProperties;
-export type AnalyticsPropertyValue = boolean | number | string | null;
 
 export type NativeAnalyticsEvent = {
   [Event in AnalyticsEventName]: AnalyticsEventProperties[Event] extends undefined
@@ -77,6 +75,7 @@ export type AnalyticsUserProperties = {
 
 /** 웹에서 네이티브 Firebase로 전달하는 명령. SDK 이름이나 자유 속성은 받지 않는다. */
 export type AnalyticsCommand =
+  | { action: 'campaign'; campaign: AnalyticsCampaign }
   | { action: 'record'; command: RecordAnalyticsCommand }
   | { action: 'track'; event: NativeAnalyticsEvent }
   | { action: 'identify'; userId: number }

@@ -47,6 +47,9 @@ export const handleAnalyticsCommand = (command: AnalyticsCommand): Promise<void>
       if (!context) return;
       const { sdk, analytics } = context;
       switch (command.action) {
+        case 'campaign':
+          await analytics.logEvent('campaign_details', command.campaign);
+          break;
         case 'track': {
           const event = toGoogleAnalyticsEvent(command.event);
           if (!event) break;

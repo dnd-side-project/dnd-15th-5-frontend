@@ -1,14 +1,7 @@
 import type { AnalyticsUserProperties, NativeAnalyticsEvent } from './types';
 
 export type GoogleAnalyticsEvent = {
-  name:
-    | 'campaign_details'
-    | 'sign_up'
-    | 'login'
-    | 'screen_view'
-    | 'record_completed'
-    | 'report_viewed'
-    | 'share';
+  name: 'sign_up' | 'login' | 'screen_view' | 'record_completed' | 'report_viewed' | 'share';
   parameters?: Record<string, string | number>;
 };
 
@@ -17,8 +10,6 @@ export const toGoogleAnalyticsEvent = (
   event: NativeAnalyticsEvent
 ): GoogleAnalyticsEvent | null => {
   switch (event.eventName) {
-    case 'campaign_opened':
-      return { name: 'campaign_details', parameters: event.properties };
     case 'signup_completed':
       return { name: 'sign_up' };
     case 'login':
