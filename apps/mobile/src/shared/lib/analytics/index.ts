@@ -3,5 +3,6 @@ export {
   markNativeAnalyticsNotReady,
   markNativeAnalyticsReady,
   subscribeNativeAnalytics,
+  subscribeImmediateNativeAnalytics,
   trackNativeAnalyticsEvent,
 } from './nativeAnalytics';

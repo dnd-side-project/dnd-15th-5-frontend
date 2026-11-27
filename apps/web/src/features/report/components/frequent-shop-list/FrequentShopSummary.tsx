@@ -40,7 +40,11 @@ export default function FrequentShopSummary({
     !query.isPending && !query.isError
   );
   return (
-    <div ref={analyticsRef} className={cn('flex flex-1 flex-col', isEmpty && 'pb-28')}>
+    <div
+      data-analytics-private=""
+      ref={analyticsRef}
+      className={cn('flex flex-1 flex-col', isEmpty && 'pb-28')}
+    >
       <header className="sticky top-0 z-sticky-header bg-neutral-00 pt-1">{headerContent}</header>
 
       <h1 className="sr-only">자주 소비한 곳</h1>

@@ -131,9 +131,7 @@ describe('MapStickers', () => {
 
     expect(stickerImage).toHaveAttribute('width', '40');
     expect(stickerImage).toHaveAttribute('height', '40');
-    expect(stickerImage?.closest('[data-analytics-id="map-place-sticker"]')).toHaveClass(
-      'size-11.5'
-    );
+    expect(stickerImage?.closest('[data-state]')).toHaveClass('size-11.5');
     expect(stickerButton).toHaveAttribute('data-anchor-top', '-50%');
     expect(stickerButton.querySelector('[data-map-sticker-glass]')).not.toBeInTheDocument();
 
@@ -152,9 +150,7 @@ describe('MapStickers', () => {
     expect(stickerImage).toHaveAttribute('y', '2');
     expect(stickerImage).toHaveAttribute('preserveAspectRatio', 'xMidYMid meet');
     expect(stickerButton.querySelector('clipPath rect')).not.toBeInTheDocument();
-    expect(stickerImage?.closest('[data-analytics-id="map-place-sticker"]')).toHaveClass(
-      'size-16.5'
-    );
+    expect(stickerImage?.closest('[data-state]')).toHaveClass('size-16.5');
     expect(stickerButton).toHaveAttribute('data-anchor-left', '-50%');
     expect(stickerButton).toHaveAttribute('data-anchor-top', 'calc(-100% - 8px)');
     expect(stickerButton.querySelector('[data-map-sticker-glass]')).toBeInTheDocument();

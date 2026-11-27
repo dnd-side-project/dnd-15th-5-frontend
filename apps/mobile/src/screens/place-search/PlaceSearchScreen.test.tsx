@@ -21,7 +21,6 @@ const reviewParams = {
 
 jest.mock('@/native/analytics/firebaseAnalytics', () => ({
   handleAnalyticsCommand: jest.fn(),
-  trackFirebaseEvent: jest.fn(),
 }));
 
 jest.mock('expo-router', () => ({

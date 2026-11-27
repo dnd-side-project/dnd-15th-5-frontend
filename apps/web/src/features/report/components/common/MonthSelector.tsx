@@ -44,6 +44,8 @@ export default function MonthSelector({
         aria-label="이전 달 보기"
         className="flex size-11 items-center justify-center text-neutral-900 disabled:text-neutral-400"
         disabled={!hasOlderMonth}
+        data-analytics-id="report.month.older"
+        data-analytics-public=""
         onClick={onOlderMonth}
         type="button"
       >
@@ -58,6 +60,8 @@ export default function MonthSelector({
               'h-11 text-neutral-900',
               isProminent ? 'min-w-7.5 text-title-01-semibold' : 'min-w-10 text-title-02-bold'
             )}
+            data-analytics-id="report.month.open"
+            data-analytics-public=""
             onClick={onMonthClick}
             type="button"
           >
@@ -78,6 +82,8 @@ export default function MonthSelector({
         aria-label="다음 달 보기"
         className="flex size-11 items-center justify-center text-neutral-900 disabled:text-neutral-400"
         disabled={!hasNewerMonth}
+        data-analytics-id="report.month.newer"
+        data-analytics-public=""
         onClick={onNewerMonth}
         type="button"
       >

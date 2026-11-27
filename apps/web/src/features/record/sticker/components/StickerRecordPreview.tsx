@@ -363,6 +363,8 @@ export default function StickerRecordPreview({
                 </p>
               )}
               <Button
+                data-analytics-id="record.save"
+                data-analytics-public=""
                 type="submit"
                 isLoading={isSubmitting}
                 disabled={!canSubmit}

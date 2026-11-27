@@ -7,3 +7,5 @@ export const ANALYTICS_ENABLED = false;
 export const GA_MEASUREMENT_ID = '';
 export const MIXPANEL_PROJECT_TOKEN = '';
 export const MIXPANEL_SESSION_REPLAY_PERCENT = 0;
+
+export const MIXPANEL_REPLAY_ENABLED = false;

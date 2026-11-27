@@ -5,6 +5,7 @@ import {
   markNativeAnalyticsReady,
   resetNativeAnalyticsForTest,
   subscribeNativeAnalytics,
+  subscribeImmediateNativeAnalytics,
   trackNativeAnalyticsEvent,
 } from './nativeAnalytics';
 
@@ -62,5 +63,19 @@ describe('nativeAnalytics', () => {
     expect(listener).not.toHaveBeenCalledWith(
       expect.objectContaining({ eventName: 'screen_view' })
     );
+  });
+  it('웹 준비가 지연되거나 문서를 다시 로드해도 Firebase 경로는 즉시 한 번 수신한다', () => {
+    trackNativeAnalyticsEvent('screen_view', { screen_name: 'REC_ReceiptScan' });
+    const firebase = jest.fn();
+    const web = jest.fn();
+    subscribeImmediateNativeAnalytics(firebase);
+    subscribeNativeAnalytics(web);
+    expect(firebase).toHaveBeenCalledTimes(1);
+    expect(web).not.toHaveBeenCalled();
+    markNativeAnalyticsReady();
+    markNativeAnalyticsNotReady();
+    markNativeAnalyticsReady();
+    expect(firebase).toHaveBeenCalledTimes(1);
+    expect(web).toHaveBeenCalledTimes(1);
   });
 });

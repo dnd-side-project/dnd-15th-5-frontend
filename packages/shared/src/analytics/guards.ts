@@ -167,3 +167,9 @@ export const isRecordAnalyticsCommand = (value: unknown): value is RecordAnalyti
     ) && Object.entries(schema).every(([key, validate]) => validate(value[key]))
   );
 };
+
+/** SDK 전송 직전에도 같은 이벤트 속성 계약을 사용한다. */
+export const getAnalyticsEventPropertyKeys = (eventName: string): readonly string[] | null =>
+  Object.hasOwn(EVENT_SCHEMAS, eventName)
+    ? Object.keys(EVENT_SCHEMAS[eventName as AnalyticsEventName])
+    : null;

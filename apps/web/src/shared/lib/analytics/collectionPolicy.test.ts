@@ -36,6 +36,14 @@ describe('앱이 전달한 수집 환경', () => {
     environment.ANALYTICS_ENABLED = false;
     delete (window as Window & { ReactNativeWebView?: unknown }).ReactNativeWebView;
   });
+  it('일반 운영 브라우저는 허용하고 환경 정보를 보내지 않는 이전 앱은 차단한다', () => {
+    environment.ANALYTICS_ENABLED = true;
+    expect(isAnalyticsCollectionEnabled()).toBe(true);
+    Object.assign(window, { ReactNativeWebView: {} });
+    expect(isAnalyticsCollectionEnabled()).toBe(false);
+    Object.assign(window, { ReactNativeWebView: { injectedObjectJson: () => '{}' } });
+    expect(isAnalyticsCollectionEnabled()).toBe(false);
+  });
   it('운영 웹을 여는 preview 앱의 수집을 차단한다', () => {
     environment.ANALYTICS_ENABLED = true;
     Object.assign(window, {

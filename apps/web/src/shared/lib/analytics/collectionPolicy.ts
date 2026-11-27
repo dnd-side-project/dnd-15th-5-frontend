@@ -23,7 +23,8 @@ export const isAnalyticsCollectionEnabled = () => {
   if (!ANALYTICS_ENABLED || isLocalAnalyticsHost(window.location.hostname)) return false;
   const native = (window as Window & { ReactNativeWebView?: { injectedObjectJson?: () => string } })
     .ReactNativeWebView;
-  if (!native?.injectedObjectJson) return true;
+  if (!native) return true;
+  if (typeof native.injectedObjectJson !== 'function') return false;
   try {
     return JSON.parse(native.injectedObjectJson()).analyticsEnabled === true;
   } catch {

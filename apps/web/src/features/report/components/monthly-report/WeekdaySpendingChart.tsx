@@ -15,7 +15,7 @@ export default function WeekdaySpendingChart({ insight, items }: WeekdaySpending
   const maximumCount = Math.max(...items.map((item) => item.count), 0);
 
   return (
-    <section>
+    <section data-analytics-private="">
       <ReportSectionTitle title="요일별 소비" />
       <ul aria-label="요일별 소비 횟수" className="mt-3 grid h-29.25 grid-cols-7 gap-1">
         {items.map((item, index) => {

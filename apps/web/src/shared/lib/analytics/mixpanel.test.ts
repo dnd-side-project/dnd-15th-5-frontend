@@ -8,9 +8,12 @@ import {
   initializeAnalytics,
   resetAnalyticsForTest,
   resetAnalyticsUser,
+  trackMixpanelEvent,
 } from './mixpanel';
 
 import { setUserProperties, trackEvent, trackScreen } from './index';
+
+import type { Config, Mixpanel } from 'mixpanel-browser';
 
 jest.mock('mixpanel-browser', () => ({
   __esModule: true,
@@ -28,6 +31,7 @@ jest.mock('@/shared/lib/env', () => ({
   APP_ENVIRONMENT: 'test',
   IS_DEVELOPMENT: false,
   MIXPANEL_PROJECT_TOKEN: 'test-project-token',
+  MIXPANEL_REPLAY_ENABLED: false,
   MIXPANEL_SESSION_REPLAY_PERCENT: 0,
 }));
 jest.mock('@/shared/lib/bridge', () => ({ isNativeApp: jest.fn(() => false) }));
@@ -37,6 +41,8 @@ const sdk = jest.mocked(mixpanel);
 const settings = jest.requireMock('@/shared/lib/env') as {
   ANALYTICS_ENABLED: boolean;
   MIXPANEL_PROJECT_TOKEN: string;
+  MIXPANEL_REPLAY_ENABLED: boolean;
+  MIXPANEL_SESSION_REPLAY_PERCENT: number;
 };
 
 describe('공통 Analytics와 Mixpanel 어댑터', () => {
@@ -45,6 +51,8 @@ describe('공통 Analytics와 Mixpanel 어댑터', () => {
     resetAnalyticsForTest();
     settings.ANALYTICS_ENABLED = true;
     settings.MIXPANEL_PROJECT_TOKEN = 'test-project-token';
+    settings.MIXPANEL_REPLAY_ENABLED = false;
+    settings.MIXPANEL_SESSION_REPLAY_PERCENT = 0;
   });
 
   it('명시적 수집 허용과 토큰이 모두 있어야 초기화한다', () => {
@@ -121,6 +129,67 @@ describe('공통 Analytics와 Mixpanel 어댑터', () => {
     expect(sdk.identify).toHaveBeenCalledWith('123');
     expect(sdk.reset).toHaveBeenCalledTimes(1);
     expect(sdk.register).toHaveBeenCalledTimes(2);
+  });
+
+  it('Replay는 별도 메모리 인스턴스에서만 시작하고 계정 전환 전에 종료한다', async () => {
+    settings.MIXPANEL_REPLAY_ENABLED = true;
+    settings.MIXPANEL_SESSION_REPLAY_PERCENT = 100;
+    history.replaceState(null, '', '/home');
+    const recorder = {
+      register: jest.fn(),
+      identify: jest.fn(),
+      reset: jest.fn(),
+      set_config: jest.fn(),
+      track: jest.fn(),
+      track_pageview: jest.fn(),
+      start_session_recording: jest.fn(),
+      stop_session_recording: jest.fn(),
+      get_session_recording_properties: jest.fn(() => ({ $mp_replay_id: 'test-replay-id' })),
+    };
+    sdk.init.mockImplementationOnce(() => undefined);
+    // NOTE: SDK 기본 init(2개 인자)과 이름 있는 init(3개 인자)의 반환 타입이 다르다.
+    jest
+      .mocked(mixpanel.init as (token: string, config: Partial<Config>, name: string) => Mixpanel)
+      .mockReturnValueOnce(recorder as unknown as Mixpanel);
+    initializeAnalytics();
+    expect(sdk.init).toHaveBeenNthCalledWith(
+      1,
+      'test-project-token',
+      expect.objectContaining({ autocapture: false, record_sessions_percent: 0 })
+    );
+    expect(sdk.init).toHaveBeenNthCalledWith(
+      2,
+      'test-project-token',
+      expect.objectContaining({
+        disable_persistence: true,
+        record_sessions_percent: 0,
+        record_heatmap_data: false,
+      }),
+      'chapchapReplay'
+    );
+    expect(recorder.start_session_recording).not.toHaveBeenCalled();
+    identifyAnalyticsUser(123);
+    await Promise.resolve();
+    expect(recorder.track_pageview).toHaveBeenCalledTimes(1);
+    expect(recorder.identify).toHaveBeenCalledWith('123');
+    expect(recorder.start_session_recording).toHaveBeenCalledTimes(1);
+    trackMixpanelEvent({ eventName: 'app_opened' });
+    expect(sdk.track).toHaveBeenCalledWith('app_opened', { $mp_replay_id: 'test-replay-id' });
+    resetAnalyticsUser();
+    expect(recorder.stop_session_recording).toHaveBeenCalledTimes(1);
+    expect(recorder.reset).toHaveBeenCalledTimes(1);
+    expect(recorder.set_config).toHaveBeenLastCalledWith({ record_heatmap_data: false });
+    history.replaceState(null, '', '/');
+  });
+
+  it('계정 식별 실패 후 이전 사용자로 이벤트를 보내지 않는다', () => {
+    initializeAnalytics();
+    sdk.identify.mockImplementationOnce(() => {
+      throw new Error('identify');
+    });
+    identifyAnalyticsUser(456);
+    trackMixpanelEvent({ eventName: 'app_opened' });
+    expect(sdk.track).not.toHaveBeenCalled();
   });
 
   it('SDK 오류가 서비스로 전파되지 않고 reset 실패 후에는 수집을 중단한다', () => {

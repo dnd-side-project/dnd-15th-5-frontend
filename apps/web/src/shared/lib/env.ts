@@ -10,6 +10,9 @@ export const ANALYTICS_ENABLED =
 export const GA_MEASUREMENT_ID = import.meta.env.VITE_GA_MEASUREMENT_ID;
 export const MIXPANEL_PROJECT_TOKEN = import.meta.env.VITE_MIXPANEL_PROJECT_TOKEN;
 
+export const MIXPANEL_REPLAY_ENABLED =
+  ANALYTICS_ENABLED && import.meta.env.VITE_MIXPANEL_REPLAY_ENABLED === 'true';
+
 const sessionReplayPercent = Number(import.meta.env.VITE_MIXPANEL_SESSION_REPLAY_PERCENT);
 export const MIXPANEL_SESSION_REPLAY_PERCENT = Number.isFinite(sessionReplayPercent)
   ? Math.min(100, Math.max(0, sessionReplayPercent))

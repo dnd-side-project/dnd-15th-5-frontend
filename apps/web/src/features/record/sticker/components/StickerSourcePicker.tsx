@@ -27,6 +27,8 @@ export default function StickerSourcePicker({
             type="button"
             className="flex h-40 flex-col items-center justify-center gap-4 rounded-16 bg-primary-500 text-body-01-medium text-neutral-00"
             disabled={isCapturing}
+            data-analytics-id="record.source.camera"
+            data-analytics-public=""
             onClick={onCapture}
           >
             <CameraIcon className="h-8 w-9" aria-hidden="true" />
@@ -37,6 +39,8 @@ export default function StickerSourcePicker({
           type="button"
           className="flex h-40 flex-col items-center justify-center gap-4 rounded-16 bg-primary-50 text-body-01-medium text-primary-500"
           disabled={isCapturing}
+          data-analytics-id="record.source.gallery"
+          data-analytics-public=""
           onClick={onImportImage}
         >
           <GalleryIcon className="h-8 w-9" aria-hidden="true" />
@@ -50,6 +54,8 @@ export default function StickerSourcePicker({
         type="button"
         className="flex h-18.25 w-full items-center justify-center gap-2.5 rounded-16 bg-primary-50 text-body-01-medium text-primary-500"
         disabled={isCapturing}
+        data-analytics-id="record.source.basic"
+        data-analytics-public=""
         onClick={onSelectDefaultSticker}
       >
         <DefaultStickerIcon className="size-6" aria-hidden="true" />

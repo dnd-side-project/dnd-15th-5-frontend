@@ -26,3 +26,4 @@ export { createRecordAnalyticsSession, createRecordSessionId } from './recordSes
 export { isRecordAnalyticsCommand, isAnalyticsTasteType } from './guards';
 export { getAnalyticsErrorType } from './recordError';
 export { isPastAnalyticsRecord } from './calendar';
+export { getAnalyticsEventPropertyKeys } from './guards';

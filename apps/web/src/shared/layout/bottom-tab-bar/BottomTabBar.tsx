@@ -42,7 +42,6 @@ export const BOTTOM_TAB_BAR_HEIGHT_CSS =
   'calc(4.5625rem + var(--bottom-tab-bar-gap, 32px) + env(safe-area-inset-bottom))';
 
 type TabNavLinkProps = {
-  analyticsId: string;
   to: string;
   end?: boolean;
   label: string;
@@ -51,13 +50,12 @@ type TabNavLinkProps = {
 };
 
 /** 활성 탭의 선택 배경과 아이콘·라벨 색을 전환하는 탭 링크입니다. */
-function TabNavLink({ analyticsId, to, end, label, Icon, onClick }: TabNavLinkProps) {
+function TabNavLink({ to, end, label, Icon, onClick }: TabNavLinkProps) {
   return (
     <NavLink
       to={to}
       end={end}
       onClick={onClick}
-      data-analytics-id={analyticsId}
       className="flex min-w-0 justify-center rounded-full outline-offset-2 focus-visible:outline-2 focus-visible:outline-primary-500"
     >
       {({ isActive }) => (
@@ -114,19 +112,13 @@ export default function BottomTabBar({ onHomeClick }: BottomTabBarProps) {
         {/* NOTE: SVG와 CSS 블러에서 동일한 Fill을 유지합니다. */}
         <div className="flex h-full items-center justify-center gap-0.5 rounded-full bg-neutral-00/65 px-2 py-1.5">
           <TabNavLink
-            analyticsId="bottom-navigation-home"
             to={ROUTE_PATHS.home}
             end
             label="홈"
             Icon={NavigationHomeIcon}
             onClick={onHomeClick}
           />
-          <TabNavLink
-            analyticsId="bottom-navigation-report"
-            to={ROUTE_PATHS.report}
-            label="리포트"
-            Icon={NavigationReportIcon}
-          />
+          <TabNavLink to={ROUTE_PATHS.report} label="리포트" Icon={NavigationReportIcon} />
         </div>
       </LiquidGlass>
 
@@ -141,6 +133,7 @@ export default function BottomTabBar({ onHomeClick }: BottomTabBarProps) {
           to={ROUTE_PATHS.record}
           aria-label="기록하기"
           data-analytics-id="bottom-navigation-record"
+          data-analytics-public=""
           className="record-glass-fill pointer-events-auto flex size-full items-center justify-center rounded-full text-neutral-00 outline-offset-4 transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-primary-500 active:scale-95 motion-reduce:transition-none"
         >
           <NavigationAddIcon className="shrink-0" aria-hidden="true" />

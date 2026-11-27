@@ -121,6 +121,8 @@ export default function DefaultStickerPicker({
           </p>
         )}
         <Button
+          data-analytics-id="record.sticker.confirm"
+          data-analytics-public=""
           isLoading={isProcessing}
           disabled={!selectedSticker}
           onClick={() => selectedSticker && onConfirm(selectedSticker)}

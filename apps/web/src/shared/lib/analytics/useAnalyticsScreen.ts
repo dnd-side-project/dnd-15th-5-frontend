@@ -32,9 +32,13 @@ export const useAnalyticsScreen = (
   const isNativeVisible = useSyncExternalStore(subscribeVisibility, getVisibility, () => true);
   const previous = useRef<string | null>(null);
   useEffect(() => {
-    if (document.visibilityState === 'hidden') return;
-    const key = screenName && enabled && isNativeVisible ? `${screenName}:${entryKey}` : null;
-    if (key && key !== previous.current && screenName) trackScreen(screenName);
+    if (!screenName || !enabled) {
+      previous.current = null;
+      return;
+    }
+    if (!isNativeVisible || document.visibilityState === 'hidden') return;
+    const key = `${screenName}:${entryKey}`;
+    if (key !== previous.current) trackScreen(screenName);
     previous.current = key;
   }, [screenName, enabled, entryKey, isNativeVisible]);
 };

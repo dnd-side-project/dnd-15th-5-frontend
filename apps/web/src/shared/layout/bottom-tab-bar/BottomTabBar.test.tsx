@@ -59,7 +59,7 @@ describe('BottomTabBar', () => {
     }
   });
 
-  it('탭과 기록하기 링크로 이동하고 기존 분석 식별자를 유지한다', () => {
+  it('탭과 기록하기 링크로 이동하고 기록 버튼의 히트맵 식별자를 제공한다', () => {
     const onHomeClick = jest.fn();
     render(
       <MemoryRouter initialEntries={['/home']}>
@@ -72,16 +72,10 @@ describe('BottomTabBar', () => {
       </MemoryRouter>
     );
 
-    for (const [label, id] of [
-      ['홈', 'home'],
-      ['리포트', 'report'],
-      ['기록하기', 'record'],
-    ]) {
-      expect(screen.getByRole('link', { name: label })).toHaveAttribute(
-        'data-analytics-id',
-        `bottom-navigation-${id}`
-      );
-    }
+    expect(screen.getByRole('link', { name: '기록하기' })).toHaveAttribute(
+      'data-analytics-id',
+      'bottom-navigation-record'
+    );
 
     fireEvent.click(screen.getByRole('link', { name: '리포트' }));
     expect(screen.getByRole('main')).toHaveTextContent('리포트 화면');

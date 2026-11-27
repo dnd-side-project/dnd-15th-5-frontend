@@ -7,6 +7,8 @@ type NativeAnalyticsListener = (event: NativeAnalyticsEvent) => void;
 const MAX_PENDING_EVENTS = 100;
 
 const listeners = new Set<NativeAnalyticsListener>();
+const immediateListeners = new Set<NativeAnalyticsListener>();
+const pendingImmediateEvents: NativeAnalyticsEvent[] = [];
 const pendingEvents: NativeAnalyticsEvent[] = [];
 let isWebViewReady = false;
 
@@ -21,6 +23,10 @@ const flushPendingEvents = () => {
 export const trackNativeAnalyticsEvent = (...[eventName, properties]: AnalyticsEventArguments) => {
   const event = { eventName, properties };
   if (!isNativeAnalyticsEvent(event)) return;
+  if (immediateListeners.size === 0) {
+    if (pendingImmediateEvents.length >= MAX_PENDING_EVENTS) pendingImmediateEvents.shift();
+    pendingImmediateEvents.push(event);
+  } else immediateListeners.forEach((listener) => listener(event));
 
   if (!isWebViewReady || listeners.size === 0) {
     if (pendingEvents.length >= MAX_PENDING_EVENTS) pendingEvents.shift();
@@ -29,6 +35,15 @@ export const trackNativeAnalyticsEvent = (...[eventName, properties]: AnalyticsE
   }
 
   listeners.forEach((listener) => listener(event));
+};
+
+/** Firebase 경로는 웹 준비 여부와 독립적으로 앱 루트에서 수신한다. */
+export const subscribeImmediateNativeAnalytics = (listener: NativeAnalyticsListener) => {
+  immediateListeners.add(listener);
+  pendingImmediateEvents.splice(0).forEach(listener);
+  return () => {
+    immediateListeners.delete(listener);
+  };
 };
 
 /** 메인 WebView에 이벤트를 주입할 리스너를 등록한다. */
@@ -55,6 +70,8 @@ export const markNativeAnalyticsNotReady = () => {
 /** 테스트 간 모듈 상태가 공유되지 않도록 초기화한다. */
 export const resetNativeAnalyticsForTest = () => {
   listeners.clear();
+  immediateListeners.clear();
+  pendingImmediateEvents.splice(0);
   pendingEvents.splice(0);
   isWebViewReady = false;
 };

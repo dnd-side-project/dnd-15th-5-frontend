@@ -299,6 +299,8 @@ export default function ReportPreferenceSection({
         <button
           className="flex h-9.25 items-center gap-2 rounded-full bg-neutral-200 px-5 text-body-02-medium text-neutral-700 disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400"
           disabled={selectedCard.isUnavailable}
+          data-analytics-id="report.share.open"
+          data-analytics-public=""
           onClick={onShare}
           type="button"
         >

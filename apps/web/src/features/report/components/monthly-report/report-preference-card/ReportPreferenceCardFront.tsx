@@ -24,6 +24,7 @@ export default function ReportPreferenceCardFront({
 
   return (
     <div
+      data-analytics-private=""
       aria-hidden={isHidden}
       data-report-preference-card-front
       className={cn(

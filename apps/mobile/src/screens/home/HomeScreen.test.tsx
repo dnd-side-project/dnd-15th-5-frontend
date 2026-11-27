@@ -24,7 +24,6 @@ jest.mock('@/native/sticker/stickerBackground', () => ({
 }));
 jest.mock('@/native/analytics/firebaseAnalytics', () => ({
   handleAnalyticsCommand: jest.fn(),
-  trackFirebaseEvent: jest.fn(),
 }));
 
 jest.mock('expo-router', () => ({ usePathname: () => mockNativePathname }));

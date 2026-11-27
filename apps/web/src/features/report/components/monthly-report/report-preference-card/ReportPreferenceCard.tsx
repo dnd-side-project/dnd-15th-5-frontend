@@ -39,6 +39,7 @@ export default function ReportPreferenceCard({
 
   return (
     <article
+      data-analytics-private=""
       className={cn(
         'report-preference-card relative h-93.75 w-69',
         onFlip &&

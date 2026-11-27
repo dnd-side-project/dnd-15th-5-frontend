@@ -17,7 +17,7 @@ import { createAnalyticsVisibilityScript } from '@/bridge/createAnalyticsVisibil
 import { createPageBackScript } from '@/bridge/createPageBackScript';
 import { getKakaoTalkShareTarget } from '@/bridge/kakaoTalkShare';
 import { requestWebViewNavigation, subscribeWebViewNavigation } from '@/bridge/webViewNavigation';
-import { handleAnalyticsCommand, trackFirebaseEvent } from '@/native/analytics/firebaseAnalytics';
+import { handleAnalyticsCommand } from '@/native/analytics/firebaseAnalytics';
 import {
   handleNativeRecordAnalytics,
   nativeRecordAnalytics,
@@ -137,7 +137,6 @@ export default function HomeScreen() {
   useEffect(() => {
     markNativeAnalyticsNotReady();
     const unsubscribe = subscribeNativeAnalytics((event) => {
-      void trackFirebaseEvent(event);
       webViewRef.current?.injectJavaScript(createNativeAnalyticsScript(event));
     });
 

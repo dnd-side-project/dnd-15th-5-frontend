@@ -213,6 +213,7 @@ export default function SpendingHistory({
 
   return (
     <div
+      data-analytics-private=""
       ref={contentRootRef}
       className={cn('flex flex-1 flex-col', containedScroll && 'min-h-0 overflow-hidden')}
     >

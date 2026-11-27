@@ -91,6 +91,7 @@ jobs:
           VITE_GOOGLE_MAPS_MAP_ID: ${{ vars.VITE_GOOGLE_MAPS_MAP_ID }}
           VITE_KAKAO_JAVASCRIPT_KEY: ${{ secrets.VITE_KAKAO_JAVASCRIPT_KEY }}
           VITE_MIXPANEL_PROJECT_TOKEN: ${{ secrets.VITE_MIXPANEL_PROJECT_TOKEN }}
+          VITE_MIXPANEL_REPLAY_ENABLED: ${{ github.ref == 'refs/heads/main' && vars.VITE_MIXPANEL_REPLAY_ENABLED == 'true' && 'true' || 'false' }}
           VITE_MIXPANEL_SESSION_REPLAY_PERCENT: ${{ vars.VITE_MIXPANEL_SESSION_REPLAY_PERCENT }}
 
       - name: Package web artifact

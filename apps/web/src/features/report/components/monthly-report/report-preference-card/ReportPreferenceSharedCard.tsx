@@ -35,6 +35,7 @@ export default function ReportPreferenceSharedCard({
 
   return (
     <article
+      data-analytics-private=""
       aria-label={`${title} 공유 카드`}
       className={cn(
         'relative w-61 overflow-hidden rounded-15',

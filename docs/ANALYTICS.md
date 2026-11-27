@@ -1,5 +1,18 @@
 # Analytics
 
+## 구현 순서와 진행 상태
+
+| 번호 | 작업 | 상태 |
+| --- | --- | --- |
+| 1 | 측정 기준·화면 이름·이벤트 계약 확정 | 반영. NSM의 2건/2일 기준 등 지표 정의 일부는 별도 확인 |
+| 2 | UT 제거·공통 모듈 정리 | 반영 |
+| 3 | 운영 환경 분리·Firebase·웹→네이티브 브릿지 | 반영. iOS만 적용 |
+| 4 | 가입·로그인·로그아웃·사용자 속성·화면 조회 | 반영. 서버 집계 필드는 아래 보류 항목 참조 |
+| 5 | 기록 세션·단계·완료·실패·취소·활성 시간 | 반영 |
+| 6 | 과거 기록·지도·단골·리포트·취향카드·공유 | 반영 |
+| 7 | 중복·누락·계정 분리·개인정보·빌드·운영 수신 검증 | 코드·빌드 검증 완료, 운영 수신 확인 대기 |
+| 8 | Replay·히트맵 마스킹·터치·스크롤 품질 | 코드·실제 SDK 오프라인 검증 완료, 운영 재생·실기기 확인 대기. 기본 비활성 |
+
 ## 현재 적용 범위
 
 UT 전용 이벤트·화면 코드·미션·체류시간·재시도 계측은 제거했다. 공통 이벤트 계약,
@@ -34,8 +47,8 @@ Android Analytics는 적용 범위에서 제외한다. iOS 실제 수신 검증�
   `resetUser`, `setUserProperties`를 사용한다. Mixpanel SDK를 직접 가져오지 않는다.
 - 공통 계약·런타임 검증은 `@chapchap/shared/analytics`, SDK 의존은 웹의
   `shared/lib/analytics/mixpanel.ts`에 둔다.
-- 네이티브는 `trackNativeAnalyticsEvent`를 사용한다. 준비 신호 이후 메인 WebView로 전달하고,
-  전달 전후 동일한 계약으로 검증한다. 대기 큐는 최신 100건으로 제한한다.
+- 네이티브는 `trackNativeAnalyticsEvent`를 사용한다. Firebase는 앱 루트에서 웹 준비 신호와 독립적으로 수신한다.
+  Mixpanel은 준비 신호 이후 메인 WebView로 전달하며 전달 전후 동일한 계약으로 검증한다. 대기 큐는 최신 100건으로 제한한다.
 - 기존 인증 연동은 서버 `userId`로 식별하고 로그아웃·인증 만료 시 초기화한다.
   초기화 실패 시 이전 계정으로 추가 수집하지 않는다.
 
@@ -53,6 +66,7 @@ trackEvent(ANALYTICS_EVENTS.recordStarted, {
 VITE_ANALYTICS_ENABLED=false
 VITE_GA_MEASUREMENT_ID=
 VITE_MIXPANEL_PROJECT_TOKEN=
+VITE_MIXPANEL_REPLAY_ENABLED=false
 VITE_MIXPANEL_SESSION_REPLAY_PERCENT=0
 ```
 
@@ -63,7 +77,7 @@ main 운영 배포 워크플로에서만 수집 플래그를 true로 주입하�
 운영 빌드 산출물을 로컬에서 실행해도 localhost·루프백·사설 IP에서는 SDK를 초기화하지 않는다.
 환경 변수는 빌드 시 적용된다. 이 변경을 반영한 배포가 완료되어야 새 설정이 적용된다.
 새 앱은 WebView에 수집 환경을 주입하므로 개발·preview 앱이 운영 웹을 열어도 웹 SDK가 수집하지 않는다.
-환경 주입 기능이 없는 이전 앱은 기존 운영 웹 정책을 유지한다.
+앱이 환경 정보를 주입하지 않거나 잘못된 정보를 보내면 수집하지 않는다. 일반 브라우저는 운영 웹 정책을 적용한다.
 
 기본 속성은 `app`(web/mobile), `analytics_environment`, 익명 `device_id`다.
 WebView 여부를 확인해 앱 내 웹 이벤트도 mobile로 구분한다.
@@ -75,14 +89,12 @@ UT 저장소와 분리된 SDK 저장소를 사용하며 로그인 시 서버 ID�
 사용자 프로필은 `signup_date`(YYYY-MM-DD), `total_record_count`(0 이상 정수),
 `has_report`만 허용하며 user_id는 별도 식별 API로 연결한다.
 
-Autocapture와 자동 Page View는 비활성화한다. URL·referrer·자동 UTM 수집은 차단하며
+일반 Autocapture와 자동 Page View는 비활성화한다. Replay를 명시적으로 활성화한 대상에서는 아래의 제한된 히트맵 이벤트만 별도 허용한다. URL·referrer·자동 UTM 수집은 차단하며
 유입 추적은 검증된 캠페인 코드를 연결하는 후속 작업에서 구성한다.
 SDK 오류 원문은 서비스 오류나 로그로 전파하지 않는다.
 
-Replay는 기본 0%이며 입력·텍스트를 모두 마스킹한다. 기존 `data-mp-mask`,
-`data-mp-block`, `data-analytics-id`는 후속 검증에 활용하도록 유지한다.
-이미지 차단·지도 Canvas·DOM 속성·화면 URL 등 전체 수집 범위를 실기기에서 확인하기 전에는
-운영 Replay를 활성화하지 않는다. 동영상·Canvas·네트워크·콘솔은 수집하지 않는다.
+Replay는 기본 비활성·0%다. 입력·텍스트 마스킹 외에 사진·지도·소비 내역·동적 접근성 속성의
+DOM 전체를 차단한다. 세부 설정과 검증 범위는 아래 Replay 절을 따른다.
 
 ## GA/Firebase 운영 설정
 
@@ -96,7 +108,7 @@ iOS production 빌드는 수집 플래그를 켜고, Android·preview·개발 �
 | --- | --- | --- |
 | 일반 브라우저 | Google 태그 → GA4 웹 스트림 | 운영 배포 수집 플래그와 유효한 `VITE_GA_MEASUREMENT_ID` |
 | 앱 내부 웹 화면 | `analyticsCommand` 브릿지 → Firebase 앱 스트림 | 운영 웹 수집 정책과 설정된 운영 네이티브 SDK |
-| 네이티브 화면 | 메인 WebView 전달 시 Firebase 앱 스트림에 기록 | 설정된 운영 네이티브 SDK |
+| 네이티브 화면 | 앱 루트에서 즉시 Firebase 앱 스트림에 기록 | 설정된 운영 네이티브 SDK |
 
 WebView에는 Google 웹 태그를 설치하지 않는다. 네이티브 이벤트가 Mixpanel용으로 웹에 돌아와도
 GA로 다시 전송하지 않는다. 브릿지 수신 화면은 기존 trusted origin 검사 후 이벤트·명령 속성을 재검증한다.
@@ -326,3 +338,88 @@ Figma 이름을 변경할 때는 분석 이력이 나뉠 수 있으므로 상수
 | 과거 기록 재조회율 | **확정:** 이전 날짜의 소비 기록을 상세에서 실제 조회한 사용자 / 기록 보유 사용자. 한국 시간 기준 오늘 기록·저장 직후 자동 노출 제외 |
 | 리포트 조회율 | **조회 시점 확정:** 데이터 로딩 후 콘텐츠가 실제 보일 때 진입당 1회. 분모인 월별 리포트 제공 대상 데이터는 확인 필요 |
 | D7 리텐션 | 첫 사용일 기준 7일째 재방문. 가입 기준 코호트와 구분 |
+
+## 수집 검증과 운영 확인 (7번)
+
+2026-11-28 검증 기준이다. 테스트의 SDK 모의 호출·오프라인 전송 본문 검사는 실제 서버 수신을 뜻하지 않는다.
+
+| 항목 | 검증 결과 |
+| --- | --- |
+| 중복·누락 | StrictMode·리렌더·화면 복귀·WebView 재로딩·저장 재시도·콘텐츠 재노출 테스트. 같은 웹 화면으로 단순 복귀할 때 조회를 추가하지 않도록 수정 |
+| 네이티브 독립 수집 | Firebase는 메인 WebView 준비와 독립적으로 즉시 수신. Mixpanel 큐만 웹 준비까지 대기하며 반복 준비 신호로 재전송하지 않음 |
+| 계정 분리 | 로그인 식별·로그아웃·인증 만료·계정 교체 및 SDK reset/identify 실패 시 수집 중단 테스트 |
+| 개인정보 | 공통 계약 검증과 SDK 최종 전송 hook의 허용 목록을 이중 적용. 저장소·SDK 기본 속성의 URL·referrer·자유 텍스트도 제거 |
+| 자동 검사 | 웹·iOS·공통 테스트, 타입, lint, 웹 production build, iOS Expo export |
+| 실제 iOS 빌드 | Firebase 활성 production 설정의 Release 시뮬레이터 빌드·설치·실행 성공 |
+| Firebase 수신 | 초기화·수집 활성화는 확인. 업로드 -1005(연결 끊김), 설정 요청 -1017(응답 파싱 오류) 반복. 새 DebugView 탭에서도 기기 0대·이벤트 0건. **미확인** |
+| Mixpanel 수신 | 로그인 페이지까지 확인. 운영 프로젝트의 이벤트 화면·사용자 프로필·Replay는 로그인 후 확인 필요 |
+| 변경 코드의 운영 동작 | 이 브랜치의 웹·iOS 앱 배포 후 확인 필요. 현재 운영 웹의 이전 코드로 새 계측의 수신을 판정하지 않음 |
+
+운영 수신 확인 순서:
+
+1. 새 웹과 iOS 빌드를 함께 반영하고 운영 프로젝트·앱 버전·배포 SHA를 기록한다.
+2. iOS DebugView에서 화면 전환 1회당 screen_view 1건, 기록 신규 저장 1회당 record_completed 1건을 확인한다.
+   일반 웹은 웹 스트림이 설정된 경우 page_view를 확인한다. WebView의 웹 스트림 중복 수신은 없어야 한다.
+3. Mixpanel Events에서 동일 동작의 이벤트 순서·record_session_id·method·duration_sec를 대조한다.
+   백그라운드 시간을 제외하고 카메라·검색·처리 시간은 포함하는지 실기기에서 확인한다.
+4. 계정 A 로그아웃→계정 B 로그인 후 B의 이벤트·프로필에 A의 식별자·보유 리포트가 섞이지 않는지 확인한다.
+5. 오늘/어제 소비 기록, 저장 직후 화면, 로딩·에러·숨김 카드, 재렌더·재진입을 대조한다.
+   과거 기록 true는 KST 기준 어제 이전만 허용한다.
+6. GA·Mixpanel 원본 속성에 이메일·닉네임·검색어·메모·사진 URL·상세 위치·인증 토큰이 없는지 확인한다.
+   검증을 마치면 Firebase Debug 모드를 끈다. 이번 로컬 검사에서도 Debug 모드를 해제하고 앱을 종료했다.
+
+## Replay·히트맵 (8번)
+
+`VITE_MIXPANEL_REPLAY_ENABLED=false`, `VITE_MIXPANEL_SESSION_REPLAY_PERCENT=0`을 유지한다.
+GitHub Actions에서도 main의 명시적 활성화 변수만 허용한다. 기본 SDK 자동 녹화는 항상 0%이고,
+식별된 로그인 사용자 중 샘플링된 사용자만 대상 URL의 DOM 반영 후 수동 녹화한다.
+로그인·검색·공유·동적 ID 경로 및 query/hash가 있는 URL은 대상에서 제외한다.
+따라서 월 선택으로 query가 붙은 과거 월 리포트도 녹화에서 제외하며 일반 report_viewed는 계속 수집한다.
+
+일반 이벤트 인스턴스는 익명 식별자를 보존한다. Replay는 같은 프로젝트의 별도 메모리 전용 SDK
+인스턴스를 사용한다(`disable_persistence=true`). SDK가 IndexedDB의 이전 녹화를 로그인·검색 화면에서
+자동 복원하는 경로를 피하기 위한 설정이다. 새로고침·강제 종료 시 미전송 녹화는 유실될 수 있다.
+두 인스턴스는 같은 서버 사용자 ID를 사용하고 녹화 중의 일반 이벤트에는 Replay ID를 함께 전달한다.
+계정 변경·로그아웃·문서 숨김·네이티브 화면 이동·경로 변경 전 녹화를 중단한다.
+네이티브 카메라·사진 라이브러리 UI 자체는 웹 Replay로 녹화하지 않는다.
+
+| 대상 | 보존하는 조작 정보 | 차단하는 콘텐츠 / 한계 |
+| --- | --- | --- |
+| 지도 홈 | 기록 버튼·검색 진입 버튼의 고정 ID와 터치 좌표 | 지도 타일·스티커·좌표 전체 차단. 지도 스티커 발견 여부는 map_sticker_clicked 이벤트로 보완 |
+| 기록하기·스티커 | 촬영/갤러리/기본 스티커 선택·선택 확정·저장 버튼의 고정 ID와 터치 좌표 | 원본/커스텀 사진·입력·메모·날짜·선택 장소·다운로드 링크 차단 |
+| 리포트 | 월 선택·월 이동·공유 버튼, window 최대 스크롤·비율 | 소비 내역·상점·스티커·차트·취향카드 전체 차단. 내부 스크롤 영역은 window 스크롤맵 해석에서 제외 |
+
+마스킹 정책:
+
+- 기본 텍스트·입력 전체 마스킹. 고정 문구인 `data-analytics-public` 조작부만 텍스트 허용.
+- img/video/audio/canvas/iframe/object/embed/svg image와 배경 URL 요소 차단.
+- 기존 data-mp-block/data-mp-mask, 새 data-analytics-private, 지도 .gm-style 영역은 하위 DOM까지 차단.
+- aria-label/title/링크는 공개 조작부를 제외하고 전체 차단. 텍스트 마스킹만으로 HTML 속성이 제거된다고 가정하지 않는다.
+- 콘솔·네트워크·Canvas·글꼴·인라인 이미지·iframe·원격 설정·서버 녹화 트리거 수집 비활성.
+- 히트맵은 SDK의 `$mp_click`, `$mp_rage_click`, `$mp_dead_click`, `$mp_web_page_view`, `$mp_page_leave`를 별도로 정제한다.
+  클릭은 고정 조작 ID만 허용하며 텍스트·class·href·자유 DOM 속성을 버린다. 페이지 URL은 허용된 고정 origin/path로 재구성한다.
+  이 SDK 이벤트들을 서비스 행동 이벤트·화면 조회 KPI에 합산하지 않는다.
+
+검증한 범위:
+
+- 실제 설치 SDK로 오프라인 DOM 스냅샷과 Replay 전송 본문을 생성했다. FullSnapshot이 실제 존재하고
+  공개 저장 버튼은 남으며, 가짜 사진 URL·입력·지도 위치·상점·금액·접근성 속성·배경 이미지 정보가 제거되는지 검사한다.
+- 실제 SDK가 생성한 클릭 이벤트를 최종 전송 hook에 통과시켜 고정 ID·좌표가 남고 자유 텍스트가 제거되는지 검사한다.
+- 샘플링·식별 전 비활성·경로 변경 전 중단·계정 교체·네이티브 가림·로그아웃·최대 스크롤 계산과
+  SDK 오류가 페이지 이동을 막지 않는지 검사한다.
+- 메모리 전용 인스턴스 구성과 일반 이벤트/Replay 인스턴스의 계정 식별·초기화 분리를 검사한다.
+
+운영 활성화 전 남은 검증:
+
+- [ ] 새 웹 배포와 새 iOS 앱으로 실제 Mixpanel Replay 재생·히트맵 생성 확인
+- [ ] iOS 터치 좌표·뷰포트·Safe Area와 리포트 스크롤 깊이 대조
+- [ ] 실제 지도·기록·스티커·리포트 전체 UI에서 비공개 DOM·속성·URL 누출이 없는지 확인
+- [ ] 녹화 중 로그인/검색으로 이동·새로고침·브라우저 뒤로 가기·강제 종료 후 재실행에서 비대상 녹화가 없는지 확인
+- [ ] 계정 A→B, 앱 백그라운드·카메라 왕복에서 녹화 경계 및 계정 분리 확인
+
+오프라인 fixture 검사는 운영 화면 전체의 재생 품질·서버 수신·모바일 브라우저 동작을 보증하지 않는다.
+위 확인이 끝날 때까지 활성화 변수와 비율을 변경하지 않는다.
+
+근거: [Mixpanel Replay 설정](https://docs.mixpanel.com/docs/tracking-methods/sdks/javascript/javascript-replay),
+[Replay 개인정보 제어](https://docs.mixpanel.com/docs/session-replay/session-replay-privacy-controls),
+[히트맵 범위와 스크롤 제약](https://docs.mixpanel.com/docs/session-replay/heatmaps).

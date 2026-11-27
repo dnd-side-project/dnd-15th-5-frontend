@@ -13,7 +13,7 @@ export default function ReportMyPlace({ districts }: ReportMyPlaceProps) {
   if (!topDistrict) return null;
 
   return (
-    <section>
+    <section data-analytics-private="">
       <ReportSectionTitle
         description="이번달에 가장 많이 머문 동네 대표 3곳을 보여줘요"
         title="나의 동네"

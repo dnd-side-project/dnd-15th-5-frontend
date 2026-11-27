@@ -32,7 +32,7 @@ type ReportTopShopsProps = {
 /** 월간 방문 횟수가 많은 가게를 최대 3위까지 표시합니다. */
 export default function ReportTopShops({ shops }: ReportTopShopsProps) {
   return (
-    <section>
+    <section data-analytics-private="">
       <ReportSectionTitle
         description="가장 많이 방문한 단골 가게를 3위까지 보여줘요"
         title="이번달의 가게"

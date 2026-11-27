@@ -21,6 +21,7 @@ export default function MonthlyStickerSummary({
   if (stickers.length === 0) {
     return (
       <div
+        data-analytics-private=""
         className={cn(
           REPORT_PANEL_CLASS_NAME,
           'flex min-h-25.25 py-7.5 flex-col items-center justify-center gap-2 text-center'

@@ -47,6 +47,16 @@ describe('화면 조회', () => {
     );
     expect(track.mock.calls).toEqual([['REC_Photo_Select'], ['REC_Cut photo']]);
   });
+  it('같은 웹 화면으로 단순 복귀하면 화면 조회를 추가하지 않는다', () => {
+    renderHook(() => useAnalyticsScreen('MAP_Main'));
+    act(() =>
+      window.dispatchEvent(new CustomEvent(NATIVE_ANALYTICS_VISIBILITY_EVENT, { detail: false }))
+    );
+    act(() =>
+      window.dispatchEvent(new CustomEvent(NATIVE_ANALYTICS_VISIBILITY_EVENT, { detail: true }))
+    );
+    expect(track.mock.calls).toEqual([['MAP_Main']]);
+  });
   it('리포트가 로딩되고 실제 보인 뒤 한 번만 수집하며 재조회는 중복하지 않는다', () => {
     let intersect: IntersectionObserverCallback;
     const disconnect = jest.fn();

@@ -9,7 +9,7 @@ type ReportActivitySummaryProps = {
 /** 방문 횟수 등 월간 활동의 핵심 수치를 요약해 표시합니다. */
 export default function ReportActivitySummary({ items }: ReportActivitySummaryProps) {
   return (
-    <section>
+    <section data-analytics-private="">
       <ReportSectionTitle title="활동 요약" />
       <dl className="mt-3 grid grid-cols-3 rounded-15 bg-neutral-50 py-5.5 text-center">
         {items.map((item, index) => (

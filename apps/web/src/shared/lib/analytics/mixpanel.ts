@@ -5,18 +5,29 @@ import {
   APP_ENVIRONMENT,
   IS_DEVELOPMENT,
   MIXPANEL_PROJECT_TOKEN,
+  MIXPANEL_REPLAY_ENABLED,
   MIXPANEL_SESSION_REPLAY_PERCENT,
 } from '@/shared/lib/env';
 
 import { isAnalyticsCollectionEnabled } from './collectionPolicy';
 import { getOrCreateAnalyticsDeviceId } from './deviceIdentity';
+import { sanitizeMixpanelPayload } from './mixpanelPrivacy';
+import { createReplayController } from './replayController';
+import { getReplayPath, isHeatmapEvent, REPLAY_BLOCK_SELECTOR } from './replayPolicy';
 
 import type { AnalyticsUserProperties, NativeAnalyticsEvent } from '@chapchap/shared/analytics';
+import type { Config, Mixpanel } from 'mixpanel-browser';
 
 let isInitialized = false;
+let replay: ReturnType<typeof createReplayController> | null = null;
+let uninstallReplay: (() => void) | undefined;
+let replaySdk: Mixpanel | null = null;
+export const updateReplayCollection = () => {
+  if (isInitialized) runAnalytics(() => replay?.update());
+};
 
-const registerDefaultProperties = () => {
-  mixpanel.register({
+const registerDefaultProperties = (sdk: Pick<Mixpanel, 'register'> = mixpanel) => {
+  sdk.register({
     app: isNativeApp() ? 'mobile' : 'web',
     analytics_environment: APP_ENVIRONMENT,
     device_id: getOrCreateAnalyticsDeviceId(),
@@ -36,9 +47,36 @@ const runAnalytics = (action: () => void) => {
 export const initializeAnalytics = () => {
   if (isInitialized || !isAnalyticsCollectionEnabled() || !MIXPANEL_PROJECT_TOKEN) return;
   runAnalytics(() => {
-    mixpanel.init(MIXPANEL_PROJECT_TOKEN, {
+    const config: Partial<Config> = {
       ip: false,
-      autocapture: false,
+      autocapture: MIXPANEL_REPLAY_ENABLED
+        ? {
+            click: false,
+            input: false,
+            pageview: false,
+            rage_click: false,
+            dead_click: false,
+            scroll: false,
+            submit: false,
+            capture_text_content: false,
+            capture_extra_attrs: ['data-analytics-id'],
+            block_attrs: [
+              'href',
+              'title',
+              'aria-label',
+              'aria-labelledby',
+              'aria-describedby',
+              'name',
+              'value',
+            ],
+            block_selectors: [
+              '[data-analytics-private]',
+              '[data-mp-block]',
+              '[data-mp-mask]',
+              '.gm-style',
+            ],
+          }
+        : false,
       debug: IS_DEVELOPMENT,
       persistence: 'localStorage',
       persistence_name: `chapchap_analytics_v1_${APP_ENVIRONMENT}_${MIXPANEL_PROJECT_TOKEN}`,
@@ -49,7 +87,6 @@ export const initializeAnalytics = () => {
         '$current_url',
         '$referrer',
         '$initial_referrer',
-        '$pathname',
         '$host',
         '$search_engine',
         'mp_keyword',
@@ -59,24 +96,101 @@ export const initializeAnalytics = () => {
         'utm_content',
         'utm_term',
       ],
-      record_block_selector: 'video, canvas, [data-mp-block]',
+      remote_settings_mode: 'disabled',
+      recording_event_triggers: {},
+      record_block_selector: REPLAY_BLOCK_SELECTOR,
+      record_allowed_iframe_origins: [],
+      record_collect_fonts: false,
+      record_inline_images: false,
       record_canvas: false,
       record_console: false,
-      record_heatmap_data: MIXPANEL_SESSION_REPLAY_PERCENT > 0,
+      record_heatmap_data: false,
       record_mask_all_inputs: true,
       record_mask_all_text: true,
+      record_unmask_text_selector: '[data-analytics-public]',
       record_network: false,
-      record_sessions_percent: MIXPANEL_SESSION_REPLAY_PERCENT,
+      record_sessions_percent: 0,
+      hooks: {
+        before_track: (name, properties) => {
+          if (!isHeatmapEvent(name)) return [name, properties];
+          const raw = properties as Record<string, unknown>;
+          // NOTE: SDK 자동 페이지 이벤트와 수동 요약이 겹치지 않게 페이지 이벤트는 직접 보낸 것만 허용한다.
+          if (
+            (name === '$mp_web_page_view' || name === '$mp_page_leave') &&
+            raw.$chapchap_manual_page !== true
+          )
+            return null;
+          const path =
+            typeof raw.$pathname === 'string'
+              ? getReplayPath(`https://chapchap.kr${raw.$pathname}`)
+              : getReplayPath(window.location.href);
+          if (!MIXPANEL_REPLAY_ENABLED || !path || raw.$captured_for_heatmap !== true) return null;
+          return [name, { ...raw, $pathname: path }];
+        },
+        before_send_events: sanitizeMixpanelPayload,
+      },
       track_pageview: false,
-    });
+    };
+    // NOTE: 일반 이벤트의 익명 식별자는 보존하며, 이 인스턴스에서는 녹화를 시작하지 않는다.
+    mixpanel.init(MIXPANEL_PROJECT_TOKEN, { ...config, autocapture: false });
     registerDefaultProperties();
     isInitialized = true;
+    if (MIXPANEL_REPLAY_ENABLED && MIXPANEL_SESSION_REPLAY_PERCENT > 0) {
+      // NOTE: Replay는 메모리 전용 인스턴스다. SDK의 IndexedDB 자동 복원이 로그인·검색
+      // 화면에서 녹화를 재개하지 못하게 하며 새로고침·강제 종료 시 미전송 녹화는 버린다.
+      const recorder = mixpanel.init(
+        MIXPANEL_PROJECT_TOKEN,
+        {
+          ...config,
+          disable_persistence: true,
+        },
+        'chapchapReplay'
+      );
+      replaySdk = recorder;
+      registerDefaultProperties(recorder);
+      let recordingGeneration = 0;
+      replay = createReplayController(
+        {
+          start: () => {
+            const generation = ++recordingGeneration;
+            void Promise.resolve(recorder.start_session_recording())
+              .then(() => {
+                if (generation === recordingGeneration)
+                  recorder.track_pageview({ $chapchap_manual_page: true });
+              })
+              .catch(() => {
+                if (generation === recordingGeneration) replay?.stop();
+              });
+          },
+          stop: (metrics) => {
+            recordingGeneration += 1;
+            if (metrics)
+              recorder.track('$mp_page_leave', { ...metrics, $chapchap_manual_page: true });
+            void Promise.resolve(recorder.stop_session_recording()).catch(() => {});
+          },
+          setHeatmaps: (enabled) => recorder.set_config({ record_heatmap_data: enabled }),
+        },
+        true,
+        MIXPANEL_SESSION_REPLAY_PERCENT
+      );
+      uninstallReplay = replay.install();
+    }
   });
 };
 
 export const identifyAnalyticsUser = (userId: number) => {
   if (!isInitialized || !Number.isSafeInteger(userId) || userId <= 0) return;
-  runAnalytics(() => mixpanel.identify(String(userId)));
+  runAnalytics(() => {
+    replay?.stop();
+    try {
+      mixpanel.identify(String(userId));
+      replaySdk?.identify(String(userId));
+      replay?.identify(userId);
+    } catch {
+      isInitialized = false;
+      replay?.identify(null);
+    }
+  });
 };
 
 export const resetAnalyticsUser = () => {
@@ -84,6 +198,9 @@ export const resetAnalyticsUser = () => {
   // NOTE: 초기화 실패 시 이전 계정으로 다음 이벤트가 전송되지 않게 수집을 중단한다.
   isInitialized = false;
   runAnalytics(() => {
+    replay?.identify(null);
+    replaySdk?.reset();
+    if (replaySdk) registerDefaultProperties(replaySdk);
     mixpanel.reset();
     registerDefaultProperties();
     isInitialized = true;
@@ -99,10 +216,18 @@ export const setMixpanelUserProperties = (properties: AnalyticsUserProperties) =
 export const trackMixpanelEvent = (event: NativeAnalyticsEvent, app?: 'mobile') => {
   if (!isInitialized) return;
   runAnalytics(() =>
-    mixpanel.track(event.eventName, { ...event.properties, ...(app ? { app } : {}) })
+    mixpanel.track(event.eventName, {
+      ...replaySdk?.get_session_recording_properties(),
+      ...event.properties,
+      ...(app ? { app } : {}),
+    })
   );
 };
 
 export const resetAnalyticsForTest = () => {
+  uninstallReplay?.();
+  uninstallReplay = undefined;
+  replay = null;
+  replaySdk = null;
   isInitialized = false;
 };

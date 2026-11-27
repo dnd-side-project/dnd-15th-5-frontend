@@ -16,7 +16,7 @@ export default function CategoryChart({ categories }: CategoryChartProps) {
     .join(', ');
 
   return (
-    <section>
+    <section data-analytics-private="">
       <ReportSectionTitle title="카테고리 분포도" />
       {visibleCategories.length === 0 ? (
         <p className="mt-3 rounded-lg bg-neutral-50 py-5 text-center text-body-02-medium text-neutral-500">

@@ -48,6 +48,7 @@ export default function WeeklyRecordCalendar({
 }: WeeklyRecordCalendarProps) {
   return (
     <ol
+      data-analytics-private=""
       aria-label={`${periodLabel} 소비 기록`}
       className="grid h-29.75 grid-cols-7 gap-1 rounded-16 bg-primary-50 px-3 py-3.25"
     >
