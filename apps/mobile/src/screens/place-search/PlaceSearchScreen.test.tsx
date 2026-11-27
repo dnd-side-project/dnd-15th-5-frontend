@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { Platform } from 'react-native';
 
 import { requestWebViewNavigation } from '@/bridge/webViewNavigation';
+import { handleAnalyticsCommand } from '@/native/analytics/firebaseAnalytics';
 
 import PlaceSearchScreen from './PlaceSearchScreen';
 
@@ -17,6 +18,11 @@ const reviewParams = {
   visitedAt: '1787151600000',
   visitPeriod: 'afternoon',
 };
+
+jest.mock('@/native/analytics/firebaseAnalytics', () => ({
+  handleAnalyticsCommand: jest.fn(),
+  trackFirebaseEvent: jest.fn(),
+}));
 
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), dismissTo: jest.fn() },
@@ -189,5 +195,26 @@ describe('<PlaceSearchScreen />', () => {
 
     expect(requestWebViewNavigation).toHaveBeenCalledWith('/home');
     expect(router.dismissTo).toHaveBeenCalledWith('/');
+  });
+  it('분석 명령은 허용된 origin에서 검증된 값만 Firebase로 전달한다', async () => {
+    process.env.EXPO_PUBLIC_WEB_URL = 'https://chapchap.kr/';
+    const { getByTestId } = await render(<PlaceSearchScreen />);
+    const command = { action: 'identify', userId: 123 };
+    await act(async () => {
+      for (const [url, payload] of [
+        ['https://chapchap.kr/home', command],
+        ['https://evil.example.com/', command],
+        ['https://chapchap.kr/home', { ...command, email: 'private@example.com' }],
+      ]) {
+        await getByTestId('place-search-webview').props.onMessage({
+          nativeEvent: {
+            url,
+            data: JSON.stringify({ kind: 'event', type: 'analyticsCommand', payload }),
+          },
+        });
+      }
+    });
+    expect(handleAnalyticsCommand).toHaveBeenCalledTimes(1);
+    expect(handleAnalyticsCommand).toHaveBeenCalledWith(command);
   });
 });

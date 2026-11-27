@@ -7,6 +7,7 @@ export const ANALYTICS_ENABLED =
   IS_PRODUCTION &&
   APP_ENVIRONMENT === 'production' &&
   import.meta.env.VITE_ANALYTICS_ENABLED === 'true';
+export const GA_MEASUREMENT_ID = import.meta.env.VITE_GA_MEASUREMENT_ID;
 export const MIXPANEL_PROJECT_TOKEN = import.meta.env.VITE_MIXPANEL_PROJECT_TOKEN;
 
 const sessionReplayPercent = Number(import.meta.env.VITE_MIXPANEL_SESSION_REPLAY_PERCENT);

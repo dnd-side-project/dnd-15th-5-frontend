@@ -1,4 +1,5 @@
-import { isLocalAnalyticsHost } from './collectionPolicy';
+/** @jest-environment-options {"url":"https://chapchap.kr/"} */
+import { isAnalyticsCollectionEnabled, isLocalAnalyticsHost } from './collectionPolicy';
 
 describe('로컬 분석 수집 차단', () => {
   it.each([
@@ -27,4 +28,25 @@ describe('로컬 분석 수집 차단', () => {
       expect(isLocalAnalyticsHost(host)).toBe(false);
     }
   );
+});
+
+describe('앱이 전달한 수집 환경', () => {
+  const environment = jest.requireActual('@/shared/lib/env') as { ANALYTICS_ENABLED: boolean };
+  afterEach(() => {
+    environment.ANALYTICS_ENABLED = false;
+    delete (window as Window & { ReactNativeWebView?: unknown }).ReactNativeWebView;
+  });
+  it('운영 웹을 여는 preview 앱의 수집을 차단한다', () => {
+    environment.ANALYTICS_ENABLED = true;
+    Object.assign(window, {
+      ReactNativeWebView: { injectedObjectJson: () => JSON.stringify({ analyticsEnabled: false }) },
+    });
+    expect(isAnalyticsCollectionEnabled()).toBe(false);
+    Object.assign(window, {
+      ReactNativeWebView: { injectedObjectJson: () => JSON.stringify({ analyticsEnabled: true }) },
+    });
+    expect(isAnalyticsCollectionEnabled()).toBe(true);
+    Object.assign(window, { ReactNativeWebView: { injectedObjectJson: () => 'invalid' } });
+    expect(isAnalyticsCollectionEnabled()).toBe(false);
+  });
 });

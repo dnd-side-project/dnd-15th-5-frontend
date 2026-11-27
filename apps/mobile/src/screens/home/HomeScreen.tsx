@@ -16,6 +16,7 @@ import {
 import { createPageBackScript } from '@/bridge/createPageBackScript';
 import { getKakaoTalkShareTarget } from '@/bridge/kakaoTalkShare';
 import { requestWebViewNavigation, subscribeWebViewNavigation } from '@/bridge/webViewNavigation';
+import { handleAnalyticsCommand, trackFirebaseEvent } from '@/native/analytics/firebaseAnalytics';
 import { clearNotificationBadge, subscribeNotificationResponses } from '@/native/notifications';
 import { prepareNativeStickerBackground } from '@/native/sticker/stickerBackground';
 import { WebViewScreen } from '@/shared/layout/WebViewScreen';
@@ -117,6 +118,7 @@ export default function HomeScreen() {
   useEffect(() => {
     markNativeAnalyticsNotReady();
     const unsubscribe = subscribeNativeAnalytics((event) => {
+      void trackFirebaseEvent(event);
       webViewRef.current?.injectJavaScript(createNativeAnalyticsScript(event));
     });
 
@@ -134,7 +136,9 @@ export default function HomeScreen() {
     const message = parseBridgeMessage(event.nativeEvent.data);
 
     if (isBridgeEvent(message)) {
-      if (message.type === 'analyticsReady') {
+      if (message.type === 'analyticsCommand') {
+        void handleAnalyticsCommand(message.payload);
+      } else if (message.type === 'analyticsReady') {
         markNativeAnalyticsReady();
       } else if (message.type === 'routeChanged') {
         handleRouteChange(message.payload.pathname, message.payload.canGoBackInPage);

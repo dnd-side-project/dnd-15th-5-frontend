@@ -2,7 +2,12 @@ import { SPENDING_CATEGORIES } from '../common/constants';
 
 import { ANALYTICS_SCREEN_NAMES } from './constants';
 
-import type { AnalyticsEventName, AnalyticsUserProperties, NativeAnalyticsEvent } from './types';
+import type {
+  AnalyticsCommand,
+  AnalyticsEventName,
+  AnalyticsUserProperties,
+  NativeAnalyticsEvent,
+} from './types';
 
 type Validator = (value: unknown) => boolean;
 const oneOf =
@@ -111,4 +116,27 @@ export const isAnalyticsUserProperties = (value: unknown): value is AnalyticsUse
   return Object.entries(value).every(
     ([key, property]) => Object.hasOwn(schema, key) && schema[key]!(property)
   );
+};
+
+/** 인증·프로필 명령도 브릿지 경계에서 허용 필드와 값까지 검사한다. */
+export const isAnalyticsCommand = (value: unknown): value is AnalyticsCommand => {
+  if (!isObject(value)) return false;
+  const hasOnly = (...keys: string[]) => Object.keys(value).every((key) => keys.includes(key));
+  switch (value.action) {
+    case 'track':
+      return hasOnly('action', 'event') && isNativeAnalyticsEvent(value.event);
+    case 'identify':
+      return (
+        hasOnly('action', 'userId') &&
+        typeof value.userId === 'number' &&
+        Number.isSafeInteger(value.userId) &&
+        value.userId > 0
+      );
+    case 'reset':
+      return hasOnly('action');
+    case 'setUserProperties':
+      return hasOnly('action', 'properties') && isAnalyticsUserProperties(value.properties);
+    default:
+      return false;
+  }
 };

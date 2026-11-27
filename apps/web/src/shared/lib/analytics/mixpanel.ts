@@ -2,14 +2,13 @@ import mixpanel from 'mixpanel-browser';
 
 import { isNativeApp } from '@/shared/lib/bridge';
 import {
-  ANALYTICS_ENABLED,
   APP_ENVIRONMENT,
   IS_DEVELOPMENT,
   MIXPANEL_PROJECT_TOKEN,
   MIXPANEL_SESSION_REPLAY_PERCENT,
 } from '@/shared/lib/env';
 
-import { isLocalAnalyticsHost } from './collectionPolicy';
+import { isAnalyticsCollectionEnabled } from './collectionPolicy';
 import { getOrCreateAnalyticsDeviceId } from './deviceIdentity';
 
 import type { AnalyticsUserProperties, NativeAnalyticsEvent } from '@chapchap/shared/analytics';
@@ -35,13 +34,7 @@ const runAnalytics = (action: () => void) => {
 
 /** 환경별 수집 허용과 프로젝트 토큰이 모두 설정된 경우에만 초기화한다. */
 export const initializeAnalytics = () => {
-  if (
-    isInitialized ||
-    !ANALYTICS_ENABLED ||
-    !MIXPANEL_PROJECT_TOKEN ||
-    isLocalAnalyticsHost(window.location.hostname)
-  )
-    return;
+  if (isInitialized || !isAnalyticsCollectionEnabled() || !MIXPANEL_PROJECT_TOKEN) return;
   runAnalytics(() => {
     mixpanel.init(MIXPANEL_PROJECT_TOKEN, {
       ip: false,

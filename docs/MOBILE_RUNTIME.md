@@ -45,3 +45,13 @@ pnpm dlx eas-cli build --profile development --platform ios
 
 네이티브 변경은 앱을 다시 빌드·설치해야 적용된다. Jest와 `expo export`는 Swift 컴파일을 검증하지 않는다.
 iOS 빌드와 실기기에서 Core ML 실행·속도·마스크 품질을 확인한다.
+
+## Firebase Analytics 빌드
+
+기본 빌드에서는 Firebase 수집과 기본 앱 초기화를 비활성화한다.
+SDK 네이티브 의존성을 위해 모든 빌드에 iOS 동적 프레임워크와 광고 ID 제외 설정을 적용한다.
+운영 프로젝트의 앱 설정 파일을 EAS File 환경변수로 등록하고 production 환경에서
+`EXPO_PUBLIC_FIREBASE_ANALYTICS_ENABLED=true`를 설정한 경우에만 Firebase 기본 앱 플러그인과 서비스 파일을 연결한다.
+
+설정 파일 경로·런타임 차단 조건·GA4 연결과 검증 절차는 [Analytics](./ANALYTICS.md#gafirebase-운영-설정)를 참고한다.
+Firebase SDK 추가는 새 네이티브 빌드·설치가 필요하며 웹 배포나 Expo export만으로는 적용되지 않는다.

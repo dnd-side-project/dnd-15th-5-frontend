@@ -10,6 +10,7 @@ import { WebView } from 'react-native-webview';
 import { getUrlOrigin, isTrustedBridgeUrl, respondToBridgeRequest } from '@/bridge';
 import { requestWebViewNavigation } from '@/bridge/webViewNavigation';
 import type { ReceiptReviewRouteParams } from '@/features/record';
+import { handleAnalyticsCommand } from '@/native/analytics/firebaseAnalytics';
 import { WebViewScreen } from '@/shared/layout/WebViewScreen';
 
 import type { WebViewMessageEvent } from 'react-native-webview';
@@ -33,6 +34,11 @@ export default function PlaceSearchScreen() {
 
     if (!isBridgeEvent(message)) {
       await respondToBridgeRequest(message, trustedWebOrigin, webViewRef.current);
+      return;
+    }
+
+    if (message.type === 'analyticsCommand') {
+      void handleAnalyticsCommand(message.payload);
       return;
     }
 

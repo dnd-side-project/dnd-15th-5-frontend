@@ -70,3 +70,10 @@ export type AnalyticsUserProperties = {
   total_record_count?: number;
   has_report?: boolean;
 };
+
+/** 웹에서 네이티브 Firebase로 전달하는 명령. SDK 이름이나 자유 속성은 받지 않는다. */
+export type AnalyticsCommand =
+  | { action: 'track'; event: NativeAnalyticsEvent }
+  | { action: 'identify'; userId: number }
+  | { action: 'reset' }
+  | { action: 'setUserProperties'; properties: AnalyticsUserProperties };

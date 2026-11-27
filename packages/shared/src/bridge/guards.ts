@@ -1,3 +1,5 @@
+import { isAnalyticsCommand } from '../analytics/guards';
+
 import { BRIDGE_MESSAGE_KIND, MAX_STICKER_IMAGE_BASE64_LENGTH } from './types';
 
 import type {
@@ -278,6 +280,8 @@ export const isBridgeEvent = (value: unknown): value is BridgeEvent => {
   if (!isRecord(value) || value.kind !== BRIDGE_MESSAGE_KIND.EVENT || !isRecord(value.payload)) {
     return false;
   }
+
+  if (value.type === 'analyticsCommand') return isAnalyticsCommand(value.payload);
 
   if (value.type === 'routeChanged') {
     return (

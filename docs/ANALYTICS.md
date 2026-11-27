@@ -7,7 +7,10 @@ Mixpanel 초기화·사용자 식별, 네이티브에서 WebView로 전달하는
 기존 UT 프로젝트의 과거 데이터나 대시보드는 삭제하지 않는다.
 
 운영 이벤트의 실제 화면·기록 흐름 연결, 사용자 속성의 서버 데이터 연결,
-Firebase/GA4 연동, 외부 유입 추적과 대시보드 구성은 후속 작업이다.
+외부 유입 추적과 대시보드 구성은 후속 작업이다. Firebase/GA4 SDK·설정·브릿지 기반을 준비했다.
+운영 Firebase 프로젝트 `chapchap-c674a`의 iOS 앱 설정 파일을 확인했다.
+GA4 속성 `chapchap`(566074194)과 iOS 앱 스트림(16428263387)의 연결을 콘솔에서 확인했다.
+Android Analytics는 적용 범위에서 제외한다. iOS 실제 수신 검증은 아직 완료하지 않았다.
 이 단계에서는 라우트 이동이나 기록 저장만으로 새 이벤트가 자동 발생하지 않는다.
 
 ## 호출 위치와 책임
@@ -33,6 +36,7 @@ trackEvent(ANALYTICS_EVENTS.recordStarted, {
 
 ```dotenv
 VITE_ANALYTICS_ENABLED=false
+VITE_GA_MEASUREMENT_ID=
 VITE_MIXPANEL_PROJECT_TOKEN=
 VITE_MIXPANEL_SESSION_REPLAY_PERCENT=0
 ```
@@ -43,6 +47,8 @@ main 운영 배포 워크플로에서만 수집 플래그를 true로 주입하�
 로컬·테스트·미리보기 환경에서는 false를 유지한다. 토큰만 있으면 초기화하지 않는다.
 운영 빌드 산출물을 로컬에서 실행해도 localhost·루프백·사설 IP에서는 SDK를 초기화하지 않는다.
 환경 변수는 빌드 시 적용된다. 이 변경을 반영한 배포가 완료되어야 새 설정이 적용된다.
+새 앱은 WebView에 수집 환경을 주입하므로 개발·preview 앱이 운영 웹을 열어도 웹 SDK가 수집하지 않는다.
+환경 주입 기능이 없는 이전 앱은 기존 운영 웹 정책을 유지한다.
 
 기본 속성은 `app`(web/mobile), `analytics_environment`, 익명 `device_id`다.
 WebView 여부를 확인해 앱 내 웹 이벤트도 mobile로 구분한다.
@@ -63,9 +69,77 @@ Replay는 기본 0%이며 입력·텍스트를 모두 마스킹한다. 기존 `d
 이미지 차단·지도 Canvas·DOM 속성·화면 URL 등 전체 수집 범위를 실기기에서 확인하기 전에는
 운영 Replay를 활성화하지 않는다. 동영상·Canvas·네트워크·콘솔은 수집하지 않는다.
 
+## GA/Firebase 운영 설정
+
+Firebase 프로젝트 `chapchap-c674a`의 iOS 설정 파일을 로컬에 준비했으며 번들 ID `kr.chapchap.app`과 일치한다.
+콘솔에서 GA4 연결과 iOS 앱 스트림 등록을 확인했다. plist의 `IS_ANALYTICS_ENABLED` 값으로 콘솔 연결 여부를 판단하지 않는다.
+iOS production 빌드는 수집 플래그를 켜고, Android·preview·개발 빌드는 비활성 상태를 유지한다.
+별도 개발 프로젝트는 만들지 않는다. 운영 프로젝트의 iOS 앱 스트림을 사용하고,
+일반 브라우저도 측정하려면 연결된 GA4 속성에 웹 스트림을 추가한다.
+
+| 실행 환경 | GA 전송 경로 | 활성화 조건 |
+| --- | --- | --- |
+| 일반 브라우저 | Google 태그 → GA4 웹 스트림 | 운영 배포 수집 플래그와 유효한 `VITE_GA_MEASUREMENT_ID` |
+| 앱 내부 웹 화면 | `analyticsCommand` 브릿지 → Firebase 앱 스트림 | 운영 웹 수집 정책과 설정된 운영 네이티브 SDK |
+| 네이티브 화면 | 메인 WebView 전달 시 Firebase 앱 스트림에 기록 | 설정된 운영 네이티브 SDK |
+
+WebView에는 Google 웹 태그를 설치하지 않는다. 네이티브 이벤트가 Mixpanel용으로 웹에 돌아와도
+GA로 다시 전송하지 않는다. 브릿지 수신 화면은 기존 trusted origin 검사 후 이벤트·명령 속성을 재검증한다.
+로그인·로그아웃·사용자 속성·이벤트 명령은 Firebase에서 순서대로 처리한다.
+
+### 운영 빌드 설정
+
+1. 운영 Firebase 프로젝트와 GA4 속성 연결은 확인 완료했다.
+2. iOS 앱(`kr.chapchap.app`) 등록은 완료했다. Android 연동은 진행하지 않는다.
+3. iOS의 `GoogleService-Info.plist`를 EAS production File 환경변수 `GOOGLE_SERVICES_PLIST`로 등록한다.
+   로컬 설정이 필요하면 `apps/mobile` 기준 파일 경로 또는 절대 경로를 사용한다. 설정 파일은 커밋하지 않는다.
+4. EAS production 프로필의 iOS 설정에 `EXPO_PUBLIC_FIREBASE_ANALYTICS_ENABLED=true`와
+   `FIREBASE_BUILD_PLATFORM=ios`를 적용했다. Android 공통 기본값은 false다.
+   `EXPO_PUBLIC_APP_ENV=production`, 운영 웹 주소, 빌드 설정의 활성 상태가 모두 맞아야 수집한다.
+   preview 프로필은 false로 고정하며, 플래그를 켜지 않은 빌드는 Firebase 기본 앱 설정과 런타임 초기화를 생략한다.
+   true로 켰는데 파일이 누락되면 잘못된 운영 빌드를 만들지 않도록 빌드 설정 단계에서 실패한다.
+5. 웹 스트림을 사용한다면 GitHub Actions 변수 `VITE_GA_MEASUREMENT_ID`에 `G-...` ID를 넣고 웹을 배포한다.
+   ID가 없으면 일반 웹 태그를 설치하지 않는다. 앱의 Firebase 전송에는 이 ID가 필요하지 않다.
+6. 새 네이티브 앱을 빌드·설치하고 운영 설정으로 DebugView·실시간 수집을 검증한다.
+   웹 배포만으로 이전 앱에 Firebase SDK를 추가할 수는 없다.
+
+React Native Firebase 27은 iOS에서 SPM·동적 프레임워크를 사용한다.
+SDK 네이티브 의존성이 자동 연결되므로 비활성 빌드에도 `useFrameworks=dynamic`과 광고 ID 제외 플러그인을 적용한다.
+기존 빌드 옵션은 보존하며, 실제 Firebase 기본 앱 설정 플러그인과 서비스 파일은 활성 빌드에만 추가한다.
+네이티브 Firebase 자동 수집은 기본 off이고 운영 런타임이 초기 식별자를 정리한 뒤 활성화한다.
+비운영 빌드는 네이티브 수집 비활성 설정도 적용해 SDK 시작 전부터 차단한다.
+광고 ID·IDFV·광고 개인화·자동 화면 추적은 사용하지 않는다.
+
+[React Native Firebase 설치 안내](https://rnfirebase.io/#expo),
+[Analytics 설정 안내](https://rnfirebase.io/analytics/usage)를 기준으로 구성했다.
+iOS 서비스 파일 연결, CocoaPods 설치, Release 시뮬레이터 네이티브 빌드·설치·실행을 확인했다.
+Firebase 초기화와 수집 활성화 로그도 확인했다. 서버 수신과 실기기 검증은 별도로 확인해야 한다.
+로컬 검증에서는 Google 분석 서버 요청에 연결 끊김·응답 파싱 오류가 발생했고,
+DebugView는 기기 0대·이벤트 0건이었다. 따라서 서버 전송 성공으로 판단하지 않는다.
+
+### GA 이벤트 매핑
+
+| 공통 이벤트 | GA 이벤트 |
+| --- | --- |
+| signup_completed | sign_up |
+| login | login |
+| screen_view | 일반 웹은 page_view, 앱은 screen_view |
+| record_completed | record_completed |
+| report_viewed | report_viewed |
+| share_clicked | share |
+
+공유는 현재 공통 계약에 따라 공유 버튼 클릭 시점이다. 실제 공유 완료나 수신 성공을 뜻하지 않는다.
+`app_opened`를 `first_open`이나 `session_start`로 치환하지 않는다. 앱의 자동 이벤트는 Firebase에 맡긴다.
+기록 단계 등 나머지 상세 행동은 Mixpanel에만 전송한다.
+
+웹 태그의 자동 Page View를 끄고 페이지 URL·referrer 대신 고정 origin과 정해진 화면 이름만 전달한다.
+GA4 웹 스트림의 향상된 측정도 꺼서 URL 변경·폼·스크롤 등 자동 수집이 수동 계측을 우회하지 않게 한다.
+필요한 유입 추적은 검증된 캠페인 코드로 별도 연결한다.
+
 ## 운영 이벤트 계약
 
-이벤트는 `snake_case`, 속성은 아래 허용 목록만 사용한다. GA 전송과 이름 매핑은 아직 연결하지 않았다.
+이벤트는 `snake_case`, 속성은 아래 허용 목록만 사용한다. 공통 모듈에 GA 전송과 이름 매핑을 연결했다.
+실제 화면·기능에서 이벤트를 발생시키는 계측은 별도 작업이다.
 
 | 이벤트 | 필수 속성 |
 | --- | --- |

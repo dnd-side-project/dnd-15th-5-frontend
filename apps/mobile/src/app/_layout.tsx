@@ -3,7 +3,9 @@ import '@/shared/lib/monitoring/sentry';
 import * as Sentry from '@sentry/react-native';
 import { ErrorBoundary as ExpoRouterErrorBoundary, Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 
+import { initializeFirebaseAnalytics } from '@/native/analytics/firebaseAnalytics';
 import { ToastProvider } from '@/shared/ui/toast';
 
 import '../global.css';
@@ -12,6 +14,9 @@ const RECEIPT_CAMERA_TOAST_BOTTOM_OFFSET = 195;
 const NEUTRAL_00_COLOR = '#ffffff';
 
 function RootLayout() {
+  useEffect(() => {
+    void initializeFirebaseAnalytics();
+  }, []);
   const pathname = usePathname();
   const isReceiptCamera = pathname === '/camera' || pathname === '/sticker-camera';
 

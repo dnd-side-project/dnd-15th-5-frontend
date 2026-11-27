@@ -144,6 +144,9 @@ export function WebViewScreen({
           setSupportMultipleWindows={false}
           onNavigationStateChange={onNavigationStateChange}
           onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
+          injectedJavaScriptObject={{
+            analyticsEnabled: !__DEV__ && process.env.EXPO_PUBLIC_APP_ENV === 'production',
+          }}
           onMessage={onMessage}
           onLoadStart={onLoadStart}
           startInLoadingState
