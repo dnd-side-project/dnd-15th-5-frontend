@@ -10,6 +10,7 @@ import {
   useSubmitReceiptConsumption,
 } from '@/features/record';
 import type { ReceiptReviewRouteParams } from '@/features/record';
+import { nativeRecordAnalytics } from '@/native/analytics/recordAnalytics';
 
 import type { CreatedConsumptionPlace } from '@chapchap/shared/record';
 
@@ -48,6 +49,7 @@ export default function ReceiptConfirmScreen() {
   const parsedLongitude = parseRouteNumber(longitude);
 
   const handleClose = () => {
+    nativeRecordAnalytics({ operation: 'cancelled' });
     requestWebViewNavigation('/home');
     router.dismissTo('/');
   };

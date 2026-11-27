@@ -11,6 +11,10 @@ import { getUrlOrigin, isTrustedBridgeUrl, respondToBridgeRequest } from '@/brid
 import { requestWebViewNavigation } from '@/bridge/webViewNavigation';
 import type { ReceiptReviewRouteParams } from '@/features/record';
 import { handleAnalyticsCommand } from '@/native/analytics/firebaseAnalytics';
+import {
+  handleNativeRecordAnalytics,
+  nativeRecordAnalytics,
+} from '@/native/analytics/recordAnalytics';
 import { WebViewScreen } from '@/shared/layout/WebViewScreen';
 
 import type { WebViewMessageEvent } from 'react-native-webview';
@@ -38,7 +42,9 @@ export default function PlaceSearchScreen() {
     }
 
     if (message.type === 'analyticsCommand') {
-      void handleAnalyticsCommand(message.payload);
+      if (message.payload.action === 'reset') nativeRecordAnalytics({ operation: 'abandon' });
+      if (message.payload.action === 'record') handleNativeRecordAnalytics(message.payload.command);
+      else void handleAnalyticsCommand(message.payload);
       return;
     }
 
@@ -48,6 +54,7 @@ export default function PlaceSearchScreen() {
     }
 
     if (message.type === 'receiptRecordCloseRequested') {
+      nativeRecordAnalytics({ operation: 'cancelled' });
       requestWebViewNavigation('/home');
       router.dismissTo('/');
       return;

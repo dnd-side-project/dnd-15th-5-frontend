@@ -6,6 +6,7 @@ import { useFocusMapOnPosition } from '@/features/map/hooks/useFocusMapOnPositio
 import { useHomeBottomSheetStore } from '@/features/map/stores/homeBottomSheetStore';
 import { useMapCategoryFilterStore } from '@/features/map/stores/mapCategoryFilterStore';
 import type { MapSticker as MapStickerData } from '@/features/map/types';
+import { ANALYTICS_EVENTS, trackEvent } from '@/shared/lib/analytics';
 
 import MapSticker from './MapSticker';
 
@@ -26,6 +27,7 @@ export default function MapStickers() {
     return null;
 
   const handleStickerSelect = (sticker: MapStickerData) => {
+    trackEvent(ANALYTICS_EVENTS.mapStickerClicked, { category: sticker.place.category });
     showSelectedPlace(sticker.id);
     focusMap(sticker.position, SELECTED_PLACE_MAP_ZOOM);
   };

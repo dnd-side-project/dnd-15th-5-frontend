@@ -46,7 +46,7 @@ export default function SharedReportPage() {
 
   return (
     <main className="min-h-screen-safe-top flex items-start justify-center overflow-x-hidden">
-      <ReportPreferenceShareScreen {...sharedCardQuery.data} />
+      <ReportPreferenceShareScreen key={shareToken} {...sharedCardQuery.data} />
     </main>
   );
 }

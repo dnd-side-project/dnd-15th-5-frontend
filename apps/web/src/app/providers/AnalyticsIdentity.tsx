@@ -11,6 +11,7 @@ import {
   setUserProperties,
   trackEvent,
 } from '@/shared/lib/analytics';
+import { recordAnalytics } from '@/shared/lib/analytics/recordAnalytics';
 import { useAuthStore } from '@/shared/stores/authStore';
 
 /** 서버 계정을 식별한 뒤 인증 이벤트와 확인된 사용자 속성을 연결한다. */
@@ -27,6 +28,7 @@ export default function AnalyticsIdentity() {
   useEffect(() => {
     // NOTE: React가 로그아웃→로그인을 한 번에 렌더링해도 이전 계정의 식별자를 즉시 지운다.
     const clearIdentity = () => {
+      recordAnalytics({ operation: 'abandon' });
       resetUser();
       lastIdentityRef.current = null;
       hasReportRef.current = false;
@@ -46,6 +48,7 @@ export default function AnalyticsIdentity() {
     if (!isAuthenticated || accountQuery.isFetching || accountQuery.isError || !validUserId) return;
     if (lastIdentityRef.current !== userId) {
       if (lastIdentityRef.current !== null) {
+        recordAnalytics({ operation: 'abandon' });
         resetUser();
         lastIdentityRef.current = null;
         hasReportRef.current = false;

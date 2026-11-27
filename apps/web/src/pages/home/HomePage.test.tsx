@@ -331,6 +331,7 @@ describe('<HomePage />', () => {
     );
     expect(useHomeBottomSheetStore.getState().activeSheet).toEqual({
       type: 'selectedPlace',
+      entrySource: 'favorite_list',
       stickerId: TEST_MAP_STICKERS[0]!.id,
     });
   });

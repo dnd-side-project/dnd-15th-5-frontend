@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { initializeFirebaseAnalytics } from '@/native/analytics/firebaseAnalytics';
+import { observeNativeRecordActivity } from '@/native/analytics/recordAnalytics';
 import { useNativeScreenTracking } from '@/native/analytics/useNativeScreenTracking';
 import { ToastProvider } from '@/shared/ui/toast';
 
@@ -17,6 +18,7 @@ const NEUTRAL_00_COLOR = '#ffffff';
 function RootLayout() {
   useEffect(() => {
     void initializeFirebaseAnalytics();
+    return observeNativeRecordActivity();
   }, []);
   const pathname = usePathname();
   useNativeScreenTracking(pathname);

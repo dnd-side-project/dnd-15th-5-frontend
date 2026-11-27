@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import RecordExitDialog from '@/features/record/components/RecordExitDialog';
 import { getStickerFlowLayout } from '@/features/record/sticker/constants';
@@ -12,6 +12,7 @@ import type {
 } from '@/features/record/types';
 import { isDefaultStickerMedia } from '@/features/record/utils/isDefaultStickerMedia';
 import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { recordAnalytics } from '@/shared/lib/analytics/recordAnalytics';
 import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
 import { isNativeApp } from '@/shared/lib/bridge';
 import { cn } from '@/shared/lib/cn';
@@ -101,6 +102,29 @@ export default function StickerRecordFlow({
     onGalleryStickerError: (message) => showToast({ type: 'error', message }),
   });
   const { stage } = screen;
+  const trackedResult = useRef<typeof recordResult>(null);
+  useEffect(() => {
+    if (initialValue || !isVisible || isCapturing || isOpeningReceipt) return;
+    const step =
+      stage === 'default'
+        ? 'sticker'
+        : stage === 'crop'
+          ? 'crop'
+          : stage === 'preview'
+            ? 'processing'
+            : stage === 'record'
+              ? 'form'
+              : 'method';
+    recordAnalytics({ operation: 'step', step });
+    if (recordResult && trackedResult.current !== recordResult) {
+      trackedResult.current = recordResult;
+      recordAnalytics({
+        operation: 'sticker',
+        stickerType: isDefaultStickerMedia(recordResult) ? 'basic' : 'custom',
+      });
+    }
+  }, [initialValue, isVisible, isCapturing, isOpeningReceipt, stage, recordResult]);
+
   const analyticsScreen =
     stage === 'select'
       ? ANALYTICS_SCREEN_NAMES.photoSelect

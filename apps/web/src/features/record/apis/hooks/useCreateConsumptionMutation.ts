@@ -6,6 +6,10 @@ import type { ApiResponse, ConsumptionSaveRequest } from '@/features/record/apis
 import { useCreateConsumption } from '@/features/record/apis/mutations';
 import { isConsumptionRelatedQuery } from '@/shared/apis/isConsumptionRelatedQuery';
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
+import {
+  getRecordAnalyticsSessionId,
+  recordAnalytics,
+} from '@/shared/lib/analytics/recordAnalytics';
 import { useToast } from '@/shared/ui/toast';
 
 import type { AxiosError } from 'axios';
@@ -25,6 +29,7 @@ export const useCreateConsumptionMutation = () => {
   const queryClient = useQueryClient();
   const { showToast } = useToast();
   const mounted = useRef(false);
+  const analyticsSessionId = useRef<string | null>(null);
   useEffect(() => {
     mounted.current = true;
     return () => {
@@ -34,6 +39,14 @@ export const useCreateConsumptionMutation = () => {
   const mutation = useCreateConsumption({
     mutation: {
       onSuccess: async (_response, { data: request }) => {
+        recordAnalytics(
+          {
+            operation: 'completed',
+            method: request.receiptImageId ? 'receipt' : 'manual',
+            stickerType: request.stickerItemId ? 'basic' : 'custom',
+          },
+          analyticsSessionId.current
+        );
         await queryClient.invalidateQueries({
           predicate: isConsumptionRelatedQuery,
         });
@@ -60,9 +73,14 @@ export const useCreateConsumptionMutation = () => {
   });
 
   return {
-    createConsumption: (request: ConsumptionSaveRequest) => mutation.mutate({ data: request }),
-    createConsumptionAsync: (request: ConsumptionSaveRequest) =>
-      mutation.mutateAsync({ data: request }),
+    createConsumption: (request: ConsumptionSaveRequest) => {
+      analyticsSessionId.current = getRecordAnalyticsSessionId();
+      mutation.mutate({ data: request });
+    },
+    createConsumptionAsync: (request: ConsumptionSaveRequest) => {
+      analyticsSessionId.current = getRecordAnalyticsSessionId();
+      return mutation.mutateAsync({ data: request });
+    },
     isCreatingConsumption: mutation.isPending,
   };
 };

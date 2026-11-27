@@ -7,6 +7,7 @@ export const useSubmitStickerRecord = () => {
 
   return useStickerRecordSubmission({
     save: createConsumptionAsync,
+    trackCreation: true,
     errorMessage: '기록을 저장하지 못했어요. 다시 시도해주세요.',
   });
 };

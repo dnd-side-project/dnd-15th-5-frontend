@@ -14,5 +14,15 @@ export type {
   AnalyticsScreenName,
   AnalyticsUserProperties,
   NativeAnalyticsEvent,
+  RecordAnalyticsCommand,
+  RecordAnalyticsOperation,
+  AnalyticsTasteType,
+  AnalyticsRecordStep,
+  AnalyticsStickerType,
 } from './types';
 export { toGoogleAnalyticsEvent, toGoogleAnalyticsUserProperties } from './googleAnalytics';
+
+export { createRecordAnalyticsSession, createRecordSessionId } from './recordSession';
+export { isRecordAnalyticsCommand, isAnalyticsTasteType } from './guards';
+export { getAnalyticsErrorType } from './recordError';
+export { isPastAnalyticsRecord } from './calendar';

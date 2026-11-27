@@ -2,7 +2,7 @@ import type { ANALYTICS_SCREEN_NAMES } from './constants';
 import type { SPENDING_CATEGORIES } from '../common/constants';
 
 export type AnalyticsRecordMethod = 'manual' | 'receipt';
-export type AnalyticsStickerType = 'basic' | 'custom';
+export type AnalyticsStickerType = 'basic' | 'custom' | 'none';
 export type AnalyticsRecordStep =
   | 'method'
   | 'sticker'
@@ -12,6 +12,7 @@ export type AnalyticsRecordStep =
   | 'form'
   | 'place_search'
   | 'receipt_confirm';
+export type AnalyticsTasteType = `${'R' | 'N'}${'H' | 'W'}${'D' | 'M'}${'P' | 'F'}`;
 export type AnalyticsScreenName =
   (typeof ANALYTICS_SCREEN_NAMES)[keyof typeof ANALYTICS_SCREEN_NAMES];
 
@@ -27,7 +28,9 @@ export type AnalyticsEventProperties = {
   record_started: RecordSessionProperties;
   record_method_selected: RecordSessionProperties & { method: AnalyticsRecordMethod };
   record_step_viewed: RecordSessionProperties & { step: AnalyticsRecordStep };
-  sticker_selected: RecordSessionProperties & { sticker_type: AnalyticsStickerType };
+  sticker_selected: RecordSessionProperties & {
+    sticker_type: Exclude<AnalyticsStickerType, 'none'>;
+  };
   record_completed: RecordDurationProperties & {
     method: AnalyticsRecordMethod;
     sticker_type: AnalyticsStickerType;
@@ -44,8 +47,7 @@ export type AnalyticsEventProperties = {
   };
   favorite_list_viewed: undefined;
   report_viewed: { report_month: string; record_count: number };
-  // NOTE: 서버 유형 코드가 확정되기 전에는 호출할 수 없다.
-  taste_card_viewed: { taste_type: never };
+  taste_card_viewed: { taste_type: AnalyticsTasteType };
   share_clicked: { content_type: 'report' | 'taste_card' | 'record' };
 };
 
@@ -73,7 +75,21 @@ export type AnalyticsUserProperties = {
 
 /** 웹에서 네이티브 Firebase로 전달하는 명령. SDK 이름이나 자유 속성은 받지 않는다. */
 export type AnalyticsCommand =
+  | { action: 'record'; command: RecordAnalyticsCommand }
   | { action: 'track'; event: NativeAnalyticsEvent }
   | { action: 'identify'; userId: number }
   | { action: 'reset' }
   | { action: 'setUserProperties'; properties: AnalyticsUserProperties };
+
+/** 시간은 각 런타임의 단일 소유자가 계산한다. 입력값·이미지·위치·오류 메시지는 받지 않는다. */
+export type RecordAnalyticsCommand = { sessionId: string } & (
+  | { operation: 'start' | 'cancelled' | 'abandon' }
+  | { operation: 'step'; step: AnalyticsRecordStep }
+  | { operation: 'method'; method: AnalyticsRecordMethod }
+  | { operation: 'sticker'; stickerType: Exclude<AnalyticsStickerType, 'none'> }
+  | { operation: 'completed'; method: AnalyticsRecordMethod; stickerType: AnalyticsStickerType }
+  | { operation: 'failed'; errorType: AnalyticsEventProperties['record_save_failed']['error_type'] }
+);
+
+type WithoutSession<T> = T extends { sessionId: string } ? Omit<T, 'sessionId'> : never;
+export type RecordAnalyticsOperation = WithoutSession<RecordAnalyticsCommand>;

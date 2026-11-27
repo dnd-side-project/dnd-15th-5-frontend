@@ -48,7 +48,7 @@ export default function HomePage() {
   }, [navigate]);
   const handleFrequentShopSelect = useCallback(
     (placeId: number) => {
-      void openVisitedPlaceOnMap(String(placeId));
+      void openVisitedPlaceOnMap(String(placeId), 'selectedPlaceZoom', 'favorite_list');
     },
     [openVisitedPlaceOnMap]
   );

@@ -7,6 +7,8 @@ import type { FrequentShopPeriod } from '@/features/report/types';
 import { FilterIcon } from '@/shared/assets/icons';
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
 import { useInfiniteScroll } from '@/shared/hooks/useInfiniteScroll';
+import { ANALYTICS_EVENTS, trackEvent } from '@/shared/lib/analytics';
+import { useAnalyticsImpression } from '@/shared/lib/analytics/useAnalyticsScreen';
 import { Button } from '@/shared/ui/button';
 import { CategoryChip } from '@/shared/ui/category-chip';
 import { Spinner } from '@/shared/ui/spinner';
@@ -74,8 +76,12 @@ export default function FrequentShopList({
     setIsPeriodFilterOpen(false);
   };
 
+  const analyticsRef = useAnalyticsImpression(
+    () => trackEvent(ANALYTICS_EVENTS.favoriteListViewed),
+    !frequentPlacesQuery.isPending && !frequentPlacesQuery.isError
+  );
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+    <div ref={analyticsRef} className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <header className="z-sticky-header shrink-0 bg-neutral-00 pt-4">
         {headerContent}
         <div className="relative -mx-4 mt-4 h-15.5 border-b border-neutral-200 bg-neutral-00">

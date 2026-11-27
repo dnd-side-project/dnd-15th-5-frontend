@@ -17,8 +17,11 @@ import {
   useMonthlyReport,
 } from '@/features/report';
 import type { ReportPreferenceSectionNavigation } from '@/features/report';
-import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
-import { useVisibleAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
+import { ANALYTICS_EVENTS, trackEvent, ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import {
+  useAnalyticsImpression,
+  useVisibleAnalyticsScreen,
+} from '@/shared/lib/analytics/useAnalyticsScreen';
 import type { YearMonth } from '@/shared/types/yearMonth';
 import { StateView } from '@/shared/ui/state-view';
 import { formatYearMonth } from '@/shared/utils/yearMonth';
@@ -120,6 +123,29 @@ export default function MonthlyReportPage() {
       ? previewMonth.month
       : selectedMonth;
 
+  const reportAnalyticsRef = useAnalyticsImpression(
+    () => {
+      if (report?.recordCount !== undefined)
+        trackEvent(ANALYTICS_EVENTS.reportViewed, {
+          report_month: formatYearMonth(report.month),
+          record_count: report.recordCount,
+        });
+    },
+    Boolean(
+      report && report.recordCount !== undefined && !isReportContentLoading && !hasReportError
+    ),
+    report ? formatYearMonth(report.month) : ''
+  );
+  const selectedTaste = reportCards[selectedCardIndex];
+  const tasteType =
+    selectedTaste && !selectedTaste.isUnavailable ? selectedTaste.analyticsTasteType : undefined;
+  const tasteAnalyticsRef = useAnalyticsImpression(
+    () => {
+      if (tasteType) trackEvent(ANALYTICS_EVENTS.tasteCardViewed, { taste_type: tasteType });
+    },
+    Boolean(tasteType && !isReportContentLoading && !hasReportError),
+    selectedTaste?.id ?? ''
+  );
   const analyticsRef = useVisibleAnalyticsScreen(
     ANALYTICS_SCREEN_NAMES.monthlyReport,
     !isReportContentLoading && !hasReportError
@@ -153,7 +179,10 @@ export default function MonthlyReportPage() {
       )}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-147.25 bg-monthly-report-hero" />
 
-      <div className={`relative pt-4 ${isPending && !report ? 'min-h-147.25' : ''}`}>
+      <div
+        ref={reportAnalyticsRef}
+        className={`relative pt-4 ${isPending && !report ? 'min-h-147.25' : ''}`}
+      >
         <MonthlyReportHeader
           hasNewerMonth={hasNewerMonth}
           hasOlderMonth={hasOlderMonth}
@@ -168,22 +197,27 @@ export default function MonthlyReportPage() {
           selectedMonth={displayedMonth}
         />
         {reportCards.length > 0 && (
-          <ReportPreferenceSection
-            cards={reportCards}
-            captureRef={captureRef}
-            isCurrentReportActionVisible={hasNewerMonth}
-            isFlipped={isCardFlipped}
-            navigationRef={preferenceCardNavigationRef}
-            nickname={nickname}
-            onCardPreview={handleReportCardPreview}
-            onCardSelect={handleReportCardSelect}
-            onCardTransitionChange={handleCardTransitionChange}
-            onFlip={handlePreferenceCardFlip}
-            onShare={handleShareSheetOpen}
-            onViewCurrentReport={handleCurrentReportSelect}
-            selectedCardIndex={selectedCardIndex}
-            thumbnailCaptureRef={kakaoThumbnailRef}
-          />
+          <div ref={tasteAnalyticsRef}>
+            <ReportPreferenceSection
+              cards={reportCards}
+              captureRef={captureRef}
+              isCurrentReportActionVisible={hasNewerMonth}
+              isFlipped={isCardFlipped}
+              navigationRef={preferenceCardNavigationRef}
+              nickname={nickname}
+              onCardPreview={handleReportCardPreview}
+              onCardSelect={handleReportCardSelect}
+              onCardTransitionChange={handleCardTransitionChange}
+              onFlip={handlePreferenceCardFlip}
+              onShare={() => {
+                trackEvent(ANALYTICS_EVENTS.shareClicked, { content_type: 'taste_card' });
+                handleShareSheetOpen();
+              }}
+              onViewCurrentReport={handleCurrentReportSelect}
+              selectedCardIndex={selectedCardIndex}
+              thumbnailCaptureRef={kakaoThumbnailRef}
+            />
+          </div>
         )}
         {!isPending && !report && (
           <div className="mt-4.5 flex flex-col items-center">

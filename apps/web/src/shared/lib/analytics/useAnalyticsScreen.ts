@@ -1,5 +1,5 @@
 import { NATIVE_ANALYTICS_VISIBILITY_EVENT } from '@chapchap/shared/analytics';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, useEffectEvent } from 'react';
 
 import { trackScreen } from './index';
 
@@ -40,34 +40,55 @@ export const useAnalyticsScreen = (
 };
 
 /** 로딩 완료 후 실제 뷰포트에 보인 콘텐츠만 페이지 진입당 한 번 기록한다. */
-export const useVisibleAnalyticsScreen = (screenName: AnalyticsScreenName, ready: boolean) => {
+export const useVisibleAnalyticsScreen = (screenName: AnalyticsScreenName, ready: boolean) =>
+  useAnalyticsImpression(() => trackScreen(screenName), ready);
+
+/** 실제 콘텐츠가 보인 시점에만 호출한다. 같은 진입에서 동일 콘텐츠는 한 번만 처리한다. */
+export const useAnalyticsImpression = (onVisible: () => void, ready: boolean, entryKey = '') => {
   const [element, setElement] = useState<HTMLElement | null>(null);
-  const sent = useRef(false);
+  const sent = useRef(new Set<string>());
+  const emit = useEffectEvent(onVisible);
   const visible = useSyncExternalStore(subscribeVisibility, getVisibility, () => true);
   useEffect(() => {
-    if (!ready || !element || !visible || sent.current) return;
+    if (!ready || !element || !visible || sent.current.has(entryKey)) return;
     const send = () => {
-      if (sent.current || !getVisibility()) return;
-      sent.current = true;
-      trackScreen(screenName);
+      if (
+        sent.current.has(entryKey) ||
+        !getVisibility() ||
+        window.getComputedStyle(element).visibility === 'hidden' ||
+        element.closest('[hidden]')
+      )
+        return false;
+      sent.current.add(entryKey);
+      emit();
+      return true;
     };
     if (typeof IntersectionObserver === 'undefined') {
       send();
       return;
     }
     let active = true;
-    const observer = new IntersectionObserver((entries) => {
-      if (!active) return;
-      if (entries.some((entry) => entry.isIntersecting && entry.intersectionRatio > 0)) {
-        send();
+    let intersects = false;
+    const hiddenRoot = element.closest('[style*="visibility"]');
+    const trySend = () => {
+      if (active && intersects && send()) {
         observer.disconnect();
+        mutation?.disconnect();
       }
+    };
+    const observer = new IntersectionObserver((entries) => {
+      intersects = entries.some((entry) => entry.isIntersecting && entry.intersectionRatio > 0);
+      trySend();
     });
+    // NOTE: 소비 기록 위치 복원 중에는 부모가 visibility:hidden이다. 복원이 끝난 뒤에만 전송한다.
+    const mutation = hiddenRoot ? new MutationObserver(trySend) : null;
+    mutation?.observe(hiddenRoot!, { attributes: true, attributeFilter: ['style'] });
     observer.observe(element);
     return () => {
       active = false;
       observer.disconnect();
+      mutation?.disconnect();
     };
-  }, [element, ready, screenName, visible]);
+  }, [element, ready, entryKey, visible]);
   return setElement;
 };

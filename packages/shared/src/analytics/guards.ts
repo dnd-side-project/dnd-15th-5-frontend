@@ -4,6 +4,8 @@ import { ANALYTICS_SCREEN_NAMES } from './constants';
 
 import type {
   AnalyticsCommand,
+  AnalyticsTasteType,
+  RecordAnalyticsCommand,
   AnalyticsEventName,
   AnalyticsUserProperties,
   NativeAnalyticsEvent,
@@ -23,6 +25,9 @@ const isSessionId: Validator = (value) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 const method = oneOf('manual', 'receipt');
 const stickerType = oneOf('basic', 'custom');
+const completionStickerType = oneOf('basic', 'custom', 'none');
+export const isAnalyticsTasteType = (value: unknown): value is AnalyticsTasteType =>
+  typeof value === 'string' && /^[RN][HW][DM][PF]$/.test(value);
 const step = oneOf(
   'method',
   'sticker',
@@ -47,7 +52,7 @@ const EVENT_SCHEMAS: Record<AnalyticsEventName, Record<string, Validator>> = {
   record_method_selected: { ...session, method },
   record_step_viewed: { ...session, step },
   sticker_selected: { ...session, sticker_type: stickerType },
-  record_completed: { ...duration, method, sticker_type: stickerType },
+  record_completed: { ...duration, method, sticker_type: completionStickerType },
   record_cancelled: { ...duration, step },
   record_save_failed: {
     ...duration,
@@ -71,8 +76,7 @@ const EVENT_SCHEMAS: Record<AnalyticsEventName, Record<string, Validator>> = {
     report_month: (value) => typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value),
     record_count: isCount,
   },
-  // NOTE: 취향 유형의 서버 코드가 확정되기 전까지 수집하지 않는다.
-  taste_card_viewed: { taste_type: () => false },
+  taste_card_viewed: { taste_type: isAnalyticsTasteType },
   share_clicked: { content_type: oneOf('report', 'taste_card', 'record') },
 };
 
@@ -123,6 +127,8 @@ export const isAnalyticsCommand = (value: unknown): value is AnalyticsCommand =>
   if (!isObject(value)) return false;
   const hasOnly = (...keys: string[]) => Object.keys(value).every((key) => keys.includes(key));
   switch (value.action) {
+    case 'record':
+      return hasOnly('action', 'command') && isRecordAnalyticsCommand(value.command);
     case 'track':
       return hasOnly('action', 'event') && isNativeAnalyticsEvent(value.event);
     case 'identify':
@@ -139,4 +145,25 @@ export const isAnalyticsCommand = (value: unknown): value is AnalyticsCommand =>
     default:
       return false;
   }
+};
+
+export const isRecordAnalyticsCommand = (value: unknown): value is RecordAnalyticsCommand => {
+  if (!isObject(value) || !isSessionId(value.sessionId)) return false;
+  const schemas: Record<string, Record<string, Validator>> = {
+    start: {},
+    cancelled: {},
+    abandon: {},
+    step: { step },
+    method: { method },
+    sticker: { stickerType },
+    completed: { method, stickerType: completionStickerType },
+    failed: { errorType: EVENT_SCHEMAS.record_save_failed.error_type! },
+  };
+  if (typeof value.operation !== 'string' || !Object.hasOwn(schemas, value.operation)) return false;
+  const schema = schemas[value.operation]!;
+  return (
+    Object.keys(value).every(
+      (key) => key === 'sessionId' || key === 'operation' || Object.hasOwn(schema, key)
+    ) && Object.entries(schema).every(([key, validate]) => validate(value[key]))
+  );
 };

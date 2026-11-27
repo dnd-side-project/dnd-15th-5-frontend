@@ -14,6 +14,10 @@ import {
   ReceiptScanLoading,
 } from '@/features/record';
 import { createReceiptScanData } from '@/features/record/utils/createReceiptScanData';
+import {
+  nativeRecordAnalytics,
+  startNativeReceiptAnalytics,
+} from '@/native/analytics/recordAnalytics';
 import { pickReceiptImageFromLibrary } from '@/native/receipt/pickReceiptImageFromLibrary';
 import { finishReceiptScan, isReceiptScanActive } from '@/native/receipt/scanReceipt';
 import { CloseIcon, GalleryIcon } from '@/shared/assets/icons';
@@ -32,6 +36,10 @@ import type { BridgeResult } from '@chapchap/shared/bridge';
  */
 export default function ReceiptCameraScreen() {
   const { scanId = '' } = useLocalSearchParams<{ scanId?: string }>();
+  useEffect(() => {
+    if (!scanId) startNativeReceiptAnalytics();
+    nativeRecordAnalytics({ operation: 'step', step: 'camera' });
+  }, [scanId]);
   const mounted = useRef(false);
   const scanResult = useRef<BridgeResult<'scanReceipt'> | null>(null);
   useEffect(() => {
@@ -82,6 +90,7 @@ export default function ReceiptCameraScreen() {
       router.back();
       return;
     }
+    nativeRecordAnalytics({ operation: 'cancelled' });
     requestWebViewNavigation('/home');
     router.dismissTo('/');
   };

@@ -18,6 +18,10 @@ import { createPageBackScript } from '@/bridge/createPageBackScript';
 import { getKakaoTalkShareTarget } from '@/bridge/kakaoTalkShare';
 import { requestWebViewNavigation, subscribeWebViewNavigation } from '@/bridge/webViewNavigation';
 import { handleAnalyticsCommand, trackFirebaseEvent } from '@/native/analytics/firebaseAnalytics';
+import {
+  handleNativeRecordAnalytics,
+  nativeRecordAnalytics,
+} from '@/native/analytics/recordAnalytics';
 import { clearNotificationBadge, subscribeNotificationResponses } from '@/native/notifications';
 import { prepareNativeStickerBackground } from '@/native/sticker/stickerBackground';
 import { WebViewScreen } from '@/shared/layout/WebViewScreen';
@@ -43,6 +47,7 @@ export default function HomeScreen() {
   // 개발 빌드는 .env의 로컬 개발 서버를, preview·production 빌드는 eas.json에 지정한 배포 주소를 사용한다
   const nativePathname = usePathname();
   const analyticsPathnameRef = useRef(nativePathname);
+  const analyticsWebPathRef = useRef('/');
   const [browserBackgroundColor, browserControlsColor] = useCSSVariable([
     '--color-neutral-00',
     '--color-neutral-700',
@@ -83,6 +88,8 @@ export default function HomeScreen() {
   useEffect(() => {
     if (analyticsPathnameRef.current === nativePathname) return;
     analyticsPathnameRef.current = nativePathname;
+    if (nativePathname === '/' && !analyticsWebPathRef.current.startsWith('/record'))
+      nativeRecordAnalytics({ operation: 'abandon' });
     if (trustedWebOrigin) {
       webViewRef.current?.injectJavaScript(
         createAnalyticsVisibilityScript(trustedWebOrigin, nativePathname === '/')
@@ -149,7 +156,10 @@ export default function HomeScreen() {
 
     if (isBridgeEvent(message)) {
       if (message.type === 'analyticsCommand') {
-        void handleAnalyticsCommand(message.payload);
+        if (message.payload.action === 'reset') nativeRecordAnalytics({ operation: 'abandon' });
+        if (message.payload.action === 'record')
+          handleNativeRecordAnalytics(message.payload.command);
+        else void handleAnalyticsCommand(message.payload);
       } else if (message.type === 'analyticsReady') {
         if (nativePathname !== '/')
           webViewRef.current?.injectJavaScript(
@@ -157,6 +167,9 @@ export default function HomeScreen() {
           );
         markNativeAnalyticsReady();
       } else if (message.type === 'routeChanged') {
+        analyticsWebPathRef.current = message.payload.pathname;
+        if (nativePathname === '/' && !message.payload.pathname.startsWith('/record'))
+          nativeRecordAnalytics({ operation: 'abandon' });
         handleRouteChange(message.payload.pathname, message.payload.canGoBackInPage);
 
         if (message.payload.pathname === '/notifications') {

@@ -6,6 +6,7 @@ import {
   useOpenVisitedPlaceOnMap,
   useVisitedPlaceStickersQuery,
 } from '@/features/map';
+import { useHomeBottomSheetStore } from '@/features/map/stores/homeBottomSheetStore';
 import { useConsumptionReturnTarget } from '@/features/record/apis/hooks/useConsumptionReturnTarget';
 import ConsumptionRecordActions from '@/features/record/components/ConsumptionRecordActions';
 import ConsumptionSticker from '@/features/record/components/ConsumptionSticker';
@@ -41,6 +42,11 @@ export default function ShopDetailPage() {
   const previousLocation = useContext(RouteHistoryContext);
   const fromMapSheet = (location.state as ShopDetailPageState | null)?.fromMapSheet === true;
   const { shopId } = useParams();
+  const selectedSheet = useHomeBottomSheetStore((state) => state.activeSheet);
+  const mapEntrySource =
+    selectedSheet.type === 'selectedPlace' && selectedSheet.stickerId === shopId
+      ? (selectedSheet.entrySource ?? 'map')
+      : 'map';
   const pageRef = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = usePrefersReducedMotion();
   const placeId = Number(shopId);
@@ -113,6 +119,13 @@ export default function ShopDetailPage() {
         <main ref={pageRef}>
           <ShopDetail
             {...actions}
+            analyticsEntrySource={
+              getConsumptionListReturn(location.state)
+                ? 'history'
+                : previousLocation?.pathname.startsWith('/report')
+                  ? 'report'
+                  : mapEntrySource
+            }
             placeId={placeId}
             recordShop={recordShop}
             {...returnTarget}

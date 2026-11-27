@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useShopSearchQuery } from '@/features/shop/apis/hooks/useShopSearchQuery';
 import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { recordAnalytics } from '@/shared/lib/analytics/recordAnalytics';
 import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
 import { PlaceSearchInput, PlaceSearchResultList } from '@/shared/ui/place-search';
 
@@ -16,6 +17,9 @@ type ShopSearchProps = {
  */
 export default function ShopSearch({ onSelectShop }: ShopSearchProps) {
   useAnalyticsScreen(ANALYTICS_SCREEN_NAMES.recordPlaceSearch01);
+  useEffect(() => {
+    recordAnalytics({ operation: 'step', step: 'place_search' });
+  }, []);
   const [keyword, setKeyword] = useState('');
   const { query, isLibraryLoading, isLibraryError } = useShopSearchQuery(keyword);
   const { data: shops, isFetching, isError, refetch } = query;
