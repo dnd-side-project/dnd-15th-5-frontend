@@ -1,21 +1,114 @@
-import { ANALYTICS_EVENTS } from './constants';
+import { SPENDING_CATEGORIES } from '../common/constants';
 
-import type { AnalyticsPropertyValue, NativeAnalyticsEvent } from './types';
+import { ANALYTICS_SCREEN_NAMES } from './constants';
 
-const ANALYTICS_EVENT_NAMES = new Set<string>(Object.values(ANALYTICS_EVENTS));
+import type { AnalyticsEventName, AnalyticsUserProperties, NativeAnalyticsEvent } from './types';
 
-const isAnalyticsPropertyValue = (value: unknown): value is AnalyticsPropertyValue =>
-  value === null || ['boolean', 'number', 'string'].includes(typeof value);
+type Validator = (value: unknown) => boolean;
+const oneOf =
+  (...values: readonly string[]): Validator =>
+  (value) =>
+    typeof value === 'string' && values.includes(value);
+const isNonNegativeNumber: Validator = (value) =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0;
+const isCount: Validator = (value) => isNonNegativeNumber(value) && Number.isSafeInteger(value);
+const isBoolean: Validator = (value) => typeof value === 'boolean';
+const isSessionId: Validator = (value) =>
+  typeof value === 'string' &&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+const method = oneOf('manual', 'receipt');
+const stickerType = oneOf('basic', 'custom');
+const step = oneOf(
+  'method',
+  'sticker',
+  'camera',
+  'crop',
+  'processing',
+  'form',
+  'place_search',
+  'receipt_confirm'
+);
+const session = { record_session_id: isSessionId };
+const duration = { ...session, duration_sec: isNonNegativeNumber };
 
-/** WebView DOM 이벤트가 허용된 분석 이벤트와 원시 속성만 포함하는지 확인한다. */
+const EVENT_SCHEMAS: Record<AnalyticsEventName, Record<string, Validator>> = {
+  app_opened: {},
+  signup_completed: {},
+  login: {},
+  screen_view: {
+    screen_name: oneOf(...Object.values(ANALYTICS_SCREEN_NAMES)),
+  },
+  record_started: session,
+  record_method_selected: { ...session, method },
+  record_step_viewed: { ...session, step },
+  sticker_selected: { ...session, sticker_type: stickerType },
+  record_completed: { ...duration, method, sticker_type: stickerType },
+  record_cancelled: { ...duration, step },
+  record_save_failed: {
+    ...duration,
+    error_type: oneOf(
+      'network',
+      'timeout',
+      'validation',
+      'unauthorized',
+      'upload',
+      'server',
+      'unknown'
+    ),
+  },
+  map_sticker_clicked: { category: oneOf(...SPENDING_CATEGORIES) },
+  record_detail_viewed: {
+    entry_source: oneOf('map', 'history', 'favorite_list', 'report', 'after_save'),
+    is_past_record: isBoolean,
+  },
+  favorite_list_viewed: {},
+  report_viewed: {
+    report_month: (value) => typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value),
+    record_count: isCount,
+  },
+  // NOTE: 취향 유형의 서버 코드가 확정되기 전까지 수집하지 않는다.
+  taste_card_viewed: { taste_type: () => false },
+  share_clicked: { content_type: oneOf('report', 'taste_card', 'record') },
+};
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+
+/** 네이티브·웹 모두 같은 허용 목록으로 검사하고 추가 속성도 거부한다. */
 export const isNativeAnalyticsEvent = (value: unknown): value is NativeAnalyticsEvent => {
-  if (!value || typeof value !== 'object') return false;
+  if (
+    !isObject(value) ||
+    typeof value.eventName !== 'string' ||
+    !Object.hasOwn(EVENT_SCHEMAS, value.eventName)
+  )
+    return false;
+  if (Object.keys(value).some((key) => key !== 'eventName' && key !== 'properties')) return false;
+  const schema = EVENT_SCHEMAS[value.eventName as AnalyticsEventName];
+  const properties = value.properties ?? {};
+  if (!isObject(properties) || value.properties === null) return false;
+  return (
+    Object.keys(properties).every((key) => Object.hasOwn(schema, key)) &&
+    Object.entries(schema).every(
+      ([key, validate]) => Object.hasOwn(properties, key) && validate(properties[key])
+    )
+  );
+};
 
-  const { eventName, properties } = value as Partial<NativeAnalyticsEvent>;
+const isDate: Validator = (value) => {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(value);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+};
 
-  if (typeof eventName !== 'string' || !ANALYTICS_EVENT_NAMES.has(eventName)) return false;
-  if (properties === undefined) return true;
-  if (!properties || typeof properties !== 'object' || Array.isArray(properties)) return false;
-
-  return Object.values(properties).every(isAnalyticsPropertyValue);
+/** 사용자 속성에도 자유 입력과 알 수 없는 필드가 섞이지 않게 제한한다. */
+export const isAnalyticsUserProperties = (value: unknown): value is AnalyticsUserProperties => {
+  if (!isObject(value)) return false;
+  const schema: Record<string, Validator> = {
+    signup_date: isDate,
+    total_record_count: isCount,
+    has_report: isBoolean,
+  };
+  return Object.entries(value).every(
+    ([key, property]) => Object.hasOwn(schema, key) && schema[key]!(property)
+  );
 };

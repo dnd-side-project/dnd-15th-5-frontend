@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 
 import { useGetMyAccount } from '@/features/my-page/apis/queries';
 import { getGetMyAccountQueryKey } from '@/features/my-page/apis/queryKeys';
-import { identifyAnalyticsUser, resetAnalyticsUser } from '@/shared/lib/analytics/mixpanel';
+import { identifyUser, resetUser } from '@/shared/lib/analytics';
 import { useAuthStore } from '@/shared/stores/authStore';
 
 /** 인증된 계정을 Mixpanel 사용자와 연결하고 계정이 바뀔 때 식별 상태를 정리합니다. */
@@ -23,7 +23,7 @@ export default function AnalyticsIdentity() {
 
     if (!isAuthenticated) {
       if (wasAuthenticated) {
-        resetAnalyticsUser();
+        resetUser();
       }
 
       lastIdentityRef.current = null;
@@ -36,7 +36,7 @@ export default function AnalyticsIdentity() {
     const identity = String(userId);
     if (lastIdentityRef.current === identity) return;
 
-    identifyAnalyticsUser(userId);
+    identifyUser(userId);
     lastIdentityRef.current = identity;
   }, [accountQuery.isFetching, isAuthenticated, queryClient, userId]);
 

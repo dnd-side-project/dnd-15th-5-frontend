@@ -40,7 +40,6 @@ export default function HomePage() {
   const stateCreatedPlace = homePageState?.createdPlace;
   const receiptCreatedPlace = parseCreatedConsumptionPlace(searchParams);
   const createdPlace = stateCreatedPlace ?? receiptCreatedPlace;
-  const recordMethod = stateCreatedPlace ? 'manual' : receiptCreatedPlace ? 'receipt' : undefined;
   const handleCreatedConsumptionResult = useCallback(() => {
     navigate(ROUTE_PATHS.home, { replace: true, state: null });
   }, [navigate]);
@@ -65,7 +64,6 @@ export default function HomePage() {
 
   useCreatedConsumptionResult({
     createdPlace,
-    recordMethod,
     onHandled: handleCreatedConsumptionResult,
   });
 

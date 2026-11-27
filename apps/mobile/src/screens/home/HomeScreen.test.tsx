@@ -258,7 +258,7 @@ describe('<HomeScreen />', () => {
     const { getByTestId } = await render(<HomeScreen />);
 
     await act(async () => {
-      trackNativeAnalyticsEvent(ANALYTICS_EVENTS.stepCompleted, {
+      trackNativeAnalyticsEvent(ANALYTICS_EVENTS.screenViewed, {
         screen_name: 'REC_ReceiptScan',
       });
     });
@@ -293,7 +293,9 @@ describe('<HomeScreen />', () => {
         },
       });
       getByTestId('home-webview').props.onLoadStart();
-      trackNativeAnalyticsEvent(ANALYTICS_EVENTS.stepAttempted, { attempt_number: 1 });
+      trackNativeAnalyticsEvent(ANALYTICS_EVENTS.recordStarted, {
+        record_session_id: 'a6ef01b2-c347-401a-9dbc-25d68dc77042',
+      });
     });
 
     expect(mockInjectJavaScript).not.toHaveBeenCalled();
@@ -308,7 +310,7 @@ describe('<HomeScreen />', () => {
     });
 
     expect(mockInjectJavaScript).toHaveBeenCalledWith(
-      expect.stringContaining('"attempt_number":1')
+      expect.stringContaining('"record_session_id":"a6ef01b2-c347-401a-9dbc-25d68dc77042"')
     );
   });
 

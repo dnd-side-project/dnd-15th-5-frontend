@@ -1,6 +1,10 @@
-import type { NativeAnalyticsEvent } from '@chapchap/shared/analytics';
+import { isNativeAnalyticsEvent } from '@chapchap/shared/analytics';
+
+import type { AnalyticsEventArguments, NativeAnalyticsEvent } from '@chapchap/shared/analytics';
 
 type NativeAnalyticsListener = (event: NativeAnalyticsEvent) => void;
+
+const MAX_PENDING_EVENTS = 100;
 
 const listeners = new Set<NativeAnalyticsListener>();
 const pendingEvents: NativeAnalyticsEvent[] = [];
@@ -14,13 +18,12 @@ const flushPendingEvents = () => {
 };
 
 /** 네이티브 화면 이벤트를 동일 사용자 세션을 가진 메인 WebView의 Mixpanel로 전달한다. */
-export const trackNativeAnalyticsEvent = (
-  eventName: NativeAnalyticsEvent['eventName'],
-  properties?: NativeAnalyticsEvent['properties']
-) => {
+export const trackNativeAnalyticsEvent = (...[eventName, properties]: AnalyticsEventArguments) => {
   const event = { eventName, properties };
+  if (!isNativeAnalyticsEvent(event)) return;
 
   if (!isWebViewReady || listeners.size === 0) {
+    if (pendingEvents.length >= MAX_PENDING_EVENTS) pendingEvents.shift();
     pendingEvents.push(event);
     return;
   }

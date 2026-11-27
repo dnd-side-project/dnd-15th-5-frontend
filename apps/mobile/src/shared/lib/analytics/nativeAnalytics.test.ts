@@ -16,12 +16,12 @@ describe('nativeAnalytics', () => {
     const listener = jest.fn();
     subscribeNativeAnalytics(listener);
 
-    trackNativeAnalyticsEvent(ANALYTICS_EVENTS.stepCompleted, { screen_name: 'REC_ReceiptScan' });
+    trackNativeAnalyticsEvent(ANALYTICS_EVENTS.screenViewed, { screen_name: 'REC_ReceiptScan' });
     expect(listener).not.toHaveBeenCalled();
 
     markNativeAnalyticsReady();
     expect(listener).toHaveBeenCalledWith({
-      eventName: ANALYTICS_EVENTS.stepCompleted,
+      eventName: ANALYTICS_EVENTS.screenViewed,
       properties: { screen_name: 'REC_ReceiptScan' },
     });
   });
@@ -32,10 +32,35 @@ describe('nativeAnalytics', () => {
     markNativeAnalyticsReady();
     markNativeAnalyticsNotReady();
 
-    trackNativeAnalyticsEvent(ANALYTICS_EVENTS.stepAttempted, { attempt_number: 1 });
+    trackNativeAnalyticsEvent(ANALYTICS_EVENTS.recordStarted, {
+      record_session_id: 'a6ef01b2-c347-401a-9dbc-25d68dc77042',
+    });
     expect(listener).not.toHaveBeenCalled();
 
     markNativeAnalyticsReady();
     expect(listener).toHaveBeenCalledTimes(1);
+  });
+  it('개인정보가 포함된 이벤트는 대기 큐에도 저장하지 않는다', () => {
+    const listener = jest.fn();
+    subscribeNativeAnalytics(listener);
+    trackNativeAnalyticsEvent('screen_view', {
+      screen_name: 'MAP_Main',
+      // @ts-expect-error 타입을 우회한 외부 속성도 실행 시점에 차단한다.
+      email: 'private@example.com',
+    });
+    markNativeAnalyticsReady();
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('WebView가 오래 준비되지 않아도 최신 100건만 보관한다', () => {
+    trackNativeAnalyticsEvent('screen_view', { screen_name: 'REC_ReceiptScan' });
+    for (let index = 0; index < 100; index += 1) trackNativeAnalyticsEvent('app_opened');
+    const listener = jest.fn();
+    subscribeNativeAnalytics(listener);
+    markNativeAnalyticsReady();
+    expect(listener).toHaveBeenCalledTimes(100);
+    expect(listener).not.toHaveBeenCalledWith(
+      expect.objectContaining({ eventName: 'screen_view' })
+    );
   });
 });

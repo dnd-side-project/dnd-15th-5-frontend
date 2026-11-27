@@ -13,7 +13,7 @@ import GoogleMapsProvider from '@/app/providers/GoogleMapsProvider';
 import PushNotificationInitializer from '@/app/providers/PushNotificationInitializer';
 import QueryProvider from '@/app/providers/QueryProvider';
 import '@/app/styles/index.css';
-import { initializeAnalytics } from '@/shared/lib/analytics/mixpanel';
+import { initializeAnalytics } from '@/shared/lib/analytics';
 import { ToastProvider } from '@/shared/ui/toast';
 
 configureAxiosAuth();

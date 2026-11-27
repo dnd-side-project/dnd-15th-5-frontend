@@ -3,20 +3,20 @@ import { act, render, waitFor } from '@testing-library/react';
 
 import { useGetMyAccount } from '@/features/my-page/apis/queries';
 import { getGetMyAccountQueryKey } from '@/features/my-page/apis/queryKeys';
-import { identifyAnalyticsUser, resetAnalyticsUser } from '@/shared/lib/analytics/mixpanel';
+import { identifyUser, resetUser } from '@/shared/lib/analytics';
 import { useAuthStore } from '@/shared/stores/authStore';
 
 import AnalyticsIdentity from './AnalyticsIdentity';
 
 jest.mock('@/features/my-page/apis/queries', () => ({ useGetMyAccount: jest.fn() }));
-jest.mock('@/shared/lib/analytics/mixpanel', () => ({
-  identifyAnalyticsUser: jest.fn(),
-  resetAnalyticsUser: jest.fn(),
+jest.mock('@/shared/lib/analytics', () => ({
+  identifyUser: jest.fn(),
+  resetUser: jest.fn(),
 }));
 
 const mockUseGetMyAccount = jest.mocked(useGetMyAccount);
-const mockIdentifyAnalyticsUser = jest.mocked(identifyAnalyticsUser);
-const mockResetAnalyticsUser = jest.mocked(resetAnalyticsUser);
+const mockIdentifyAnalyticsUser = jest.mocked(identifyUser);
+const mockResetAnalyticsUser = jest.mocked(resetUser);
 
 describe('<AnalyticsIdentity />', () => {
   beforeEach(() => {
