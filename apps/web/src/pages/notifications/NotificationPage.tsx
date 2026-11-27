@@ -2,8 +2,11 @@ import { useNavigate } from 'react-router-dom';
 
 import { NotificationFeed } from '@/features/notification';
 import PageHeader from '@/shared/layout/page-header';
+import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
 
 export default function NotificationPage() {
+  useAnalyticsScreen(ANALYTICS_SCREEN_NAMES.notifications);
   const navigate = useNavigate();
 
   return (

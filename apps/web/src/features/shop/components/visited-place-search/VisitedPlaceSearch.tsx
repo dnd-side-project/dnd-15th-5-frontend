@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 
 import { useVisitedPlaceSearchInfiniteQuery } from '@/features/shop/apis/hooks/useVisitedPlaceSearchInfiniteQuery';
 import { useInfiniteScroll } from '@/shared/hooks/useInfiniteScroll';
+import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
 import { Button } from '@/shared/ui/button';
 import { PlaceSearchInput, PlaceSearchResultList } from '@/shared/ui/place-search';
 import type { PlaceSearchItem } from '@/shared/ui/place-search';
@@ -20,6 +22,7 @@ type VisitedPlaceSearchItem = PlaceSearchItem & {
 
 /** 소비 기록이 있는 장소만 매장명과 주소로 검색합니다. */
 export default function VisitedPlaceSearch({ onSelectPlace }: VisitedPlaceSearchProps) {
+  useAnalyticsScreen(ANALYTICS_SCREEN_NAMES.homeSearch01);
   const [keyword, setKeyword] = useState('');
   const [appliedKeyword, setAppliedKeyword] = useState<{ keyword: string }>();
   const { addRecentSearch, recentSearches, removeRecentSearch } = useRecentSearches();

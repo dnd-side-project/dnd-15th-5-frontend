@@ -17,6 +17,8 @@ import {
   useMonthlyReport,
 } from '@/features/report';
 import type { ReportPreferenceSectionNavigation } from '@/features/report';
+import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { useVisibleAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
 import type { YearMonth } from '@/shared/types/yearMonth';
 import { StateView } from '@/shared/ui/state-view';
 import { formatYearMonth } from '@/shared/utils/yearMonth';
@@ -118,6 +120,11 @@ export default function MonthlyReportPage() {
       ? previewMonth.month
       : selectedMonth;
 
+  const analyticsRef = useVisibleAnalyticsScreen(
+    ANALYTICS_SCREEN_NAMES.monthlyReport,
+    !isReportContentLoading && !hasReportError
+  );
+
   if (hasReportError) {
     return (
       <main className="min-h-screen-safe-bottom flex items-center px-4">
@@ -135,6 +142,7 @@ export default function MonthlyReportPage() {
 
   return (
     <main
+      ref={analyticsRef}
       aria-busy={isReportContentLoading}
       className="relative overflow-hidden bg-neutral-00 pb-10"
     >

@@ -3,6 +3,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import ConsumptionRecordActions from '@/features/record/components/ConsumptionRecordActions';
 import ConsumptionSticker from '@/features/record/components/ConsumptionSticker';
 import { SpendingHistory } from '@/features/report';
+import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
 import { BackButton } from '@/shared/ui/back-button';
 import {
   getConsumptionScrollDate,
@@ -11,6 +13,7 @@ import {
 
 /** 뒤로 가기 버튼과 소비내역 화면을 조립하고 라우터 이동을 연결하는 페이지입니다. */
 export default function SpendingHistoryPage() {
+  useAnalyticsScreen(ANALYTICS_SCREEN_NAMES.spendingHistory);
   const location = useLocation();
   const navigate = useNavigate();
   const scrollToDate = getConsumptionScrollDate(location.state);

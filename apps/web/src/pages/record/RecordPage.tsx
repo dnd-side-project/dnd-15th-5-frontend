@@ -61,6 +61,7 @@ export default function RecordPage() {
       {shouldKeepRecordFlow && (
         <div hidden={isShopSearchOpen}>
           <StickerRecordFlow
+            isVisible={!isShopSearchOpen}
             onDirtyChange={setHasChanges}
             onClose={closeRecord}
             isExitBlocked={blocker.isBlocked}

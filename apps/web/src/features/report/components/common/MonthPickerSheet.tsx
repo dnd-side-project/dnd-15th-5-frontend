@@ -1,6 +1,8 @@
 import { useState } from 'react';
 
 import { CheckIcon } from '@/shared/assets/icons';
+import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
 import type { YearMonth } from '@/shared/types/yearMonth';
 import type { BottomSheetSnapPoint } from '@/shared/ui/bottom-sheet';
 import { PickerSheet } from '@/shared/ui/picker-sheet';
@@ -24,6 +26,7 @@ export default function MonthPickerSheet({
   onSelect,
   selectedMonth,
 }: MonthPickerSheetProps) {
+  useAnalyticsScreen(ANALYTICS_SCREEN_NAMES.monthPicker);
   const [snapPoint, setSnapPoint] = useState<Exclude<BottomSheetSnapPoint, 'hidden'>>('large');
 
   const handleMonthListScroll = (event: UIEvent<HTMLUListElement>) => {

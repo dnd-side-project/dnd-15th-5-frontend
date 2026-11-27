@@ -10,6 +10,8 @@ import type {
   DefaultSticker,
   DefaultStickerCategory,
 } from '@/shared/assets/images/ios-stickers/catalog';
+import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
 import { isNativeApp } from '@/shared/lib/bridge';
 import { cn } from '@/shared/lib/cn';
 import { Button } from '@/shared/ui/button';
@@ -34,6 +36,7 @@ export default function DefaultStickerPicker({
   isProcessing,
   error,
 }: DefaultStickerPickerProps) {
+  useAnalyticsScreen(ANALYTICS_SCREEN_NAMES.stickerChoose);
   const layout = getStickerFlowLayout(isNativeApp());
   const [category, setCategory] = useState<DefaultStickerCategory>(
     initialSticker?.category ?? '카페'

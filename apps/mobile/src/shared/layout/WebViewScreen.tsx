@@ -145,7 +145,8 @@ export function WebViewScreen({
           onNavigationStateChange={onNavigationStateChange}
           onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
           injectedJavaScriptObject={{
-            analyticsEnabled: !__DEV__ && process.env.EXPO_PUBLIC_APP_ENV === 'production',
+            analyticsEnabled:
+              Platform.OS === 'ios' && !__DEV__ && process.env.EXPO_PUBLIC_APP_ENV === 'production',
           }}
           onMessage={onMessage}
           onLoadStart={onLoadStart}

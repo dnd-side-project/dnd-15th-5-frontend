@@ -6,12 +6,27 @@ UT 전용 이벤트·화면 코드·미션·체류시간·재시도 계측은 �
 Mixpanel 초기화·사용자 식별, 네이티브에서 WebView로 전달하는 경로를 제공한다.
 기존 UT 프로젝트의 과거 데이터나 대시보드는 삭제하지 않는다.
 
-운영 이벤트의 실제 화면·기록 흐름 연결, 사용자 속성의 서버 데이터 연결,
-외부 유입 추적과 대시보드 구성은 후속 작업이다. Firebase/GA4 SDK·설정·브릿지 기반을 준비했다.
+가입·로그인 성공, 사용자 식별·로그아웃 초기화, 웹·iOS 화면 조회를 연결했다.
+Firebase/GA4 SDK·설정·브릿지를 사용하며, 기록 행동 이벤트·외부 유입 추적과 대시보드 구성은 후속 작업이다.
 운영 Firebase 프로젝트 `chapchap-c674a`의 iOS 앱 설정 파일을 확인했다.
 GA4 속성 `chapchap`(566074194)과 iOS 앱 스트림(16428263387)의 연결을 콘솔에서 확인했다.
 Android Analytics는 적용 범위에서 제외한다. iOS 실제 수신 검증은 아직 완료하지 않았다.
-이 단계에서는 라우트 이동이나 기록 저장만으로 새 이벤트가 자동 발생하지 않는다.
+화면 조회는 실제 화면·시트·기록 단계에서 전송한다. 기록 저장 등의 행동 이벤트는 아직 연결하지 않았다.
+
+## 인증과 사용자 속성
+
+- 가입 약관 제출과 인증 정보 저장이 성공하면 `signup_completed`, 기존 회원의 소셜 로그인과 인증 정보 저장이 성공하면 `login`을 준비한다.
+  서버 내 정보의 유효한 `userId`를 확인·식별한 다음 한 번 전송한다. 세션 복원·토큰 갱신·실패·취소는 성공 이벤트에 포함하지 않는다.
+- 로그아웃·인증 만료·계정 전환에서는 식별자와 대기 중 인증 이벤트를 정리한다.
+  React의 배치 처리 중 로그아웃 후 바로 로그인해도 초기화하며 이전 계정의 리포트 캐시를 제거한다.
+- `user_id`는 SDK 사용자 식별자로 연결한다. 이메일·닉네임·토큰은 분석에 전달하지 않는다.
+- `signup_date`는 이번 배포 이후 신규 가입 성공 시점의 UTC 날짜(YYYY-MM-DD)를 전송한다.
+  현재 내 정보 API는 가입일을 제공하지 않아 기존 사용자의 가입일을 추정하지 않는다. 정확한 서버 가입일 동기화는 API 필드가 필요하다.
+- 신규 가입에는 `has_report=false`, 생성된 월간 리포트의 유효한 `reportId`를 서버 응답에서 확인하면 `has_report=true`를 전송한다.
+  조회 가능 연월·로딩·실패·선택한 월의 리포트 부재로 전체 보유 여부를 추정하지 않는다.
+  아직 리포트를 조회하지 않은 기존 사용자의 보유 여부를 초기화하려면 서버의 계정별 집계 필드가 필요하다.
+- `total_record_count`는 현재 API에 전체 누적 기록 수가 없어 보류한다.
+  월별 건수·장소별 방문 수·클라이언트 로컬 증가값을 누적 기록 수로 전송하지 않는다.
 
 ## 호출 위치와 책임
 
@@ -164,7 +179,7 @@ GA4 웹 스트림의 향상된 측정도 꺼서 URL 변경·폼·스크롤 등 �
 - `method`: manual / receipt
 - `sticker_type`: basic / custom
 - `step`: method / sticker / camera / crop / processing / form / place_search / receipt_confirm
-- `screen_name`: 공유 `ANALYTICS_SCREEN_NAMES`의 Figma 프레임 이름만 사용
+- `screen_name`: 공유 `ANALYTICS_SCREEN_NAMES`의 허용 이름만 사용
 - `error_type`: network / timeout / validation / unauthorized / upload / server / unknown
 - `entry_source`: map / history / favorite_list / report / after_save
 - `content_type`: report / taste_card / record
@@ -215,7 +230,31 @@ UT 미션·완료·체류시간 이벤트는 다시 추가하지 않는다.
 | 좋아요 목록 | `Liked Items` |
 
 동일한 프레임 이름이 여러 번 등장하므로 분석 이름에 노드 ID를 붙이지 않는다.
-01/02가 실제 앱의 어떤 화면인지 화면 계측 단계에서 확인한다.
+지도 검색과 기록 장소 검색은 각각 `MAP_Search_01`, `REC_PlaceSearch_01`로 수집한다.
+검색어·검색 결과 변경만으로 02 화면 이벤트를 보내지 않는다.
+단골 목록은 홈 시트 `MAP_FrequentPlaces_01`, 전체 목록 페이지 `MAP_FrequentPlaces_02`로 구분한다.
+입력 완료·스티커 선택 상태인 `REC_Form_Filled`, `REC_Choose Sticker_Selected`는 입력값 변경이므로 별도 화면 조회를 보내지 않는다.
+현재 사진 선택 진입은 `REC_Photo_Select`이고 별도 기록 방식 선택 화면이 없어 `REC_Method`를 임의로 전송하지 않는다.
+
+기존 Figma 매핑에 없던 구현 화면·시트는 아래 보조 이름으로 구분한다. 이 이름들은 Figma에서 확인한 프레임 이름이 아니다.
+
+| 구현 화면·시트 | 분석 이름 |
+| --- | --- |
+| 프로필 수정 | `ProfileEdit` |
+| 약관 목록 | `Policies` |
+| 월별 기록 목록 | `MonthlyRecords` |
+| 기록 이미지 변경 | `RecordImageChange` |
+| 방문 일시 선택(웹·iOS) | `RecordVisitDateTime` |
+| 리포트 월 선택 | `ReportMonthPicker` |
+| 리포트 공유 메뉴 | `ReportShare` |
+| 단골 집계 기간 선택 | `ReportPeriodFilter` |
+
+동일 화면의 리렌더·StrictMode 재실행은 중복 집계하지 않고, 화면·시트 재진입은 새 조회로 집계한다.
+리포트·공유 취향카드는 로딩 후 IntersectionObserver로 실제 노출을 확인해 진입당 1회 수집한다.
+이미지 저장용으로 화면 밖에 렌더링하는 취향카드는 제외한다.
+네이티브 카메라·영수증 확인은 네이티브에서 수집하며 장소 검색 WebView는 웹에서만 수집한다.
+네이티브 화면에 가려진 메인 WebView의 변경은 수집하지 않는다.
+앱 복귀·입력값 변경·오류·토스트만으로 화면을 추가하지 않는다. 확인용 다이얼로그는 독립 화면으로 취급하지 않는다.
 독립적인 화면·바텀시트·기록 단계로 전환할 때만 화면 조회를 집계한다.
 입력값 변경·오류·토스트만으로는 새 화면 조회를 보내지 않는다.
 `REC_Form_Filled`, `REC_Choose Sticker_Selected` 같은 상태 이름이 상수에 있어도,
@@ -230,7 +269,7 @@ Figma 이름을 변경할 때는 분석 이력이 나뉠 수 있으므로 상수
 - 저장 완료는 신규 생성 API 성공으로 판단한다. 수정·버튼 클릭·성공 화면 진입을 저장 완료로 집계하지 않는다.
 - 직접 취소는 종료 확인 후 발생시킨다. 강제 종료·앱 백그라운드를 취소로 보내지 않는다.
 - 저장 직후 자동 상세 노출은 `entry_source=after_save`, `is_past_record=false`로 재조회에서 제외한다.
-- 가입일·누적 기록 수·리포트 제공 여부는 서버 기준으로 연결한다.
+- 사용자 속성의 현재 데이터 출처와 미연결 항목은 위 인증과 사용자 속성 절을 따른다.
 
 ### 확정된 측정 기준
 

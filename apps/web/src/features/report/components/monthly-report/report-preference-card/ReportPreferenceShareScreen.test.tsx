@@ -1,8 +1,16 @@
 import { render, screen } from '@testing-library/react';
 
+import { trackScreen } from '@/shared/lib/analytics';
+
+jest.mock('@/shared/lib/analytics', () => ({
+  ...jest.requireActual('@/shared/lib/analytics'),
+  trackScreen: jest.fn(),
+}));
+
 import ReportPreferenceShareScreen from './ReportPreferenceShareScreen';
 
 describe('ReportPreferenceShareScreen', () => {
+  beforeEach(() => jest.clearAllMocks());
   it('URL로 변경할 수 있는 월 없이 공유 사용자의 취향 카드 제목을 표시한다', () => {
     render(
       <ReportPreferenceShareScreen
@@ -15,6 +23,7 @@ describe('ReportPreferenceShareScreen', () => {
       />
     );
 
+    expect(trackScreen).toHaveBeenCalledWith('share screen');
     const title = screen.getByRole('heading', { level: 1 });
 
     expect(title).toHaveTextContent('이앤더님의 취향 카드');
@@ -39,6 +48,7 @@ describe('ReportPreferenceShareScreen', () => {
       />
     );
 
+    expect(trackScreen).not.toHaveBeenCalled();
     expect(screen.getByRole('article', { name: '동네 터줏대감 공유 카드' })).not.toHaveClass(
       'shadow-report-preference-share-card'
     );

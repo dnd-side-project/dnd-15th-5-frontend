@@ -11,6 +11,8 @@ import type {
   StickerRecordMedia,
 } from '@/features/record/types';
 import { isDefaultStickerMedia } from '@/features/record/utils/isDefaultStickerMedia';
+import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
 import { isNativeApp } from '@/shared/lib/bridge';
 import { cn } from '@/shared/lib/cn';
 import { useToast } from '@/shared/ui/toast';
@@ -29,6 +31,7 @@ import type { RecordCategory, VisitDateTimeValue } from '@chapchap/shared/record
 import type { ShopSearchResult } from '@chapchap/shared/shop';
 
 type StickerRecordFlowProps = {
+  isVisible?: boolean;
   initialValue?: StickerRecordInitialValue;
   onDirtyChange?: (dirty: boolean) => void;
   onClose: () => void;
@@ -48,6 +51,7 @@ type StickerRecordFlowProps = {
 
 export default function StickerRecordFlow({
   initialValue,
+  isVisible = true,
   onDirtyChange,
   onClose,
   isExitBlocked = false,
@@ -97,6 +101,19 @@ export default function StickerRecordFlow({
     onGalleryStickerError: (message) => showToast({ type: 'error', message }),
   });
   const { stage } = screen;
+  const analyticsScreen =
+    stage === 'select'
+      ? ANALYTICS_SCREEN_NAMES.photoSelect
+      : stage === 'crop'
+        ? ANALYTICS_SCREEN_NAMES.photoCrop
+        : stage === 'record'
+          ? ANALYTICS_SCREEN_NAMES.recordForm
+          : null;
+  useAnalyticsScreen(
+    analyticsScreen,
+    isVisible && !isCapturing && !isOpeningReceipt && !isImageChangeOpen
+  );
+
   const preview = stage === 'preview' ? screen : null;
   const isCameraPreview = preview?.input.source === 'camera';
   const isDark = stage === 'preview' || stage === 'crop';

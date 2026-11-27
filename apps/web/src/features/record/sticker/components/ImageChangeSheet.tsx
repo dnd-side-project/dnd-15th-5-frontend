@@ -3,6 +3,8 @@ import DefaultStickerIcon from '@chapchap/shared/assets/icons/ic-sticker-default
 import GalleryIcon from '@chapchap/shared/assets/icons/ic-sticker-gallery.svg?react';
 import { useId } from 'react';
 
+import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
 import { Button } from '@/shared/ui/button';
 import { PickerSheet } from '@/shared/ui/picker-sheet';
 
@@ -20,6 +22,7 @@ export default function ImageChangeSheet({
   onImportImage,
   onSelectDefaultSticker,
 }: ImageChangeSheetProps) {
+  useAnalyticsScreen(ANALYTICS_SCREEN_NAMES.imageChange);
   const titleId = useId();
   const actions = [
     ...(onTakePhoto ? [{ label: '사진찍기', Icon: CameraIcon, onSelect: onTakePhoto }] : []),

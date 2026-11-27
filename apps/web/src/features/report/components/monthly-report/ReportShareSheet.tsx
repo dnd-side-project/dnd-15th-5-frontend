@@ -3,6 +3,8 @@ import { useRef } from 'react';
 import { ImageDownloadIcon } from '@/shared/assets/icons';
 import { useFocusTrap } from '@/shared/hooks/useFocusTrap';
 import { useScrollLock } from '@/shared/hooks/useScrollLock';
+import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
 import { BottomSheet } from '@/shared/ui/bottom-sheet';
 import { Button } from '@/shared/ui/button';
 
@@ -94,6 +96,7 @@ export default function ReportShareSheet({
   onDownload,
   onKakaoShare,
 }: ReportShareSheetProps) {
+  useAnalyticsScreen(ANALYTICS_SCREEN_NAMES.reportShare, isOpen);
   if (!isOpen) return null;
 
   return (

@@ -1,3 +1,5 @@
+import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { useVisibleAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
 import { cn } from '@/shared/lib/cn';
 
 import { REPORT_PREFERENCE_CARD_VARIANTS } from './reportPreferenceCardVariants';
@@ -24,10 +26,15 @@ export default function ReportPreferenceShareScreen({
   title,
   variant,
 }: ReportPreferenceShareScreenProps) {
+  const analyticsRef = useVisibleAnalyticsScreen(
+    ANALYTICS_SCREEN_NAMES.tasteCardShare,
+    !isPhotoCapture
+  );
   const variantConfig = REPORT_PREFERENCE_CARD_VARIANTS[variant];
 
   return (
     <article
+      ref={analyticsRef}
       aria-label={`${nickname}님의 ${title} 취향 카드 공유 화면`}
       className={cn(
         'report-preference-share relative flex w-full shrink-0 items-center justify-center overflow-hidden',

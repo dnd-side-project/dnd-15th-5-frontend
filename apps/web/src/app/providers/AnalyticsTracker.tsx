@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { trackNativeEvent } from '@/shared/lib/analytics';
 import { notifyNative } from '@/shared/lib/bridge';
 
-/** 준비된 네이티브 이벤트 전달 경로를 유지한다. 화면 추적은 별도로 연결한다. */
+/** 네이티브 화면 이벤트를 수신한다. 웹 화면 조회는 실제 렌더링된 화면에서 수집한다. */
 export default function AnalyticsTracker() {
   useEffect(() => {
     const handleNativeAnalytics = (event: Event) => {

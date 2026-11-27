@@ -14,6 +14,8 @@ import {
 import { ChevronRightIcon } from '@/shared/assets/icons';
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
 import { BOTTOM_TAB_BAR_HEIGHT_CSS } from '@/shared/layout/bottom-tab-bar';
+import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { useVisibleAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { StateView } from '@/shared/ui/state-view';
 
@@ -27,6 +29,11 @@ export default function ReportPage() {
     refetch,
     refetchStickers,
   } = useCurrentReportQuery();
+
+  const analyticsRef = useVisibleAnalyticsScreen(
+    ANALYTICS_SCREEN_NAMES.report,
+    !isPending && !hasReportError
+  );
 
   if (hasReportError) {
     return (
@@ -54,7 +61,7 @@ export default function ReportPage() {
   } = report;
 
   return (
-    <main aria-busy={isPending || isStickerPending} className="overflow-hidden">
+    <main ref={analyticsRef} aria-busy={isPending || isStickerPending} className="overflow-hidden">
       {(isPending || isStickerPending) && (
         <span className="sr-only" role="status">
           리포트를 불러오는 중입니다.

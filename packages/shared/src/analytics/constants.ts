@@ -20,6 +20,7 @@ export const ANALYTICS_EVENTS = {
 
 /** 네이티브 이벤트를 메인 WebView로 전달하는 DOM 이벤트 이름. */
 export const NATIVE_ANALYTICS_EVENT = 'chapchap:native-analytics';
+export const NATIVE_ANALYTICS_VISIBILITY_EVENT = 'chapchap:analytics-visibility';
 
 /** Figma 프레임 이름을 기준으로 하며, 합의한 분석 이름의 예외는 Analytics 문서에 기록한다. */
 export const ANALYTICS_SCREEN_NAMES = {
@@ -59,4 +60,12 @@ export const ANALYTICS_SCREEN_NAMES = {
   notifications: 'Alarm list',
   notificationSettings: 'Alarm Setting',
   likedItems: 'Liked Items',
+  profileEdit: 'ProfileEdit',
+  policies: 'Policies',
+  monthlyRecords: 'MonthlyRecords',
+  imageChange: 'RecordImageChange',
+  visitDateTime: 'RecordVisitDateTime',
+  monthPicker: 'ReportMonthPicker',
+  reportShare: 'ReportShare',
+  reportPeriodFilter: 'ReportPeriodFilter',
 } as const;

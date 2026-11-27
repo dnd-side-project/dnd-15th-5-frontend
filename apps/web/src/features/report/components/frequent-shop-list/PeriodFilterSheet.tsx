@@ -1,5 +1,7 @@
 import type { FrequentShopPeriod } from '@/features/report/types';
 import { CheckIcon } from '@/shared/assets/icons';
+import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
 import { PickerSheet } from '@/shared/ui/picker-sheet';
 
 type PeriodFilterSheetProps = {
@@ -21,6 +23,7 @@ export default function PeriodFilterSheet({
   onSelect,
   selectedPeriod,
 }: PeriodFilterSheetProps) {
+  useAnalyticsScreen(ANALYTICS_SCREEN_NAMES.reportPeriodFilter);
   return (
     <PickerSheet
       ariaLabelledBy="period-filter-title"

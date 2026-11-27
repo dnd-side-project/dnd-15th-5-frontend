@@ -8,6 +8,8 @@ import {
 } from '@/features/auth';
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
 import PageHeader from '@/shared/layout/page-header';
+import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
 import { SegmentedToggle } from '@/shared/ui/segmented-toggle';
 
 type PolicyType = 'terms' | 'privacy';
@@ -23,6 +25,7 @@ const POLICY_OPTIONS = [
 
 /** 마이페이지에서 이용약관과 개인정보처리방침을 전환해 읽을 수 있는 화면입니다. */
 export default function PoliciesPage() {
+  useAnalyticsScreen(ANALYTICS_SCREEN_NAMES.policies);
   const navigate = useNavigate();
   const [selectedPolicy, setSelectedPolicy] = useState<PolicyType>('terms');
   const policy = POLICY_TABS.find(({ id }) => id === selectedPolicy)!;

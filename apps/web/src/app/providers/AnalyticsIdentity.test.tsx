@@ -3,13 +3,23 @@ import { act, render, waitFor } from '@testing-library/react';
 
 import { useGetMyAccount } from '@/features/my-page/apis/queries';
 import { getGetMyAccountQueryKey } from '@/features/my-page/apis/queryKeys';
-import { identifyUser, resetUser } from '@/shared/lib/analytics';
+import { getGetMonthlyReportQueryKey } from '@/features/report/apis/queryKeys';
+import {
+  ANALYTICS_EVENTS,
+  identifyUser,
+  resetUser,
+  setUserProperties,
+  trackEvent,
+} from '@/shared/lib/analytics';
 import { useAuthStore } from '@/shared/stores/authStore';
 
 import AnalyticsIdentity from './AnalyticsIdentity';
 
 jest.mock('@/features/my-page/apis/queries', () => ({ useGetMyAccount: jest.fn() }));
 jest.mock('@/shared/lib/analytics', () => ({
+  ...jest.requireActual('@/shared/lib/analytics'),
+  trackEvent: jest.fn(),
+  setUserProperties: jest.fn(),
   identifyUser: jest.fn(),
   resetUser: jest.fn(),
 }));
@@ -22,6 +32,7 @@ describe('<AnalyticsIdentity />', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     useAuthStore.setState({
+      analyticsAuthentication: null,
       accessToken: 'access-token',
       isAuthenticated: true,
       isInitialized: true,
@@ -30,6 +41,61 @@ describe('<AnalyticsIdentity />', () => {
       data: { data: { userId: 123 } },
       isFetching: false,
     } as ReturnType<typeof useGetMyAccount>);
+  });
+
+  it('복원된 세션에는 로그인 이벤트를 보내지 않고 확인된 리포트 속성만 보낸다', () => {
+    const client = new QueryClient();
+    render(
+      <QueryClientProvider client={client}>
+        <AnalyticsIdentity />
+      </QueryClientProvider>
+    );
+    expect(trackEvent).not.toHaveBeenCalled();
+    expect(setUserProperties).not.toHaveBeenCalled();
+    act(() =>
+      client.setQueryData(getGetMonthlyReportQueryKey({ yearMonth: '2026-10' }), {
+        data: { reportId: 10 },
+      })
+    );
+    expect(setUserProperties).toHaveBeenCalledWith({ has_report: true });
+  });
+  it.each(['login', 'signup'] as const)('%s 성공은 사용자 식별 뒤 한 번 전송한다', (type) => {
+    useAuthStore.getState().setAnalyticsAuthentication({ type, signupDate: '2026-11-27' });
+    const { rerender } = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AnalyticsIdentity />
+      </QueryClientProvider>
+    );
+    rerender(
+      <QueryClientProvider client={new QueryClient()}>
+        <AnalyticsIdentity />
+      </QueryClientProvider>
+    );
+    expect(trackEvent).toHaveBeenCalledTimes(1);
+    expect(trackEvent).toHaveBeenCalledWith(
+      type === 'signup' ? ANALYTICS_EVENTS.signupCompleted : ANALYTICS_EVENTS.login
+    );
+    expect(jest.mocked(identifyUser).mock.invocationCallOrder[0]).toBeLessThan(
+      jest.mocked(trackEvent).mock.invocationCallOrder[0]
+    );
+    expect(useAuthStore.getState().analyticsAuthentication).toBeNull();
+    if (type === 'signup')
+      expect(setUserProperties).toHaveBeenCalledWith({
+        signup_date: '2026-11-27',
+        has_report: false,
+      });
+  });
+  it('같은 React 배치에서 계정을 바꿔도 이전 식별자를 초기화한다', () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <AnalyticsIdentity />
+      </QueryClientProvider>
+    );
+    act(() => {
+      useAuthStore.getState().clearAuth();
+      useAuthStore.getState().setAccessToken('other-token');
+    });
+    expect(resetUser).toHaveBeenCalledTimes(1);
   });
 
   it('내 정보의 userId로 로그인 사용자를 식별한다', async () => {
@@ -79,5 +145,82 @@ describe('<AnalyticsIdentity />', () => {
 
     await waitFor(() => expect(mockResetAnalyticsUser).toHaveBeenCalledTimes(1));
     expect(queryClient.getQueryData(getGetMyAccountQueryKey())).toBeUndefined();
+  });
+  it('서버 사용자 ID를 확인하기 전에는 성공 이벤트를 보류한다', () => {
+    useAuthStore.getState().setAnalyticsAuthentication({ type: 'login' });
+    mockUseGetMyAccount.mockReturnValue({ data: undefined, isFetching: true } as ReturnType<
+      typeof useGetMyAccount
+    >);
+    const client = new QueryClient();
+    const { rerender } = render(
+      <QueryClientProvider client={client}>
+        <AnalyticsIdentity />
+      </QueryClientProvider>
+    );
+    expect(trackEvent).not.toHaveBeenCalled();
+    mockUseGetMyAccount.mockReturnValue({
+      data: { data: { userId: 456 } },
+      isFetching: false,
+    } as ReturnType<typeof useGetMyAccount>);
+    rerender(
+      <QueryClientProvider client={client}>
+        <AnalyticsIdentity />
+      </QueryClientProvider>
+    );
+    expect(identifyUser).toHaveBeenCalledWith(456);
+    expect(trackEvent).toHaveBeenCalledWith(ANALYTICS_EVENTS.login);
+  });
+  it('보고서가 없는 월은 기존 보유 상태를 false로 덮어쓰지 않는다', () => {
+    const client = new QueryClient();
+    render(
+      <QueryClientProvider client={client}>
+        <AnalyticsIdentity />
+      </QueryClientProvider>
+    );
+    act(() =>
+      client.setQueryData(getGetMonthlyReportQueryKey({ yearMonth: '2026-10' }), {
+        data: { yearMonth: '2026-10' },
+      })
+    );
+    expect(setUserProperties).not.toHaveBeenCalled();
+    act(() =>
+      client.setQueryData(getGetMonthlyReportQueryKey({ yearMonth: '2026-09' }), {
+        data: { reportId: 2 },
+      })
+    );
+    act(() =>
+      client.setQueryData(getGetMonthlyReportQueryKey({ yearMonth: '2026-11' }), {
+        data: { yearMonth: '2026-11' },
+      })
+    );
+    expect(jest.mocked(setUserProperties).mock.calls).toEqual([[{ has_report: true }]]);
+  });
+  it('다른 계정의 리포트 캐시를 새 사용자의 속성으로 보내지 않는다', () => {
+    const client = new QueryClient();
+    const { rerender } = render(
+      <QueryClientProvider client={client}>
+        <AnalyticsIdentity />
+      </QueryClientProvider>
+    );
+    act(() =>
+      client.setQueryData(getGetMonthlyReportQueryKey({ yearMonth: '2026-10' }), {
+        data: { reportId: 10 },
+      })
+    );
+    jest.mocked(setUserProperties).mockClear();
+    mockUseGetMyAccount.mockReturnValue({
+      data: { data: { userId: 456 } },
+      isFetching: false,
+    } as ReturnType<typeof useGetMyAccount>);
+    rerender(
+      <QueryClientProvider client={client}>
+        <AnalyticsIdentity />
+      </QueryClientProvider>
+    );
+    expect(resetUser).toHaveBeenCalledTimes(1);
+    expect(setUserProperties).not.toHaveBeenCalled();
+    expect(
+      client.getQueryData(getGetMonthlyReportQueryKey({ yearMonth: '2026-10' }))
+    ).toBeUndefined();
   });
 });

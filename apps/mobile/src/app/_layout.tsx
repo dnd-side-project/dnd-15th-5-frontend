@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { initializeFirebaseAnalytics } from '@/native/analytics/firebaseAnalytics';
+import { useNativeScreenTracking } from '@/native/analytics/useNativeScreenTracking';
 import { ToastProvider } from '@/shared/ui/toast';
 
 import '../global.css';
@@ -18,6 +19,7 @@ function RootLayout() {
     void initializeFirebaseAnalytics();
   }, []);
   const pathname = usePathname();
+  useNativeScreenTracking(pathname);
   const isReceiptCamera = pathname === '/camera' || pathname === '/sticker-camera';
 
   return (

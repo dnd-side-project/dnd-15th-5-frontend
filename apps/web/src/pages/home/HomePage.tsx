@@ -19,6 +19,8 @@ import ConsumptionSticker from '@/features/record/components/ConsumptionSticker'
 import { FrequentShopSummary, SpendingHistory } from '@/features/report';
 import { SelectedPlaceSheet } from '@/features/shop';
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
+import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
 import { ProfileAvatar } from '@/shared/ui/profile-avatar';
 import {
   getConsumptionScrollDate,
@@ -28,6 +30,7 @@ import {
 import type { CreatedConsumptionPlace } from '@chapchap/shared/record';
 
 export default function HomePage() {
+  useAnalyticsScreen(ANALYTICS_SCREEN_NAMES.home);
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();

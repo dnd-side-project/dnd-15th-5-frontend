@@ -1,3 +1,7 @@
+import { useState } from 'react';
+
+import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
 import { Spinner } from '@/shared/ui/spinner';
 
 import StickerReveal from './StickerReveal';
@@ -28,6 +32,13 @@ export default function StickerGenerationStage({
   onRevealLoad,
   onRevealError,
 }: StickerGenerationStageProps) {
+  const [reveal, setReveal] = useState({ original, started: false });
+  if (reveal.original !== original) setReveal({ original, started: false });
+  useAnalyticsScreen(
+    reveal.original === original && reveal.started
+      ? ANALYTICS_SCREEN_NAMES.stickerCreateAnimation
+      : ANALYTICS_SCREEN_NAMES.stickerCreate
+  );
   return (
     <section
       aria-label="스티커 생성"
@@ -46,7 +57,10 @@ export default function StickerGenerationStage({
           src={sticker}
           isPaused={isPaused || isProcessing}
           onComplete={onRevealComplete}
-          onLoad={onRevealLoad}
+          onLoad={() => {
+            setReveal({ original, started: true });
+            onRevealLoad?.();
+          }}
           onError={onRevealError}
         />
       )}

@@ -13,6 +13,7 @@ import {
   isTrustedBridgeUrl,
   respondToBridgeRequest,
 } from '@/bridge';
+import { createAnalyticsVisibilityScript } from '@/bridge/createAnalyticsVisibilityScript';
 import { createPageBackScript } from '@/bridge/createPageBackScript';
 import { getKakaoTalkShareTarget } from '@/bridge/kakaoTalkShare';
 import { requestWebViewNavigation, subscribeWebViewNavigation } from '@/bridge/webViewNavigation';
@@ -41,6 +42,7 @@ import type { WebViewMessageEvent, WebViewProps } from 'react-native-webview';
 export default function HomeScreen() {
   // 개발 빌드는 .env의 로컬 개발 서버를, preview·production 빌드는 eas.json에 지정한 배포 주소를 사용한다
   const nativePathname = usePathname();
+  const analyticsPathnameRef = useRef(nativePathname);
   const [browserBackgroundColor, browserControlsColor] = useCSSVariable([
     '--color-neutral-00',
     '--color-neutral-700',
@@ -77,6 +79,16 @@ export default function HomeScreen() {
 
     return () => subscription.remove();
   }, [trustedWebOrigin]);
+
+  useEffect(() => {
+    if (analyticsPathnameRef.current === nativePathname) return;
+    analyticsPathnameRef.current = nativePathname;
+    if (trustedWebOrigin) {
+      webViewRef.current?.injectJavaScript(
+        createAnalyticsVisibilityScript(trustedWebOrigin, nativePathname === '/')
+      );
+    }
+  }, [nativePathname, trustedWebOrigin]);
 
   useEffect(() => subscribeNotificationResponses((path) => requestWebViewNavigation(path)), []);
 
@@ -139,6 +151,10 @@ export default function HomeScreen() {
       if (message.type === 'analyticsCommand') {
         void handleAnalyticsCommand(message.payload);
       } else if (message.type === 'analyticsReady') {
+        if (nativePathname !== '/')
+          webViewRef.current?.injectJavaScript(
+            createAnalyticsVisibilityScript(trustedWebOrigin, false)
+          );
         markNativeAnalyticsReady();
       } else if (message.type === 'routeChanged') {
         handleRouteChange(message.payload.pathname, message.payload.canGoBackInPage);
