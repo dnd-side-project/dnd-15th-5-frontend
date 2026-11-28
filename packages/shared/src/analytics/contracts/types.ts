@@ -1,6 +1,6 @@
-import type { AnalyticsCampaign } from './campaign';
 import type { ANALYTICS_SCREEN_NAMES } from './constants';
-import type { SPENDING_CATEGORIES } from '../common/constants';
+import type { SPENDING_CATEGORIES } from '../../common/constants';
+import type { AnalyticsCampaign } from '../campaign/campaign';
 
 export type AnalyticsRecordMethod = 'manual' | 'receipt';
 export type AnalyticsStickerType = 'basic' | 'custom' | 'none';

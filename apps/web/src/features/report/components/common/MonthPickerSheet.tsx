@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { CheckIcon } from '@/shared/assets/icons';
 import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
-import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import type { YearMonth } from '@/shared/types/yearMonth';
 import type { BottomSheetSnapPoint } from '@/shared/ui/bottom-sheet';
 import { PickerSheet } from '@/shared/ui/picker-sheet';

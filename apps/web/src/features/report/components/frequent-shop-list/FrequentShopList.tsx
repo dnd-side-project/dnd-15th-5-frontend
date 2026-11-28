@@ -8,7 +8,7 @@ import { FilterIcon } from '@/shared/assets/icons';
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
 import { useInfiniteScroll } from '@/shared/hooks/useInfiniteScroll';
 import { ANALYTICS_EVENTS, trackEvent } from '@/shared/lib/analytics';
-import { useAnalyticsImpression } from '@/shared/lib/analytics/useAnalyticsScreen';
+import { useAnalyticsImpression } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { Button } from '@/shared/ui/button';
 import { CategoryChip } from '@/shared/ui/category-chip';
 import { Spinner } from '@/shared/ui/spinner';

@@ -14,7 +14,7 @@ import { ShopDetail } from '@/features/shop';
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
 import { usePrefersReducedMotion } from '@/shared/hooks/usePrefersReducedMotion';
 import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
-import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { RouteHistoryContext } from '@/shared/lib/route-history';
 import { BackButton } from '@/shared/ui/back-button';
 import {

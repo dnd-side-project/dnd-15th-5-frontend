@@ -4,10 +4,9 @@ import {
   toGoogleAnalyticsUserProperties,
 } from '@chapchap/shared/analytics';
 
+import { isAnalyticsCollectionEnabled } from '@/shared/lib/analytics/core/collectionPolicy';
 import { isNativeApp, notifyNative } from '@/shared/lib/bridge';
 import { GA_MEASUREMENT_ID } from '@/shared/lib/env';
-
-import { isAnalyticsCollectionEnabled } from './collectionPolicy';
 
 import type { AnalyticsCampaign, AnalyticsCommand } from '@chapchap/shared/analytics';
 

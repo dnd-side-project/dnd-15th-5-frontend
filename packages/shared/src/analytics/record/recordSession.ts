@@ -1,11 +1,11 @@
-import { isRecordAnalyticsCommand } from './guards';
+import { isRecordAnalyticsCommand } from '../contracts/guards';
 
 import type {
   AnalyticsRecordMethod,
   AnalyticsRecordStep,
   NativeAnalyticsEvent,
   RecordAnalyticsCommand,
-} from './types';
+} from '../contracts/types';
 
 /** 분석 상관관계용 UUID이며 인증·보안 용도로 사용하지 않는다. */
 export const createRecordSessionId = () =>

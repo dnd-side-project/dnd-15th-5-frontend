@@ -2,7 +2,7 @@ import { ANALYTICS_EVENTS, trackEvent, ANALYTICS_SCREEN_NAMES } from '@/shared/l
 import {
   useAnalyticsImpression,
   useVisibleAnalyticsScreen,
-} from '@/shared/lib/analytics/useAnalyticsScreen';
+} from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { cn } from '@/shared/lib/cn';
 
 import { REPORT_PREFERENCE_CARD_VARIANTS } from './reportPreferenceCardVariants';

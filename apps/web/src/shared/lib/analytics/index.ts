@@ -5,16 +5,19 @@ import {
   isNativeAnalyticsEvent,
 } from '@chapchap/shared/analytics';
 
-import { captureInitialAnalyticsCampaign } from './campaignAttribution';
-import { isAnalyticsCollectionEnabled } from './collectionPolicy';
-import { initializeGoogleAnalytics, sendGoogleAnalyticsCommand } from './googleAnalytics';
+import { captureInitialAnalyticsCampaign } from '@/shared/lib/analytics/campaign/campaignAttribution';
+import { isAnalyticsCollectionEnabled } from '@/shared/lib/analytics/core/collectionPolicy';
+import {
+  initializeGoogleAnalytics,
+  sendGoogleAnalyticsCommand,
+} from '@/shared/lib/analytics/ga/googleAnalytics';
 import {
   initializeAnalytics as initializeMixpanel,
   identifyAnalyticsUser,
   resetAnalyticsUser,
   setMixpanelUserProperties,
   trackMixpanelEvent,
-} from './mixpanel';
+} from '@/shared/lib/analytics/mixpanel/mixpanel';
 
 import type {
   AnalyticsEventArguments,

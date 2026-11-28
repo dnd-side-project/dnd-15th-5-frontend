@@ -1,6 +1,6 @@
 import { getAnalyticsEventPropertyKeys, isNativeAnalyticsEvent } from '@chapchap/shared/analytics';
 
-import { isHeatmapEvent, sanitizeHeatmapEvent } from './replayPolicy';
+import { isHeatmapEvent, sanitizeHeatmapEvent } from '@/shared/lib/analytics/replay/replayPolicy';
 
 const METADATA = new Set([
   'token',

@@ -20,7 +20,7 @@ import { FrequentShopSummary, SpendingHistory } from '@/features/report';
 import { SelectedPlaceSheet } from '@/features/shop';
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
 import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
-import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { ProfileAvatar } from '@/shared/ui/profile-avatar';
 import {
   getConsumptionScrollDate,

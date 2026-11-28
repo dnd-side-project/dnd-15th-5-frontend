@@ -3,8 +3,15 @@ export {
   ANALYTICS_SCREEN_NAMES,
   NATIVE_ANALYTICS_EVENT,
   NATIVE_ANALYTICS_VISIBILITY_EVENT,
-} from './constants';
-export { isNativeAnalyticsEvent, isAnalyticsUserProperties, isAnalyticsCommand } from './guards';
+} from './contracts/constants';
+export {
+  isNativeAnalyticsEvent,
+  isAnalyticsUserProperties,
+  isAnalyticsCommand,
+  isRecordAnalyticsCommand,
+  isAnalyticsTasteType,
+  getAnalyticsEventPropertyKeys,
+} from './contracts/guards';
 export type {
   AnalyticsCommand,
   AnalyticsEventArguments,
@@ -18,14 +25,12 @@ export type {
   AnalyticsTasteType,
   AnalyticsRecordStep,
   AnalyticsStickerType,
-} from './types';
-export { toGoogleAnalyticsEvent, toGoogleAnalyticsUserProperties } from './googleAnalytics';
+} from './contracts/types';
+export { toGoogleAnalyticsEvent, toGoogleAnalyticsUserProperties } from './ga/googleAnalytics';
 
-export { createRecordAnalyticsSession, createRecordSessionId } from './recordSession';
-export { isRecordAnalyticsCommand, isAnalyticsTasteType } from './guards';
-export { getAnalyticsErrorType } from './recordError';
-export { isPastAnalyticsRecord } from './calendar';
-export { getAnalyticsEventPropertyKeys } from './guards';
+export { createRecordAnalyticsSession, createRecordSessionId } from './record/recordSession';
+export { getAnalyticsErrorType } from './record/recordError';
+export { isPastAnalyticsRecord } from './record/recordDate';
 export {
   ANALYTICS_CAMPAIGNS,
   isAnalyticsCampaign,
@@ -33,5 +38,5 @@ export {
   isCampaignTrackingParameter,
   createAnalyticsCampaignQuery,
   createCampaignAppStoreUrl,
-} from './campaign';
-export type { AnalyticsCampaign, AnalyticsCampaignCode } from './campaign';
+} from './campaign/campaign';
+export type { AnalyticsCampaign, AnalyticsCampaignCode } from './campaign/campaign';

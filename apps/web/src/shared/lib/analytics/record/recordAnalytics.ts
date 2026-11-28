@@ -1,10 +1,8 @@
 import { createRecordAnalyticsSession, createRecordSessionId } from '@chapchap/shared/analytics';
 
+import { trackEvent } from '@/shared/lib/analytics';
+import { isAnalyticsCollectionEnabled } from '@/shared/lib/analytics/core/collectionPolicy';
 import { notifyNative, isNativeApp } from '@/shared/lib/bridge';
-
-import { isAnalyticsCollectionEnabled } from './collectionPolicy';
-
-import { trackEvent } from './index';
 
 import type { RecordAnalyticsCommand, RecordAnalyticsOperation } from '@chapchap/shared/analytics';
 

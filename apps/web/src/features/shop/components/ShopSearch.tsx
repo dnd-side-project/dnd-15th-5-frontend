@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 
 import { useShopSearchQuery } from '@/features/shop/apis/hooks/useShopSearchQuery';
 import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
-import { recordAnalytics } from '@/shared/lib/analytics/recordAnalytics';
-import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
+import { recordAnalytics } from '@/shared/lib/analytics/record/recordAnalytics';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { PlaceSearchInput, PlaceSearchResultList } from '@/shared/ui/place-search';
 
 import type { ShopSearchResult } from '../types';

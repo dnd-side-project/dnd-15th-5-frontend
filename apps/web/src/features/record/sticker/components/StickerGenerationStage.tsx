@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
-import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { Spinner } from '@/shared/ui/spinner';
 
 import StickerReveal from './StickerReveal';

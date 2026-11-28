@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { MarkdownPolicyContent, PRIVACY_POLICY_CONTENT } from '@/features/auth';
 import PageHeader from '@/shared/layout/page-header';
 import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
-import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 
 export default function PrivacyPolicyPage() {
   useAnalyticsScreen(ANALYTICS_SCREEN_NAMES.agreementDetail);

@@ -7,7 +7,7 @@ import {
 } from '@/features/report';
 import type { FrequentShopPeriod } from '@/features/report/types';
 import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
-import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { BackButton } from '@/shared/ui/back-button';
 
 export default function FrequentShopListPage() {

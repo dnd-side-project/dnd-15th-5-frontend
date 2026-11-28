@@ -1,4 +1,4 @@
-import type { AnalyticsEventProperties } from './types';
+import type { AnalyticsEventProperties } from '../contracts/types';
 
 /** 오류 본문·메시지를 보내지 않고 상태 코드와 오류 종류만 분류한다. */
 export const getAnalyticsErrorType = (

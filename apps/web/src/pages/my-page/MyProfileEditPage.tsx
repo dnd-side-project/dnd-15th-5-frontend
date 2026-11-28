@@ -1,7 +1,7 @@
 import { ProfileImageSelector, useProfileEditor } from '@/features/my-page';
 import PageHeader from '@/shared/layout/page-header';
 import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
-import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { Button } from '@/shared/ui/button';
 import { UnsavedChangesDialog } from '@/shared/ui/dialog';
 import { StateView } from '@/shared/ui/state-view';

@@ -12,7 +12,7 @@ import type { HomeBottomSheetContent } from '@/features/map/stores/homeBottomShe
 import { useFocusTrap } from '@/shared/hooks/useFocusTrap';
 import { usePrefersReducedMotion } from '@/shared/hooks/usePrefersReducedMotion';
 import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
-import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { cn } from '@/shared/lib/cn';
 import { BottomSheet } from '@/shared/ui/bottom-sheet';
 import type { BottomSheetSnapPoint } from '@/shared/ui/bottom-sheet';

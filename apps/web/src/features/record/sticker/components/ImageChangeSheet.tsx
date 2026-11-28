@@ -4,7 +4,7 @@ import GalleryIcon from '@chapchap/shared/assets/icons/ic-sticker-gallery.svg?re
 import { useId } from 'react';
 
 import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
-import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { Button } from '@/shared/ui/button';
 import { PickerSheet } from '@/shared/ui/picker-sheet';
 

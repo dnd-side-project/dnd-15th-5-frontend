@@ -13,7 +13,7 @@ import { RecommendationLocationPinIcon } from '@/shared/assets/icons';
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
 import PageHeader from '@/shared/layout/page-header';
 import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
-import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { PlaceSearchInput } from '@/shared/ui/place-search';
 
 export default function RecommendationLocationSearchPage() {

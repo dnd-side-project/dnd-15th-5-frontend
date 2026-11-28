@@ -9,7 +9,7 @@ import {
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
 import PageHeader from '@/shared/layout/page-header';
 import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
-import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { SegmentedToggle } from '@/shared/ui/segmented-toggle';
 
 type PolicyType = 'terms' | 'privacy';

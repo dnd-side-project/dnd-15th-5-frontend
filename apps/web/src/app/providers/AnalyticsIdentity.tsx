@@ -11,7 +11,7 @@ import {
   setUserProperties,
   trackEvent,
 } from '@/shared/lib/analytics';
-import { recordAnalytics } from '@/shared/lib/analytics/recordAnalytics';
+import { recordAnalytics } from '@/shared/lib/analytics/record/recordAnalytics';
 import { useAuthStore } from '@/shared/stores/authStore';
 
 /** 서버 계정을 식별한 뒤 인증 이벤트와 확인된 사용자 속성을 연결한다. */

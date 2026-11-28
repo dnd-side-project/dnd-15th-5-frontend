@@ -14,7 +14,7 @@ import type {
   StickerRecordMedia,
 } from '@/features/record/types';
 import type { DefaultSticker } from '@/shared/assets/images/ios-stickers/catalog';
-import { recordAnalytics } from '@/shared/lib/analytics/recordAnalytics';
+import { recordAnalytics } from '@/shared/lib/analytics/record/recordAnalytics';
 import { isNativeApp } from '@/shared/lib/bridge';
 
 import { useStickerImageTask } from './useStickerImageTask';

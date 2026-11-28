@@ -1,3 +1,4 @@
+import { trackEvent } from '@/shared/lib/analytics';
 import { isNativeApp, notifyNative } from '@/shared/lib/bridge';
 
 import {
@@ -6,11 +7,11 @@ import {
   startRecordAnalytics,
 } from './recordAnalytics';
 
-import { trackEvent } from './index';
-
 jest.mock('@/shared/lib/bridge', () => ({ isNativeApp: jest.fn(), notifyNative: jest.fn() }));
-jest.mock('./index', () => ({ trackEvent: jest.fn() }));
-jest.mock('./collectionPolicy', () => ({ isAnalyticsCollectionEnabled: () => true }));
+jest.mock('@/shared/lib/analytics', () => ({ trackEvent: jest.fn() }));
+jest.mock('@/shared/lib/analytics/core/collectionPolicy', () => ({
+  isAnalyticsCollectionEnabled: () => true,
+}));
 const id = 'a6ef01b2-c347-401a-9dbc-25d68dc77042';
 beforeEach(() => {
   recordAnalytics({ operation: 'abandon' });

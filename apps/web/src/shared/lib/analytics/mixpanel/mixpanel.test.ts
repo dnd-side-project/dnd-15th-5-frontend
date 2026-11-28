@@ -1,6 +1,7 @@
 /** @jest-environment-options {"url":"https://chapchap.kr/"} */
 import mixpanel from 'mixpanel-browser';
 
+import { setUserProperties, trackEvent, trackScreen } from '@/shared/lib/analytics';
 import { isNativeApp } from '@/shared/lib/bridge';
 
 import {
@@ -10,8 +11,6 @@ import {
   resetAnalyticsUser,
   trackMixpanelEvent,
 } from './mixpanel';
-
-import { setUserProperties, trackEvent, trackScreen } from './index';
 
 import type { Config, Mixpanel } from 'mixpanel-browser';
 
@@ -35,7 +34,9 @@ jest.mock('@/shared/lib/env', () => ({
   MIXPANEL_SESSION_REPLAY_PERCENT: 0,
 }));
 jest.mock('@/shared/lib/bridge', () => ({ isNativeApp: jest.fn(() => false) }));
-jest.mock('./deviceIdentity', () => ({ getOrCreateAnalyticsDeviceId: () => 'test-device-id' }));
+jest.mock('@/shared/lib/analytics/core/deviceIdentity', () => ({
+  getOrCreateAnalyticsDeviceId: () => 'test-device-id',
+}));
 
 const sdk = jest.mocked(mixpanel);
 const settings = jest.requireMock('@/shared/lib/env') as {

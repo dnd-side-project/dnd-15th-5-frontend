@@ -4,7 +4,7 @@ import { ImageDownloadIcon } from '@/shared/assets/icons';
 import { useFocusTrap } from '@/shared/hooks/useFocusTrap';
 import { useScrollLock } from '@/shared/hooks/useScrollLock';
 import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
-import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { BottomSheet } from '@/shared/ui/bottom-sheet';
 import { Button } from '@/shared/ui/button';
 

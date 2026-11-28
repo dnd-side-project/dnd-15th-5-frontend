@@ -1,6 +1,5 @@
-import { isPastAnalyticsRecord } from './calendar';
-import { isAnalyticsCommand, isNativeAnalyticsEvent } from './guards';
-import { getAnalyticsErrorType } from './recordError';
+import { isAnalyticsCommand, isNativeAnalyticsEvent } from '../contracts/guards';
+
 import { createRecordAnalyticsSession } from './recordSession';
 
 const id = 'a6ef01b2-c347-401a-9dbc-25d68dc77042';
@@ -119,22 +118,4 @@ describe('기록 Analytics 세션', () => {
       })
     ).toBe(false);
   });
-});
-
-it('한국 시간의 이전 소비 날짜만 과거 기록으로 판단한다', () => {
-  const now = new Date('2026-11-27T15:10:00Z'); // 한국 시간 11월 28일
-  expect(isPastAnalyticsRecord('2026-11-27', now)).toBe(true);
-  expect(isPastAnalyticsRecord('2026-11-28', now)).toBe(false);
-  expect(isPastAnalyticsRecord('2026-11-29', now)).toBe(false);
-  expect(isPastAnalyticsRecord('2026-02-30', now)).toBe(false);
-  expect(isPastAnalyticsRecord(undefined, now)).toBe(false);
-});
-it('오류는 코드로만 분류하고 원문을 반환하지 않는다', () => {
-  expect(getAnalyticsErrorType({ code: 'ERR_NETWORK', message: 'private' })).toBe('network');
-  expect(getAnalyticsErrorType({ code: 'ECONNABORTED' })).toBe('timeout');
-  expect(getAnalyticsErrorType({ response: { status: 401, data: 'private' } })).toBe(
-    'unauthorized'
-  );
-  expect(getAnalyticsErrorType({ response: { status: 500 } })).toBe('server');
-  expect(getAnalyticsErrorType(new Error('private'), 'upload')).toBe('upload');
 });

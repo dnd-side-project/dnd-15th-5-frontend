@@ -1,3 +1,5 @@
+import { isAnalyticsCommand } from '../contracts/guards';
+
 import {
   ANALYTICS_CAMPAIGNS,
   createAnalyticsCampaignQuery,
@@ -5,7 +7,6 @@ import {
   isAnalyticsCampaign,
   parseAnalyticsCampaignParameters,
 } from './campaign';
-import { isAnalyticsCommand } from './guards';
 
 const parameters = (code: keyof typeof ANALYTICS_CAMPAIGNS): [string, string][] => {
   const value = ANALYTICS_CAMPAIGNS[code];

@@ -1,7 +1,7 @@
-import { isBridgeEvent } from '../bridge/guards';
+import { isBridgeEvent } from '../../bridge/guards';
+import { isAnalyticsCommand } from '../contracts/guards';
 
 import { toGoogleAnalyticsEvent } from './googleAnalytics';
-import { isAnalyticsCommand } from './guards';
 
 describe('GA 이벤트·브릿지 계약', () => {
   it('자동 앱 이벤트를 수동으로 중복 전송하지 않는다', () => {

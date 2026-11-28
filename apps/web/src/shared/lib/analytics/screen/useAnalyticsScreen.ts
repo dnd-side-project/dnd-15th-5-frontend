@@ -1,7 +1,7 @@
 import { NATIVE_ANALYTICS_VISIBILITY_EVENT } from '@chapchap/shared/analytics';
 import { useEffect, useRef, useState, useSyncExternalStore, useEffectEvent } from 'react';
 
-import { trackScreen } from './index';
+import { trackScreen } from '@/shared/lib/analytics';
 
 import type { AnalyticsScreenName } from '@chapchap/shared/analytics';
 

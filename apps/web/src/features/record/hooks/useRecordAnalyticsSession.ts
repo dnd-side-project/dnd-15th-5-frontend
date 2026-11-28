@@ -5,7 +5,7 @@ import {
   recordAnalytics,
   setRecordAnalyticsActive,
   startRecordAnalytics,
-} from '@/shared/lib/analytics/recordAnalytics';
+} from '@/shared/lib/analytics/record/recordAnalytics';
 
 /** 생성 페이지의 중첩 검색과 StrictMode 재실행에서도 동일 기록 세션을 유지한다. */
 export const useRecordAnalyticsSession = () => {

@@ -9,7 +9,7 @@ import { ROUTE_PATHS } from '@/shared/constants/routePaths';
 import {
   getRecordAnalyticsSessionId,
   recordAnalytics,
-} from '@/shared/lib/analytics/recordAnalytics';
+} from '@/shared/lib/analytics/record/recordAnalytics';
 import { useToast } from '@/shared/ui/toast';
 
 import type { AxiosError } from 'axios';

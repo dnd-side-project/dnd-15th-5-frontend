@@ -21,7 +21,7 @@ import { ANALYTICS_EVENTS, trackEvent, ANALYTICS_SCREEN_NAMES } from '@/shared/l
 import {
   useAnalyticsImpression,
   useVisibleAnalyticsScreen,
-} from '@/shared/lib/analytics/useAnalyticsScreen';
+} from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import type { YearMonth } from '@/shared/types/yearMonth';
 import { StateView } from '@/shared/ui/state-view';
 import { formatYearMonth } from '@/shared/utils/yearMonth';

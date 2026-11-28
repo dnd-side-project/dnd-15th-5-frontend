@@ -1,5 +1,6 @@
+import { getReplayPath, REPLAY_BLOCK_SELECTOR } from '@/shared/lib/analytics/replay/replayPolicy';
+
 import { sanitizeMixpanelPayload } from './mixpanelPrivacy';
-import { getReplayPath, REPLAY_BLOCK_SELECTOR } from './replayPolicy';
 
 const secret = 'private@example.com';
 

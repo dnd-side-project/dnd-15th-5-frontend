@@ -8,7 +8,7 @@ import {
 import { ChevronRightThinIcon, CircleWarningIcon } from '@/shared/assets/icons';
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
 import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
-import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { BackButton } from '@/shared/ui/back-button';
 
 const NOTIFICATION_OPTIONS = [

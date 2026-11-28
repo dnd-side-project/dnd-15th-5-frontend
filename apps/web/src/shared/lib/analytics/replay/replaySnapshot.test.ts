@@ -1,7 +1,8 @@
 /** @jest-environment-options {"url":"https://chapchap.kr/record"} */
 import mixpanel from 'mixpanel-browser';
 
-import { sanitizeMixpanelPayload } from './mixpanelPrivacy';
+import { sanitizeMixpanelPayload } from '@/shared/lib/analytics/mixpanel/mixpanelPrivacy';
+
 import { REPLAY_BLOCK_SELECTOR, REPLAY_UNMASK_TEXT_SELECTOR } from './replayPolicy';
 
 /** 실제 SDK의 rrweb 스냅샷과 전송 본문을 사용하되 모든 네트워크는 가짜 응답으로 대체한다. */

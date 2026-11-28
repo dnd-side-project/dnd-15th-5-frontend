@@ -30,6 +30,20 @@
 - 공유 런타임 코드에는 DOM·React Native API를 사용하지 않는다.
 - 한 앱에서만 쓰는 코드·에셋·스타일과 플랫폼별 설정은 해당 앱에 둔다.
 
+### 공통 Analytics
+
+`packages/shared/src/analytics`는 역할에 따라 다음과 같이 나눈다. 각 테스트는 대상 파일 옆에 둔다.
+
+| 폴더 | 책임 |
+| --- | --- |
+| `contracts` | 이벤트·화면 상수, 타입, 명령·속성의 런타임 검증 |
+| `record` | 기록 세션·활성 시간, 과거 기록 날짜 판정, 오류 코드 분류 |
+| `campaign` | 허용 UTM 조합, 캠페인 query와 App Store 링크 생성 |
+| `ga` | 공통 행동 이벤트와 사용자 속성을 GA 형식으로 변환 |
+
+앱은 내부 파일 경로 대신 `@chapchap/shared/analytics`의 공개 API를 사용한다.
+내부 모듈은 필요한 파일을 직접 참조하며 루트 `index.ts`를 역으로 가져오지 않는다.
+
 ## 웹 계층
 
 ```text
@@ -97,6 +111,25 @@ features/{feature}/
 - 한 feature 안의 여러 화면에서 쓰는 코드는 내부에서 공유한다. 파일이 많아지면 `components`·`hooks` 등을 화면·역할별 하위 폴더로 나눈다.
 - API 생성 파일과 수기 훅의 구분은 [API 책임](#api-책임)을 따른다.
 - `index.ts`의 export 범위와 네이밍은 [코드 컨벤션](./CONVENTIONS.md)을 따른다.
+
+### 웹 Analytics
+
+`apps/web/src/shared/lib/analytics`의 루트 `index.ts`는 공통 수집·식별 API를 제공한다.
+SDK별 구현과 기능별 처리는 다음 폴더에 두고 테스트는 대상 파일 옆에 둔다.
+
+| 폴더 | 책임 |
+| --- | --- |
+| `core` | 운영 환경의 수집 허용 정책과 익명 기기 식별자 |
+| `ga` | 웹 Google 태그 초기화와 네이티브 Firebase 명령 전달 |
+| `mixpanel` | SDK 초기화·사용자 식별·이벤트 전송과 최종 속성 정제 |
+| `replay` | 녹화 수명주기·마스킹·히트맵 정책 |
+| `record` | 웹 기록 세션과 네이티브 기록 타이머 연동 |
+| `screen` | 화면 진입·콘텐츠 실제 노출을 추적하는 훅 |
+| `campaign` | 최초 UTM 검증·주소 정리와 공유용 캠페인 링크 생성 |
+
+일반 이벤트 호출은 `@/shared/lib/analytics`를 사용한다. 화면·기록 훅 등의 전용 기능은
+해당 하위 폴더에서 가져오며 페이지·feature에서 SDK 구현을 직접 호출하지 않는다.
+SDK 구현은 화면·기록 모듈에 의존하지 않아 공통 API와의 순환 의존을 만들지 않는다.
 
 ## 모바일 계층
 

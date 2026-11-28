@@ -11,7 +11,7 @@ import {
 import {
   getRecordAnalyticsSessionId,
   recordAnalytics,
-} from '@/shared/lib/analytics/recordAnalytics';
+} from '@/shared/lib/analytics/record/recordAnalytics';
 
 type UseStickerRecordSubmissionParams = {
   trackCreation?: boolean;

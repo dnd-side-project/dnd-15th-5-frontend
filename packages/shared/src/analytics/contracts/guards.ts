@@ -1,6 +1,6 @@
-import { SPENDING_CATEGORIES } from '../common/constants';
+import { SPENDING_CATEGORIES } from '../../common/constants';
+import { isAnalyticsCampaign } from '../campaign/campaign';
 
-import { isAnalyticsCampaign } from './campaign';
 import { ANALYTICS_SCREEN_NAMES } from './constants';
 
 import type {

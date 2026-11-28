@@ -1,4 +1,4 @@
-import type { AnalyticsCommand } from '../analytics/types';
+import type { AnalyticsCommand } from '../analytics/contracts/types';
 import type { CurrentPosition } from '../location/types';
 import type { ShopSearchResult } from '../shop/types';
 

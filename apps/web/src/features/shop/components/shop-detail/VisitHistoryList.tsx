@@ -6,7 +6,7 @@ import { formatVisitAmount, formatVisitDate } from '@/features/shop/utils/format
 import { getStickerImage, StickerEyesImage } from '@/shared/assets/images/stickers';
 import { useInfiniteScroll } from '@/shared/hooks/useInfiniteScroll';
 import { ANALYTICS_EVENTS, trackEvent } from '@/shared/lib/analytics';
-import { useAnalyticsImpression } from '@/shared/lib/analytics/useAnalyticsScreen';
+import { useAnalyticsImpression } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import type { ConsumptionActions } from '@/shared/types/consumptionActions';
 import { Button } from '@/shared/ui/button';
 import { CardTitle } from '@/shared/ui/card';

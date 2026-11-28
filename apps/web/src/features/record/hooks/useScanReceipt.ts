@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { recordAnalytics } from '@/shared/lib/analytics/recordAnalytics';
+import { recordAnalytics } from '@/shared/lib/analytics/record/recordAnalytics';
 import { requestToNative } from '@/shared/lib/bridge';
 
 import type { ReceiptScanData } from '@chapchap/shared/bridge';

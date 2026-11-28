@@ -1,12 +1,12 @@
 import { act, renderHook } from '@testing-library/react';
 
 import { findStickers, upload } from '@/features/record/apis/clients';
-import { recordAnalytics } from '@/shared/lib/analytics/recordAnalytics';
+import { recordAnalytics } from '@/shared/lib/analytics/record/recordAnalytics';
 
 import { useSubmitStickerRecord } from './useSubmitStickerRecord';
 
 const mockCreate = jest.fn();
-jest.mock('@/shared/lib/analytics/recordAnalytics', () => ({
+jest.mock('@/shared/lib/analytics/record/recordAnalytics', () => ({
   getRecordAnalyticsSessionId: () => 'a6ef01b2-c347-401a-9dbc-25d68dc77042',
   recordAnalytics: jest.fn(),
 }));

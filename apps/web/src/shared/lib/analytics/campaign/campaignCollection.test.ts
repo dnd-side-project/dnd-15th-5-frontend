@@ -2,14 +2,13 @@
 import { ANALYTICS_CAMPAIGNS } from '@chapchap/shared/analytics';
 import mixpanel from 'mixpanel-browser';
 
+import { initializeAnalytics, resetUser, trackEvent } from '@/shared/lib/analytics';
+import { resetGoogleAnalyticsForTest } from '@/shared/lib/analytics/ga/googleAnalytics';
+import { resetAnalyticsForTest } from '@/shared/lib/analytics/mixpanel/mixpanel';
 import { isNativeApp, notifyNative } from '@/shared/lib/bridge';
 
 import { resetCampaignAttributionForTest } from './campaignAttribution';
 import { createAnalyticsCampaignUrl } from './campaignLinks';
-import { resetGoogleAnalyticsForTest } from './googleAnalytics';
-import { resetAnalyticsForTest } from './mixpanel';
-
-import { initializeAnalytics, resetUser, trackEvent } from './index';
 
 jest.mock('mixpanel-browser', () => ({
   __esModule: true,

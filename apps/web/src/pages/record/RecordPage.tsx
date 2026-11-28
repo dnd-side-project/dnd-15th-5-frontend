@@ -14,7 +14,7 @@ import { createInitialVisitDateTimeForMonth } from '@/features/record/utils/crea
 import { createYearMonthPath, ROUTE_PATHS } from '@/shared/constants/routePaths';
 import { YEAR_MONTH_SEARCH_PARAM } from '@/shared/constants/searchParams';
 import { useUnsavedChangesBlocker } from '@/shared/hooks/useUnsavedChangesBlocker';
-import { recordAnalytics } from '@/shared/lib/analytics/recordAnalytics';
+import { recordAnalytics } from '@/shared/lib/analytics/record/recordAnalytics';
 import {
   getRecordCategoryFromLocationState,
   getRecordShopFromLocationState,

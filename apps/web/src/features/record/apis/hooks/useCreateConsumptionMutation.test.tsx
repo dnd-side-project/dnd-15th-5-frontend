@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { useCreateConsumption } from '@/features/record/apis/mutations';
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
-import { recordAnalytics } from '@/shared/lib/analytics/recordAnalytics';
+import { recordAnalytics } from '@/shared/lib/analytics/record/recordAnalytics';
 import { useToast } from '@/shared/ui/toast';
 
 import { useCreateConsumptionMutation } from './useCreateConsumptionMutation';
@@ -21,7 +21,7 @@ let handleSuccess:
 let handleError:
   ((error: { response?: { status?: number; data?: { message?: string } } }) => void) | undefined;
 
-jest.mock('@/shared/lib/analytics/recordAnalytics', () => ({
+jest.mock('@/shared/lib/analytics/record/recordAnalytics', () => ({
   getRecordAnalyticsSessionId: () => 'a6ef01b2-c347-401a-9dbc-25d68dc77042',
   recordAnalytics: jest.fn(),
 }));

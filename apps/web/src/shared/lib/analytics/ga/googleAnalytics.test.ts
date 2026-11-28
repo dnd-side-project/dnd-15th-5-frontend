@@ -1,7 +1,7 @@
 /** @jest-environment-options {"url":"https://chapchap.kr/home/private-id?token=secret"} */
+import { isAnalyticsCollectionEnabled } from '@/shared/lib/analytics/core/collectionPolicy';
 import { isNativeApp, notifyNative } from '@/shared/lib/bridge';
 
-import { isAnalyticsCollectionEnabled } from './collectionPolicy';
 import {
   initializeGoogleAnalytics,
   resetGoogleAnalyticsForTest,
@@ -9,7 +9,9 @@ import {
 } from './googleAnalytics';
 
 jest.mock('@/shared/lib/bridge', () => ({ isNativeApp: jest.fn(), notifyNative: jest.fn() }));
-jest.mock('./collectionPolicy', () => ({ isAnalyticsCollectionEnabled: jest.fn() }));
+jest.mock('@/shared/lib/analytics/core/collectionPolicy', () => ({
+  isAnalyticsCollectionEnabled: jest.fn(),
+}));
 jest.mock('@/shared/lib/env', () => ({ GA_MEASUREMENT_ID: 'G-TEST123' }));
 const native = jest.mocked(isNativeApp);
 const enabled = jest.mocked(isAnalyticsCollectionEnabled);

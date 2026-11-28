@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useIssueShareLink } from '@/features/report/apis/mutations';
 import { captureReportImageBlob, createImageFileList } from '@/features/report/utils/reportImage';
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
-import { createAnalyticsCampaignUrl } from '@/shared/lib/analytics/campaignLinks';
+import { createAnalyticsCampaignUrl } from '@/shared/lib/analytics/campaign/campaignLinks';
 import {
   getKakaoSdk,
   isKakaoShareCancelled,

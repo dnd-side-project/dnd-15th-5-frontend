@@ -1,5 +1,14 @@
 import mixpanel from 'mixpanel-browser';
 
+import { isAnalyticsCollectionEnabled } from '@/shared/lib/analytics/core/collectionPolicy';
+import { getOrCreateAnalyticsDeviceId } from '@/shared/lib/analytics/core/deviceIdentity';
+import { createReplayController } from '@/shared/lib/analytics/replay/replayController';
+import {
+  getReplayPath,
+  isHeatmapEvent,
+  REPLAY_BLOCK_SELECTOR,
+  REPLAY_UNMASK_TEXT_SELECTOR,
+} from '@/shared/lib/analytics/replay/replayPolicy';
 import { isNativeApp } from '@/shared/lib/bridge';
 import {
   APP_ENVIRONMENT,
@@ -9,16 +18,7 @@ import {
   MIXPANEL_SESSION_REPLAY_PERCENT,
 } from '@/shared/lib/env';
 
-import { isAnalyticsCollectionEnabled } from './collectionPolicy';
-import { getOrCreateAnalyticsDeviceId } from './deviceIdentity';
 import { sanitizeMixpanelPayload } from './mixpanelPrivacy';
-import { createReplayController } from './replayController';
-import {
-  getReplayPath,
-  isHeatmapEvent,
-  REPLAY_BLOCK_SELECTOR,
-  REPLAY_UNMASK_TEXT_SELECTOR,
-} from './replayPolicy';
 
 import type { AnalyticsUserProperties, NativeAnalyticsEvent } from '@chapchap/shared/analytics';
 import type { Config, Mixpanel } from 'mixpanel-browser';

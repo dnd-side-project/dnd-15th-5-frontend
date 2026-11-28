@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { useVisitedPlaceSearchInfiniteQuery } from '@/features/shop/apis/hooks/useVisitedPlaceSearchInfiniteQuery';
 import { useInfiniteScroll } from '@/shared/hooks/useInfiniteScroll';
 import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
-import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { Button } from '@/shared/ui/button';
 import { PlaceSearchInput, PlaceSearchResultList } from '@/shared/ui/place-search';
 import type { PlaceSearchItem } from '@/shared/ui/place-search';

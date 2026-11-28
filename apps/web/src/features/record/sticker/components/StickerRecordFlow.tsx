@@ -12,8 +12,8 @@ import type {
 } from '@/features/record/types';
 import { isDefaultStickerMedia } from '@/features/record/utils/isDefaultStickerMedia';
 import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
-import { recordAnalytics } from '@/shared/lib/analytics/recordAnalytics';
-import { useAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
+import { recordAnalytics } from '@/shared/lib/analytics/record/recordAnalytics';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { isNativeApp } from '@/shared/lib/bridge';
 import { cn } from '@/shared/lib/cn';
 import { useToast } from '@/shared/ui/toast';

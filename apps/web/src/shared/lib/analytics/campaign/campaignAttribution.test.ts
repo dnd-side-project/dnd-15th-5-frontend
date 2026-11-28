@@ -1,12 +1,13 @@
 /** @jest-environment-options {"url":"https://chapchap.kr/"} */
 import { ANALYTICS_CAMPAIGNS } from '@chapchap/shared/analytics';
 
+import { sanitizeMixpanelPayload } from '@/shared/lib/analytics/mixpanel/mixpanelPrivacy';
+
 import {
   captureInitialAnalyticsCampaign,
   resetCampaignAttributionForTest,
 } from './campaignAttribution';
 import { createAnalyticsCampaignUrl } from './campaignLinks';
-import { sanitizeMixpanelPayload } from './mixpanelPrivacy';
 
 beforeEach(() => {
   resetCampaignAttributionForTest();

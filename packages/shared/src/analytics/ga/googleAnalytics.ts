@@ -1,4 +1,4 @@
-import type { AnalyticsUserProperties, NativeAnalyticsEvent } from './types';
+import type { AnalyticsUserProperties, NativeAnalyticsEvent } from '../contracts/types';
 
 export type GoogleAnalyticsEvent = {
   name: 'sign_up' | 'login' | 'screen_view' | 'record_completed' | 'report_viewed' | 'share';

@@ -1,4 +1,4 @@
-import { isAnalyticsCommand } from '../analytics/guards';
+import { isAnalyticsCommand } from '../analytics/contracts/guards';
 
 import { BRIDGE_MESSAGE_KIND, MAX_STICKER_IMAGE_BASE64_LENGTH } from './types';
 

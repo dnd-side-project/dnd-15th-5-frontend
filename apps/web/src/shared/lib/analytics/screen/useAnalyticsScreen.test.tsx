@@ -2,11 +2,11 @@ import { NATIVE_ANALYTICS_VISIBILITY_EVENT } from '@chapchap/shared/analytics';
 import { act, render, renderHook } from '@testing-library/react';
 import { StrictMode } from 'react';
 
+import { trackScreen } from '@/shared/lib/analytics';
+
 import { useAnalyticsScreen, useVisibleAnalyticsScreen } from './useAnalyticsScreen';
 
-import { trackScreen } from './index';
-
-jest.mock('./index', () => ({ trackScreen: jest.fn() }));
+jest.mock('@/shared/lib/analytics', () => ({ trackScreen: jest.fn() }));
 const track = jest.mocked(trackScreen);
 
 describe('화면 조회', () => {

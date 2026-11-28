@@ -4,7 +4,7 @@ import { GetFrequentPlacesPeriod } from '@/features/report/apis/dto';
 import { useFrequentPlacesInfiniteQuery } from '@/features/report/apis/hooks/useFrequentPlacesInfiniteQuery';
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
 import { ANALYTICS_EVENTS, trackEvent } from '@/shared/lib/analytics';
-import { useAnalyticsImpression } from '@/shared/lib/analytics/useAnalyticsScreen';
+import { useAnalyticsImpression } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { cn } from '@/shared/lib/cn';
 import { StateView } from '@/shared/ui/state-view';
 

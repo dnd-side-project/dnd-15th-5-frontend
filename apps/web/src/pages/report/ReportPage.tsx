@@ -15,7 +15,7 @@ import { ChevronRightIcon } from '@/shared/assets/icons';
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
 import { BOTTOM_TAB_BAR_HEIGHT_CSS } from '@/shared/layout/bottom-tab-bar';
 import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
-import { useVisibleAnalyticsScreen } from '@/shared/lib/analytics/useAnalyticsScreen';
+import { useVisibleAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { StateView } from '@/shared/ui/state-view';
 
