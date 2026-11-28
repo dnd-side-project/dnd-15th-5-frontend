@@ -7,12 +7,13 @@ GA는 유입·성장·참여·사용 환경, Mixpanel은 기록 퍼널·상세 �
 
 2026-11-29 기준. 로컬 수신 확인과 운영 검증을 구분한다.
 
-- [ ] GitHub variable `VITE_GA_MEASUREMENT_ID` 등록 후 변경된 웹·iOS 배포
+- [x] GitHub variable `VITE_GA_MEASUREMENT_ID` 등록
+- [ ] 변경된 웹 배포·iOS Release 설치 및 이벤트 확인
 - [ ] 실제 저장·조회 이벤트 수신, 화면 중복·누락, 웹/앱 이중 집계 확인
 - [ ] 실기기 기록 시간·로그아웃/계정 변경·캠페인→가입/저장 연결 확인
 - [ ] GA `app_update`·기기 모델·앱 버전·지역 보고서 확인
 - [ ] iOS Replay 터치·스크롤·마스킹·계정 분리 검증 후 10% 활성화
-- [ ] Mixpanel 차트·핵심 퍼널 구성, GA 보고서 수치 검증 및 사용자당 평균 참여 시간 추가
+- [ ] Mixpanel 차트·핵심 퍼널 구성, GA 보고서 수치 검증
 - [ ] GA 테스트 기기 데이터·Mixpanel Replay 원본 삭제
 
 로컬에서 Firebase 자동 이벤트 3종(`first_open`, `session_start`, `user_engagement`)과
@@ -215,6 +216,7 @@ App Store 캠페인 링크는 다운로드 집계용이다. 실제 provider toke
 | --- | --- |
 | [Mixpanel 운영 지표](https://mixpanel.com/project/4064340/view/4560790/app/boards#id=11676770) | 기준 안내 카드만 저장. 차트·퍼널 미구성 |
 | [GA 성장·화면·유입](https://analytics.google.com/analytics/web/#/analysis/a417600210p566074194/edit/EV_OUk0qS_C5CjYcPdPrpg) | 탐색 저장, 수치 검증 미완료. 참여 시간은 현재 세션당 평균 |
+| [GA 사용자당 평균 참여 시간](https://analytics.google.com/analytics/web/#/a417600210p566074194/reports/explorer?params=_u..nav%3Dmaui&r=16436122318) | 라이브러리에 저장. 활성 사용자당 평균 참여 시간·활성 사용자·조회수, 화면 이름 기준. 합계는 전체 기간 평균 |
 | [GA 리텐션](https://analytics.google.com/analytics/web/#/analysis/a417600210p566074194/edit/TbKCoj1dQlql7QIrGKl3Gw) | 일별 일반 코호트 저장. 조회 기간 갱신·수치 검증 필요 |
 
 Mixpanel 퍼널:

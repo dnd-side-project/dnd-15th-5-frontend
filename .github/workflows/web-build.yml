@@ -49,6 +49,7 @@ jobs:
           VITE_GOOGLE_MAPS_MAP_ID: ${{ vars.VITE_GOOGLE_MAPS_MAP_ID }}
           VITE_KAKAO_JAVASCRIPT_KEY: ${{ secrets.VITE_KAKAO_JAVASCRIPT_KEY }}
           VITE_MIXPANEL_PROJECT_TOKEN: ${{ secrets.VITE_MIXPANEL_PROJECT_TOKEN }}
+          VITE_GA_MEASUREMENT_ID: ${{ vars.VITE_GA_MEASUREMENT_ID }}
         run: |
           : "${AWS_REGION:?AWS_REGION is required}"
           : "${AWS_GITHUB_ACTIONS_ROLE_ARN:?AWS_GITHUB_ACTIONS_ROLE_ARN is required}"
@@ -59,7 +60,13 @@ jobs:
           : "${VITE_GOOGLE_MAPS_MAP_ID:?VITE_GOOGLE_MAPS_MAP_ID is required}"
           : "${VITE_KAKAO_JAVASCRIPT_KEY:?VITE_KAKAO_JAVASCRIPT_KEY is required}"
           : "${VITE_MIXPANEL_PROJECT_TOKEN:?VITE_MIXPANEL_PROJECT_TOKEN is required}"
+          : "${VITE_GA_MEASUREMENT_ID:?VITE_GA_MEASUREMENT_ID is required}"
           : "${SENTRY_AUTH_TOKEN:?SENTRY_AUTH_TOKEN is required}"
+
+          if ! printf '%s' "${VITE_GA_MEASUREMENT_ID}" | grep -Eq '^G-[A-Z0-9]+$'; then
+            echo "VITE_GA_MEASUREMENT_ID must be a GA4 web measurement ID."
+            exit 1
+          fi
 
           if ! printf '%s' "${GITHUB_SHA}" | grep -Eq '^[0-9a-f]{40}$'; then
             echo "GITHUB_SHA must be a 40-character lowercase hexadecimal value."
