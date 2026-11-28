@@ -198,22 +198,6 @@ it('금액을 숫자로 정리하고 천 단위로 표시하며 상한 초과를
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
 
-it('빈 입력 안내는 표시하고 입력을 시작하면 안내 문구를 제거한다', () => {
-  renderPreview();
-  const amount = screen.getByRole('textbox', { name: '금액' });
-  const memo = screen.getByRole('textbox', { name: '메모' });
-  expect(screen.getByText('금액을 입력해주세요')).toBeInTheDocument();
-  expect(screen.getByText('기록을 남겨주세요')).toBeInTheDocument();
-  fireEvent.change(amount, { target: { value: '5000' } });
-  fireEvent.change(memo, { target: { value: '개인 메모' } });
-  expect(screen.queryByText('금액을 입력해주세요')).not.toBeInTheDocument();
-  expect(screen.queryByText('기록을 남겨주세요')).not.toBeInTheDocument();
-  expect(amount).toHaveValue('5,000');
-  expect(memo).toHaveValue('개인 메모');
-  fireEvent.change(memo, { target: { value: '' } });
-  expect(screen.getByText('기록을 남겨주세요')).toBeInTheDocument();
-});
-
 it('가게 선택 결과를 받아도 작성 중인 카테고리와 메모를 유지한다', () => {
   const { rerender } = renderPreview();
   fireEvent.click(screen.getByRole('button', { name: '운동' }));

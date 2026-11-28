@@ -46,13 +46,18 @@ afterEach(() => jest.restoreAllMocks());
 
 it('유입은 GA에 한 번만 전송하고 Mixpanel 후속 기록에 출처를 붙이지 않는다', () => {
   history.replaceState(
-    null,
+    { returnTo: '/home' },
     '',
-    createAnalyticsCampaignUrl('https://chapchap.kr/?yearMonth=2026-11', 'instagram_profile')
+    createAnalyticsCampaignUrl('https://chapchap.kr/?yearMonth=2026-11#intro', 'instagram_profile')
   );
   initializeAnalytics();
   initializeAnalytics();
   expect(location.search).toBe('?yearMonth=2026-11');
+  expect(location.hash).toBe('#intro');
+  expect(history.state).toEqual({ returnTo: '/home' });
+  expect(
+    layer().filter((args) => args[0] === 'event' && args[1] === 'campaign_details')
+  ).toHaveLength(1);
   expect(sdk.track).not.toHaveBeenCalled();
   expect(layer()).toContainEqual([
     'config',

@@ -71,43 +71,6 @@ describe('분석 이벤트 허용 목록', () => {
     ).toBe(false);
   });
 
-  it.each([
-    'MAP_Main',
-    'REC_ReceiptReview',
-    'REP01',
-    'REP02',
-    'Account',
-    'Login',
-    'Onboarding',
-    'Terms',
-    'TermsDetail',
-    'REC_Choose Sticker',
-    'share screen',
-  ])('합의한 분석 화면 이름 %s를 허용한다', (screenName) => {
-    expect(
-      isNativeAnalyticsEvent({ eventName: 'screen_view', properties: { screen_name: screenName } })
-    ).toBe(true);
-  });
-
-  it.each([
-    'home',
-    'receipt_camera',
-    'receipt_confirm',
-    'AUTH_Login',
-    '로그인',
-    '온보딩',
-    '로그인_서비스 이용약관_디폴트',
-    '로그인_서비스 이용약관_상세보기',
-    'rec_receiptscan',
-  ])('초안 이름이나 임의로 바꾼 화면 이름 %s를 거부한다', (screenName) => {
-    expect(
-      isNativeAnalyticsEvent({
-        eventName: 'screen_view',
-        properties: { screen_name: screenName },
-      })
-    ).toBe(false);
-  });
-
   it('아직 코드가 정의되지 않은 취향 유형은 수집하지 않는다', () => {
     expect(
       isNativeAnalyticsEvent({

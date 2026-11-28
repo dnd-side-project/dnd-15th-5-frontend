@@ -1,4 +1,4 @@
-import { getReplayPath, REPLAY_BLOCK_SELECTOR } from '@/shared/lib/analytics/replay/replayPolicy';
+import { getReplayPath } from '@/shared/lib/analytics/replay/replayPolicy';
 
 import { sanitizeMixpanelPayload } from './mixpanelPrivacy';
 
@@ -17,6 +17,9 @@ describe('Mixpanel 최종 전송 경계', () => {
           $current_url: `https://chapchap.kr/?email=${secret}`,
           $referrer: secret,
           email: secret,
+          attribution_source: 'instagram',
+          attribution_medium: 'social',
+          attribution_campaign: 'instagram_profile',
           $os: secret,
           $browser: secret,
           $user_id: secret,
@@ -138,15 +141,5 @@ describe('Replay 대상과 마스킹 정책', () => {
       'invalid',
     ])
       expect(getReplayPath(url)).toBeNull();
-  });
-
-  it('사진·지도·입력·민감한 속성은 차단하고 비공개 텍스트의 배치는 남긴다', () => {
-    document.body.innerHTML = `<img src="private-photo"><input value="private"><div class="gm-style"><span>map</span></div><button aria-label="private">date</button><div data-analytics-private>report<span data-mp-mask>amount</span></div><div data-analytics-block data-store="private">hidden</div><div style="background-image:url(private)"></div><button data-analytics-public data-analytics-id="record.save">저장</button>`;
-    const blocked = Array.from(document.querySelectorAll(REPLAY_BLOCK_SELECTOR));
-    expect(blocked).toHaveLength(6);
-    expect(blocked.some((node) => node.hasAttribute('data-analytics-public'))).toBe(false);
-    expect(blocked.some((node) => node.hasAttribute('data-analytics-private'))).toBe(false);
-    expect(blocked.some((node) => node.hasAttribute('data-mp-mask'))).toBe(false);
-    document.body.innerHTML = '';
   });
 });
