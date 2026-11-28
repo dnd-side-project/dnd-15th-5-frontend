@@ -44,6 +44,7 @@ export default function ReportPreferenceSharedCard({
       )}
     >
       <img
+        data-analytics-public=""
         alt=""
         aria-hidden
         className={cn(
@@ -74,6 +75,7 @@ export default function ReportPreferenceSharedCard({
         </span>
       </div>
       <img
+        data-analytics-public=""
         alt={variantConfig.characterAlt}
         className={cn('absolute object-contain', variantConfig.saveCharacterClassName)}
         src={variantConfig.characterImage}

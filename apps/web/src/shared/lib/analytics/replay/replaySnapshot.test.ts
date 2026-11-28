@@ -29,6 +29,8 @@ it('실제 Replay 스냅샷에 사진 URL·입력·소비 내역·지도·접근
     <div class="gm-style" data-coordinates="PRIVATE_LOCATION">map</div>
     <section data-analytics-private class="preserved-card-layout">
       <h2 data-analytics-public>이번달의 가게</h2>
+      <img data-analytics-public src="/fixed-report-character.png">
+      <span data-analytics-public>카페</span><span data-mp-mask>PRIVATE_CATEGORY_RATIO</span>
       <div class="preserved-item-layout"><span data-mp-mask>PRIVATE_STORE</span><span data-mp-mask>PRIVATE_AMOUNT</span></div>
     </section>
     <div data-analytics-block data-store="PRIVATE_ATTRIBUTE">hidden</div>
@@ -95,6 +97,8 @@ it('실제 Replay 스냅샷에 사진 URL·입력·소비 내역·지도·접근
     expect(snapshot).toContain('공개 닉네임');
     expect(snapshot).toContain('fixed-profile-eyes.png');
     expect(snapshot).toContain('이번달의 가게');
+    expect(snapshot).toContain('fixed-report-character.png');
+    expect(snapshot).toContain('카페');
     expect(snapshot).toContain('preserved-card-layout');
     expect(snapshot).toContain('preserved-item-layout');
     expect(snapshot).toContain('preserved-selected-shop');

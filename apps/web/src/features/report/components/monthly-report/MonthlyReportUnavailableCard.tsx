@@ -18,10 +18,13 @@ export default function MonthlyReportUnavailableCard({
 }: MonthlyReportUnavailableCardProps) {
   return (
     <article
+      data-analytics-public=""
+      data-analytics-private=""
       aria-label={`${selectedMonth.month}월 리포트 미생성 카드`}
       className="relative h-93.75 w-69 overflow-hidden rounded-15 shadow-report-preference-card"
     >
       <img
+        data-analytics-public=""
         alt=""
         aria-hidden
         className="pointer-events-none absolute inset-0 size-full object-cover select-none"

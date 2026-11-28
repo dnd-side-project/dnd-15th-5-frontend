@@ -64,6 +64,7 @@ export function RecommendationContent({ neighborhood, ...props }: Recommendation
             가까운 가게를 추천받을 수 있어요
           </p>
           <img
+            data-analytics-public=""
             src={NeighborhoodEmptyImage}
             alt=""
             className="mt-4 h-25 max-w-full object-contain grayscale"
@@ -108,7 +109,12 @@ function RecommendationList({ onOpenRecommendationSearch }: ShopRecommendationSh
   }, [isPending, isError, selectedCategory]);
 
   return (
-    <section aria-label="가게 추천" className="flex h-full min-h-0 flex-col">
+    <section
+      data-analytics-public=""
+      data-analytics-private=""
+      aria-label="가게 추천"
+      className="flex h-full min-h-0 flex-col"
+    >
       <div className="relative shrink-0 pt-1 pb-3">
         <RecommendationAddressHint />
         <button
@@ -125,7 +131,11 @@ function RecommendationList({ onOpenRecommendationSearch }: ShopRecommendationSh
         </button>
         <h1 className="mt-4 text-body-01-semibold text-neutral-700">동네 인기 장소</h1>
       </div>
-      <nav aria-label="추천 가게 카테고리" className="flex shrink-0 gap-2 overflow-x-auto pb-4">
+      <nav
+        data-analytics-public=""
+        aria-label="추천 가게 카테고리"
+        className="flex shrink-0 gap-2 overflow-x-auto pb-4"
+      >
         <CategoryChip
           selected={!selectedCategory}
           onSelectedChange={(selected) => {

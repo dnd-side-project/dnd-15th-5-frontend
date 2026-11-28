@@ -60,6 +60,7 @@ export default function HomeCategoryFilter() {
 
   return (
     <div
+      data-analytics-public=""
       role="group"
       aria-label="가게 추천 및 카테고리 필터"
       className="overflow-x-auto px-4 py-1.5"

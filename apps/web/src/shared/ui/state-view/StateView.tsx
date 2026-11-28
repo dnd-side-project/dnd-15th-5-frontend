@@ -1,6 +1,10 @@
 import { useId } from 'react';
 
-import { EmptyStateImage, ErrorStateImage } from '@/shared/assets/images/state';
+import {
+  EmptyStateImage,
+  ErrorStateImage,
+  NeighborhoodEmptyImage,
+} from '@/shared/assets/images/state';
 import { cn } from '@/shared/lib/cn';
 import { Button, LinkButton } from '@/shared/ui/button';
 
@@ -93,6 +97,11 @@ export function StateView(props: StateViewProps) {
       className={cn('flex w-full flex-col items-center text-center', className)}
     >
       <img
+        data-analytics-public={
+          [EmptyStateImage, ErrorStateImage, NeighborhoodEmptyImage].includes(image)
+            ? ''
+            : undefined
+        }
         src={image}
         alt=""
         className={cn('size-30 object-contain', variant === 'empty' && 'grayscale')}

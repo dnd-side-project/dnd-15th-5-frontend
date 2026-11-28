@@ -201,12 +201,14 @@ export default function StickerRecordPreview({
 
         <div className="flex flex-col items-center gap-4 pt-8 pb-10">
           <a
+            data-analytics-public={isDefaultSticker ? '' : undefined}
             href={sticker}
             download="chapchap-sticker.png"
             aria-label="스티커 PNG 다운로드"
             className="grid size-40 place-items-center"
           >
             <img
+              data-analytics-public={isDefaultSticker ? '' : undefined}
               src={sticker}
               alt="기록에 적용한 스티커"
               className={cn('object-contain', isDefaultSticker ? 'size-32' : 'size-40')}
@@ -306,7 +308,7 @@ export default function StickerRecordPreview({
               </RecordField>
 
               <RecordField label="카테고리" required>
-                <div className="flex flex-wrap gap-2">
+                <div data-analytics-public="" className="flex flex-wrap gap-2">
                   {RECORD_CATEGORIES.map((item) => (
                     <CategoryChip
                       key={item}

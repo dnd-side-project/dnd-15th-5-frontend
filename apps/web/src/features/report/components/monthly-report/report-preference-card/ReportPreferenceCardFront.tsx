@@ -34,6 +34,7 @@ export default function ReportPreferenceCardFront({
       )}
     >
       <img
+        data-analytics-public=""
         alt=""
         aria-hidden
         draggable={false}
@@ -65,6 +66,7 @@ export default function ReportPreferenceCardFront({
         </span>
       </div>
       <img
+        data-analytics-public=""
         alt={variantConfig.characterAlt}
         className={cn(
           'pointer-events-none absolute object-contain select-none',
