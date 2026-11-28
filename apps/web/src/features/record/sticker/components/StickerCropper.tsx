@@ -78,7 +78,7 @@ export default function StickerCropper({
     <>
       <div className={cn('relative shrink-0', layout.headerHeight)}>
         <PageHeader
-          title="사진 자르기"
+          title={<span data-analytics-public="">사진 자르기</span>}
           tone="inverse"
           onClose={onCancel}
           closeButtonLabel={closeButtonLabel}
@@ -122,6 +122,7 @@ export default function StickerCropper({
             <div className="absolute border border-neutral-00" style={frameStyle}>
               {CROP_CORNERS.map(({ corner, label, positionClassName }) => (
                 <span
+                  data-analytics-public=""
                   key={corner}
                   aria-label={`${label} 모서리`}
                   className={cn('absolute size-11 touch-none', positionClassName)}

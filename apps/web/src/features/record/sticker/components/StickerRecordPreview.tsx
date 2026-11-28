@@ -215,6 +215,7 @@ export default function StickerRecordPreview({
             />
           </a>
           <button
+            data-analytics-public=""
             type="button"
             onClick={onChangeImage}
             disabled={isCapturing}

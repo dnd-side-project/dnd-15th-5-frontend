@@ -41,6 +41,7 @@ function ReportShareDialog({
   return (
     <>
       <button
+        data-analytics-public=""
         aria-label="공유 메뉴 닫기"
         className="mobile-frame fixed inset-0 z-modal-backdrop bg-neutral-900/20"
         onClick={onClose}
@@ -54,7 +55,12 @@ function ReportShareDialog({
         snapPoint="medium"
         snapPoints={['hidden', 'medium']}
       >
-        <section aria-labelledby="report-share-title" aria-modal="true" role="dialog">
+        <section
+          data-analytics-public=""
+          aria-labelledby="report-share-title"
+          aria-modal="true"
+          role="dialog"
+        >
           <h2 className="sr-only" id="report-share-title">
             취향 카드 공유하기
           </h2>

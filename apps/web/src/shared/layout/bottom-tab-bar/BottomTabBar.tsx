@@ -53,6 +53,7 @@ type TabNavLinkProps = {
 function TabNavLink({ to, end, label, Icon, onClick }: TabNavLinkProps) {
   return (
     <NavLink
+      data-analytics-public=""
       to={to}
       end={end}
       onClick={onClick}

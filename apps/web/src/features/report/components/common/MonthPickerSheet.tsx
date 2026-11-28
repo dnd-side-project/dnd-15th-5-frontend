@@ -47,6 +47,7 @@ export default function MonthPickerSheet({
       snapPoints={MONTH_PICKER_SNAP_POINTS}
     >
       <h2
+        data-analytics-public=""
         id="month-picker-title"
         className="shrink-0 px-4 pt-1 pb-4 text-title-02-bold text-neutral-900"
       >
