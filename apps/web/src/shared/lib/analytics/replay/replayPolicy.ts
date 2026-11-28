@@ -25,7 +25,11 @@ export const REPLAY_BLOCK_SELECTOR = [
   'a[href]:not([data-analytics-public])',
 ].join(', ');
 
-/** 폼의 공개 표시는 고정 aria-label만 허용한다. 입력 폼 전체의 동적 텍스트를 공개하지 않는다. */
+/**
+ * 폼과 비공개 컨테이너의 공개 표시는 검토된 DOM 속성만 허용하고 텍스트를 일괄 공개하지 않는다.
+ * SDK는 공개 표식을 자식에게 상속하므로 일반 컨테이너에 표시할 때는 모든 하위 문구를 검토한다.
+ * 기본적으로 고정 문구의 개별 요소에 표시하고 사용자 데이터 영역은 공개 컨테이너 밖에 둔다.
+ */
 export const REPLAY_UNMASK_TEXT_SELECTOR =
   '[data-analytics-public]:not(form):not([data-analytics-private]):not([data-mp-mask])';
 
@@ -35,6 +39,7 @@ const REPLAY_PATHS = new Set<string>([
   ROUTE_PATHS.report,
   ROUTE_PATHS.monthlyReport,
 ]);
+/** 운영의 고정 화면만 허용한다. query·hash·동적 식별자가 있는 URL은 녹화하지 않는다. */
 export const getReplayPath = (url: string) => {
   try {
     const target = new URL(url);

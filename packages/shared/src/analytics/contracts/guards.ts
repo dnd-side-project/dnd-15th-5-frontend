@@ -1,5 +1,5 @@
 import { SPENDING_CATEGORIES } from '../../common/constants';
-import { isAnalyticsCampaign } from '../campaign/campaign';
+import { isAnalyticsCampaign } from '../campaign/campaignRules';
 
 import { ANALYTICS_SCREEN_NAMES } from './constants';
 
@@ -123,7 +123,7 @@ export const isAnalyticsUserProperties = (value: unknown): value is AnalyticsUse
   );
 };
 
-/** 인증·프로필 명령도 브릿지 경계에서 허용 필드와 값까지 검사한다. */
+/** 계정·프로필·기록·GA 캠페인 명령을 브릿지 경계에서 검사하고 추가 필드를 거부한다. */
 export const isAnalyticsCommand = (value: unknown): value is AnalyticsCommand => {
   if (!isObject(value)) return false;
   const hasOnly = (...keys: string[]) => Object.keys(value).every((key) => keys.includes(key));
@@ -150,6 +150,7 @@ export const isAnalyticsCommand = (value: unknown): value is AnalyticsCommand =>
   }
 };
 
+/** UUID v4 기록 ID와 작업별 필수값을 검사한다. 오류 원문·입력값 등 추가 속성은 허용하지 않는다. */
 export const isRecordAnalyticsCommand = (value: unknown): value is RecordAnalyticsCommand => {
   if (!isObject(value) || !isSessionId(value.sessionId)) return false;
   const schemas: Record<string, Record<string, Validator>> = {

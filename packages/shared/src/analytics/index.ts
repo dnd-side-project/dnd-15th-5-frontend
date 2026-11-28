@@ -26,7 +26,10 @@ export type {
   AnalyticsRecordStep,
   AnalyticsStickerType,
 } from './contracts/types';
-export { toGoogleAnalyticsEvent, toGoogleAnalyticsUserProperties } from './ga/googleAnalytics';
+export {
+  toGoogleAnalyticsEvent,
+  toGoogleAnalyticsUserProperties,
+} from './ga/googleAnalyticsMapping';
 
 export { createRecordAnalyticsSession, createRecordSessionId } from './record/recordSession';
 export { getAnalyticsErrorType } from './record/recordError';
@@ -38,5 +41,5 @@ export {
   isCampaignTrackingParameter,
   createAnalyticsCampaignQuery,
   createCampaignAppStoreUrl,
-} from './campaign/campaign';
-export type { AnalyticsCampaign, AnalyticsCampaignCode } from './campaign/campaign';
+} from './campaign/campaignRules';
+export type { AnalyticsCampaign, AnalyticsCampaignCode } from './campaign/campaignRules';

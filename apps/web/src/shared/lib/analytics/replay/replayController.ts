@@ -17,7 +17,11 @@ type ReplayAdapter = {
   stop: (metrics: ScrollMetrics | null) => void;
   setHeatmaps: (enabled: boolean) => void;
 };
-/** SDK 초기화 시 자동 시작하지 않고 식별된 사용자의 대상 화면만 수동으로 기록한다. */
+/**
+ * 생성 시 한 번 샘플을 선정하고 식별된 사용자의 허용 화면만 수동 녹화한다.
+ * 경로 전환 전에 중단하고 새 DOM 반영 뒤 update()로 재개한다.
+ * 스크롤 지표는 window 기준이며 내부 스크롤 영역의 탐색 깊이를 포함하지 않는다.
+ */
 export const createReplayController = (
   adapter: ReplayAdapter,
   enabled: boolean,
@@ -73,6 +77,7 @@ export const createReplayController = (
       /* 다음 대상 진입에서 다시 설정한다. */
     }
   };
+  /** 새 DOM 반영 후 호출한다. 숨김·네이티브 화면 노출·비대상 경로에서는 녹화를 중단한다. */
   const update = () => {
     if (
       !sampled ||
@@ -95,11 +100,13 @@ export const createReplayController = (
       stop();
     }
   };
+  /** 계정이 바뀌면 이전 녹화를 종료한 다음 새 계정의 수집 가능 여부를 판단한다. */
   const identify = (next: number | null) => {
     if (userId !== next) stop();
     userId = next;
     update();
   };
+  /** 가시성·이동·스크롤 리스너를 연결하고, history 원복까지 수행하는 해제 함수를 반환한다. */
   const install = () => {
     const push = history.pushState;
     const replace = history.replaceState;

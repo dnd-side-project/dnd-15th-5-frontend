@@ -1,6 +1,6 @@
 import { ANALYTICS_CAMPAIGNS, createAnalyticsCampaignQuery } from '@chapchap/shared/analytics';
 
-import { handleNativeCampaignUrl } from './campaignAttribution';
+import { handleNativeCampaignUrl } from './campaignDeepLink';
 import { isFirebaseAnalyticsEnabled } from './environment';
 import { handleAnalyticsCommand } from './firebaseAnalytics';
 

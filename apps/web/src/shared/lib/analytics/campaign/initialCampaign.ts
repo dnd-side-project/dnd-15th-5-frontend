@@ -5,7 +5,11 @@ import {
 
 let captured = false;
 
-/** SDK가 자유 UTM·광고 클릭 ID를 자동 해석하기 전에 주소에서 제거한다. 기능용 query는 보존한다. */
+/**
+ * 최초 진입에서 허용된 UTM 조합을 문서당 한 번 반환하고 모든 추적 파라미터를 주소에서 지운다.
+ * 기능용 query·hash·history state는 유지하며 원본 URL이나 캠페인 값을 별도로 저장하지 않는다.
+ * 주소 정리에 실패하면 예외를 던지고 다음 초기화도 주소 정리를 다시 시도하게 한다.
+ */
 export const captureInitialAnalyticsCampaign = () => {
   if (captured) return null;
   captured = true;
@@ -36,6 +40,7 @@ export const captureInitialAnalyticsCampaign = () => {
   return campaign;
 };
 
-export const resetCampaignAttributionForTest = () => {
+/** 테스트 간 최초 진입 처리 여부를 초기화한다. 운영 로그아웃에서는 재수집하지 않는다. */
+export const resetInitialCampaignForTest = () => {
   captured = false;
 };

@@ -10,7 +10,7 @@ import {
   resetAnalyticsForTest,
   resetAnalyticsUser,
   trackMixpanelEvent,
-} from './mixpanel';
+} from './mixpanelClient';
 
 import type { Config, Mixpanel } from 'mixpanel-browser';
 

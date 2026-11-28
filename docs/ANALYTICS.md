@@ -68,7 +68,7 @@ Mixpanel은 기록 퍼널·상세 행동·UX 분석을 담당하며 캠페인 �
 - 웹 기능은 `shared/lib/analytics`의 `trackEvent`, `trackScreen`, `identifyUser`,
   `resetUser`, `setUserProperties`를 사용한다. Mixpanel SDK를 직접 가져오지 않는다.
 - 공통 계약·런타임 검증은 `@chapchap/shared/analytics`, SDK 의존은 웹의
-  `shared/lib/analytics/mixpanel/mixpanel.ts`에 둔다.
+  `shared/lib/analytics/mixpanel/mixpanelClient.ts`에 둔다.
 - 네이티브는 `trackNativeAnalyticsEvent`를 사용한다. Firebase는 앱 루트에서 웹 준비 신호와 독립적으로 수신한다.
   Mixpanel은 준비 신호 이후 메인 WebView로 전달하며 전달 전후 동일한 계약으로 검증한다. 대기 큐는 최신 100건으로 제한한다.
 - 기존 인증 연동은 서버 `userId`로 식별하고 로그아웃·인증 만료 시 초기화한다.
@@ -512,7 +512,7 @@ Android·개발·preview에서는 수집하지 않는다. 자유 UTM·referrer·
 
 ### 캠페인 코드 규칙
 
-`packages/shared/src/analytics/campaign/campaign.ts`에 등록한 세 값의 정확한 조합만 허용한다.
+`packages/shared/src/analytics/campaign/campaignRules.ts`에 등록한 세 값의 정확한 조합만 허용한다.
 새 캠페인은 이 목록과 테스트를 갱신한 뒤 배포한다. 날짜·닉네임·이메일·공유 토큰·검색어를 코드로 사용하지 않는다.
 
 | 용도 | utm_source | utm_medium | utm_campaign |

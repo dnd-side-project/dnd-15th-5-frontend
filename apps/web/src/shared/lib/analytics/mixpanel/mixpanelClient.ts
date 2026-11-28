@@ -27,6 +27,7 @@ let isInitialized = false;
 let replay: ReturnType<typeof createReplayController> | null = null;
 let uninstallReplay: (() => void) | undefined;
 let replaySdk: Mixpanel | null = null;
+/** 라우터가 새 화면 DOM을 반영한 뒤 현재 사용자·경로·가시성에 맞춰 녹화를 갱신한다. */
 export const updateReplayCollection = () => {
   if (isInitialized) runAnalytics(() => replay?.update());
 };
@@ -178,6 +179,7 @@ export const initializeAnalytics = () => {
   });
 };
 
+/** 두 Mixpanel 인스턴스를 같은 사용자로 식별하며, 실패하면 이전 계정으로 추가 수집하지 않는다. */
 export const identifyAnalyticsUser = (userId: number) => {
   if (!isInitialized || !Number.isSafeInteger(userId) || userId <= 0) return;
   runAnalytics(() => {
@@ -193,6 +195,7 @@ export const identifyAnalyticsUser = (userId: number) => {
   });
 };
 
+/** 녹화를 먼저 중단하고 이벤트·Replay 식별을 함께 비운다. 정리에 실패하면 수집을 재개하지 않는다. */
 export const resetAnalyticsUser = () => {
   if (!isInitialized) return;
   // NOTE: 초기화 실패 시 이전 계정으로 다음 이벤트가 전송되지 않게 수집을 중단한다.
@@ -207,6 +210,7 @@ export const resetAnalyticsUser = () => {
   });
 };
 
+/** 공통 API에서 검증한 사용자 속성을 초기화된 Mixpanel 프로필에 반영한다. */
 export const setMixpanelUserProperties = (properties: AnalyticsUserProperties) => {
   if (!isInitialized) return;
   runAnalytics(() => mixpanel.people.set(properties));

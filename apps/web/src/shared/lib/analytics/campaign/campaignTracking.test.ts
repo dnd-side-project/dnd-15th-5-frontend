@@ -3,12 +3,12 @@ import { ANALYTICS_CAMPAIGNS } from '@chapchap/shared/analytics';
 import mixpanel from 'mixpanel-browser';
 
 import { initializeAnalytics, resetUser, trackEvent } from '@/shared/lib/analytics';
-import { resetGoogleAnalyticsForTest } from '@/shared/lib/analytics/ga/googleAnalytics';
-import { resetAnalyticsForTest } from '@/shared/lib/analytics/mixpanel/mixpanel';
+import { resetGoogleAnalyticsForTest } from '@/shared/lib/analytics/ga/googleAnalyticsClient';
+import { resetAnalyticsForTest } from '@/shared/lib/analytics/mixpanel/mixpanelClient';
 import { isNativeApp, notifyNative } from '@/shared/lib/bridge';
 
-import { resetCampaignAttributionForTest } from './campaignAttribution';
 import { createAnalyticsCampaignUrl } from './campaignLinks';
+import { resetInitialCampaignForTest } from './initialCampaign';
 
 jest.mock('mixpanel-browser', () => ({
   __esModule: true,
@@ -34,7 +34,7 @@ const layer = () =>
   );
 beforeEach(() => {
   jest.clearAllMocks();
-  resetCampaignAttributionForTest();
+  resetInitialCampaignForTest();
   resetAnalyticsForTest();
   resetGoogleAnalyticsForTest();
   jest.mocked(isNativeApp).mockReturnValue(false);

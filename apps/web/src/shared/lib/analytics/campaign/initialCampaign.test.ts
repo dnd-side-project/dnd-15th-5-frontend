@@ -3,19 +3,16 @@ import { ANALYTICS_CAMPAIGNS } from '@chapchap/shared/analytics';
 
 import { sanitizeMixpanelPayload } from '@/shared/lib/analytics/mixpanel/mixpanelPrivacy';
 
-import {
-  captureInitialAnalyticsCampaign,
-  resetCampaignAttributionForTest,
-} from './campaignAttribution';
 import { createAnalyticsCampaignUrl } from './campaignLinks';
+import { captureInitialAnalyticsCampaign, resetInitialCampaignForTest } from './initialCampaign';
 
 beforeEach(() => {
-  resetCampaignAttributionForTest();
+  resetInitialCampaignForTest();
   history.replaceState(null, '', '/');
 });
 afterEach(() => {
   jest.restoreAllMocks();
-  resetCampaignAttributionForTest();
+  resetInitialCampaignForTest();
 });
 
 it('최종 Mixpanel 전송 경계에서도 유입 이벤트 자체를 차단한다', () => {

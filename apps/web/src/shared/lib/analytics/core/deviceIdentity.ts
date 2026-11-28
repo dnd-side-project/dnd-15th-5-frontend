@@ -10,7 +10,10 @@ const createDeviceId = () => {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 };
 
-/** 브라우저 프로필 또는 앱 WebView 설치 단위로 유지되는 익명 기기 식별자를 반환합니다. */
+/**
+ * 브라우저·WebView 저장소에 유지되는 임의 식별자를 반환한다. 하드웨어 ID나 광고 ID가 아니다.
+ * 저장소를 사용할 수 없으면 문서의 메모리에서만 유지하며, 로그아웃으로 이 값을 초기화하지 않는다.
+ */
 export const getOrCreateAnalyticsDeviceId = () => {
   if (inMemoryDeviceId) return inMemoryDeviceId;
 

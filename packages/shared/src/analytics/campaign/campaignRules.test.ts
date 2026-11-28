@@ -6,7 +6,7 @@ import {
   createCampaignAppStoreUrl,
   isAnalyticsCampaign,
   parseAnalyticsCampaignParameters,
-} from './campaign';
+} from './campaignRules';
 
 const parameters = (code: keyof typeof ANALYTICS_CAMPAIGNS): [string, string][] => {
   const value = ANALYTICS_CAMPAIGNS[code];

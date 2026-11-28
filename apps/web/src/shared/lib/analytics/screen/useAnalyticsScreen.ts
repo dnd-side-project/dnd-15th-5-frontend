@@ -47,7 +47,11 @@ export const useAnalyticsScreen = (
 export const useVisibleAnalyticsScreen = (screenName: AnalyticsScreenName, ready: boolean) =>
   useAnalyticsImpression(() => trackScreen(screenName), ready);
 
-/** 실제 콘텐츠가 보인 시점에만 호출한다. 같은 진입에서 동일 콘텐츠는 한 번만 처리한다. */
+/**
+ * 로딩이 끝난 콘텐츠가 실제 보이면 호출한다. 반환한 callback ref를 관찰할 요소에 연결해야 한다.
+ * 같은 마운트에서 entryKey당 한 번만 처리하므로 재조회·스크롤 재노출로 중복 전송하지 않는다.
+ * 콘텐츠 식별자가 바뀌는 경우 entryKey로 구분하되 이 값 자체는 분석 서버로 전달하지 않는다.
+ */
 export const useAnalyticsImpression = (onVisible: () => void, ready: boolean, entryKey = '') => {
   const [element, setElement] = useState<HTMLElement | null>(null);
   const sent = useRef(new Set<string>());

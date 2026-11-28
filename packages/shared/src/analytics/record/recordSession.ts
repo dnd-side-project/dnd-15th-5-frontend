@@ -14,7 +14,12 @@ export const createRecordSessionId = () =>
     return (character === 'x' ? value : (value & 3) | 8).toString(16);
   });
 
-/** 웹은 문서 활성 시간, 앱은 AppState 활성 시간을 단일 타이머로 계산한다. */
+/**
+ * 한 기록 시도의 단계·방법·활성 시간을 관리하고 허용된 행동 이벤트만 생성한다.
+ * 호출자가 웹 가시성 또는 앱 AppState에 맞춰 setActive()를 전달해야 한다.
+ * 촬영·검색·처리·저장 재시도는 같은 ID와 타이머를 유지하고, 비활성 시간만 제외한다.
+ * now는 밀리초를 반환해야 하며 duration_sec로 변환해 전송한다.
+ */
 export const createRecordAnalyticsSession = (
   sendEvent: (event: NativeAnalyticsEvent) => void,
   now = Date.now
@@ -48,6 +53,7 @@ export const createRecordAnalyticsSession = (
     session
       ? Math.max(0, session.elapsed + (session.since === null ? 0 : now() - session.since)) / 1000
       : 0;
+  /** 다른 시도의 명령은 무시한다. 직접 취소만 record_cancelled를 보내고 단순 이탈은 조용히 종료한다. */
   const handle = (command: RecordAnalyticsCommand) => {
     if (!isRecordAnalyticsCommand(command)) return;
     if (command.operation === 'start') {

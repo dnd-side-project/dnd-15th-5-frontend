@@ -2,7 +2,7 @@ import {
   ANALYTICS_CAMPAIGNS,
   createAnalyticsCampaignQuery,
   createCampaignAppStoreUrl,
-} from '../packages/shared/src/analytics/campaign/campaign.ts';
+} from '../packages/shared/src/analytics/campaign/campaignRules.ts';
 
 const [code, providerToken] = process.argv.slice(2);
 if (!code || !Object.hasOwn(ANALYTICS_CAMPAIGNS, code)) {

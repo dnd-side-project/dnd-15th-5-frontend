@@ -6,7 +6,7 @@ import {
   initializeGoogleAnalytics,
   resetGoogleAnalyticsForTest,
   sendGoogleAnalyticsCommand,
-} from './googleAnalytics';
+} from './googleAnalyticsClient';
 
 jest.mock('@/shared/lib/bridge', () => ({ isNativeApp: jest.fn(), notifyNative: jest.fn() }));
 jest.mock('@/shared/lib/analytics/core/collectionPolicy', () => ({
