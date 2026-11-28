@@ -164,6 +164,19 @@ Firebase 자동 이벤트는 같은 이름으로 수동 생성하지 않는다.
 [캠페인 허용 목록](../packages/shared/src/analytics/campaign/campaignRules.ts)의 정확한 조합만 GA로 전달한다.
 중복·미지원 UTM은 거부하며 SDK 초기화 전 UTM·광고 클릭 ID를 주소에서 제거한다.
 
+접속 환경은 GA 웹/iOS 스트림으로 구분한다. iOS 앱 실행을 별도 유입 채널로 섞지 않는다.
+
+| 유입 경로 | 판단 기준 |
+| --- | --- |
+| 인스타그램·QR·카카오·기타 외부 링크 | 아래 허용 UTM 조합 |
+| 구글 검색 | `google.com`·`google.co.kr` 및 www 호스트의 검색 referrer → `google / organic` |
+| 네이버 검색 | `search.naver.com`·`m.search.naver.com` referrer → `naver / organic` |
+| 직접·미분류 | UTM·확인 가능한 검색 referrer가 없는 방문. 숨겨진 출처를 추정하지 않음 |
+
+UTM이 있으면 검색 referrer보다 우선한다. 광고 클릭 ID가 있는 방문은 자연 검색으로 분류하지 않는다.
+검색 referrer는 고정 도메인으로 치환하며 검색어·경로·query·hash는 GA와 Mixpanel에 전송하지 않는다.
+등록되지 않은 referrer와 WebView 내부 이동을 검색 유입으로 분류하지 않는다.
+
 | 용도 | utm_source | utm_medium | utm_campaign |
 | --- | --- | --- | --- |
 | 인스타그램 프로필 | instagram | social | instagram_profile |

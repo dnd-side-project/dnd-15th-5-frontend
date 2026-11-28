@@ -8,7 +8,7 @@ import { resetAnalyticsForTest } from '@/shared/lib/analytics/mixpanel/mixpanelC
 import { isNativeApp, notifyNative } from '@/shared/lib/bridge';
 
 import { createAnalyticsCampaignUrl } from './campaignLinks';
-import { resetInitialCampaignForTest } from './initialCampaign';
+import { resetInitialAcquisitionForTest } from './initialAcquisition';
 
 jest.mock('mixpanel-browser', () => ({
   __esModule: true,
@@ -34,7 +34,7 @@ const layer = () =>
   );
 beforeEach(() => {
   jest.clearAllMocks();
-  resetInitialCampaignForTest();
+  resetInitialAcquisitionForTest();
   resetAnalyticsForTest();
   resetGoogleAnalyticsForTest();
   jest.mocked(isNativeApp).mockReturnValue(false);
@@ -44,7 +44,73 @@ beforeEach(() => {
 });
 afterEach(() => jest.restoreAllMocks());
 
+it.each([
+  [
+    'https://www.google.com/search?q=PRIVATE_SEARCH#PRIVATE_HASH',
+    'google',
+    'https://www.google.com/',
+  ],
+  ['https://www.google.co.kr/url?q=PRIVATE_SEARCH', 'google', 'https://www.google.com/'],
+  [
+    'https://search.naver.com/search.naver?query=PRIVATE_SEARCH',
+    'naver',
+    'https://search.naver.com/',
+  ],
+  [
+    'https://m.search.naver.com/search.naver?query=PRIVATE_SEARCH',
+    'naver',
+    'https://search.naver.com/',
+  ],
+])('검색 출처 %s는 GA에 고정 도메인만 전달한다', (referrer, source, safeReferrer) => {
+  jest.spyOn(document, 'referrer', 'get').mockReturnValue(referrer);
+  initializeAnalytics();
+  trackEvent('screen_view', { screen_name: 'MAP_Main' });
+  expect(layer()).toContainEqual([
+    'config',
+    'G-TEST123',
+    expect.objectContaining({
+      campaign_source: source,
+      campaign_medium: 'organic',
+      page_referrer: safeReferrer,
+      ignore_referrer: false,
+    }),
+  ]);
+  expect(sdk.track).toHaveBeenCalledWith('screen_view', { screen_name: 'MAP_Main' });
+  expect(JSON.stringify([sdk.init.mock.calls, sdk.track.mock.calls, layer()])).not.toContain(
+    'PRIVATE_'
+  );
+});
+
+it.each([
+  '',
+  'https://www.google.com.evil.example/search?q=PRIVATE_SEARCH',
+  'https://accounts.google.com/',
+  'https://www.google.com/maps',
+  'https://blog.naver.com/PRIVATE_USER',
+  'https://chapchap.kr/auth/callback',
+  'https://PRIVATE_USER@www.google.com/search',
+  'not-a-url',
+])('확인되지 않은 referrer %s를 검색 유입으로 추정하지 않는다', (referrer) => {
+  jest.spyOn(document, 'referrer', 'get').mockReturnValue(referrer);
+  initializeAnalytics();
+  const config = layer().find((args) => args[0] === 'config')?.[2];
+  expect(config).toEqual(expect.objectContaining({ page_referrer: '', ignore_referrer: true }));
+  expect(config).not.toHaveProperty('campaign_source');
+});
+
+it.each(['?gclid=PRIVATE_CLICK', '?utm_source=unknown'])(
+  'UTM·광고 클릭 %s는 자연 검색으로 바꾸지 않는다',
+  (query) => {
+    jest.spyOn(document, 'referrer', 'get').mockReturnValue('https://www.google.com/');
+    history.replaceState(null, '', `/${query}`);
+    initializeAnalytics();
+    expect(layer().find((args) => args[0] === 'config')?.[2]).not.toHaveProperty('campaign_source');
+    expect(location.search).toBe('');
+  }
+);
+
 it('유입은 GA에 한 번만 전송하고 Mixpanel 후속 기록에 출처를 붙이지 않는다', () => {
+  jest.spyOn(document, 'referrer', 'get').mockReturnValue('https://www.google.com/');
   history.replaceState(
     { returnTo: '/home' },
     '',
@@ -66,6 +132,7 @@ it('유입은 GA에 한 번만 전송하고 Mixpanel 후속 기록에 출처를 
       campaign_source: 'instagram',
       campaign_medium: 'social',
       campaign_name: 'instagram_profile',
+      page_referrer: '',
     }),
   ]);
   expect(layer()).toContainEqual([
@@ -116,4 +183,12 @@ it('WebView의 캠페인 링크는 Firebase 브릿지로만 전송한다', () =>
     campaign: ANALYTICS_CAMPAIGNS.qr_poster,
   });
   expect(sdk.track).not.toHaveBeenCalled();
+});
+
+it('WebView의 document.referrer로 앱 설치 전 검색 출처를 만들지 않는다', () => {
+  jest.mocked(isNativeApp).mockReturnValue(true);
+  jest.spyOn(document, 'referrer', 'get').mockReturnValue('https://search.naver.com/');
+  initializeAnalytics();
+  expect(document.getElementById('chapchap-google-analytics')).toBeNull();
+  expect(notifyNative).not.toHaveBeenCalled();
 });

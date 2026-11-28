@@ -5,7 +5,7 @@ import {
   isNativeAnalyticsEvent,
 } from '@chapchap/shared/analytics';
 
-import { captureInitialAnalyticsCampaign } from '@/shared/lib/analytics/campaign/initialCampaign';
+import { captureInitialAnalyticsAcquisition } from '@/shared/lib/analytics/campaign/initialAcquisition';
 import { isAnalyticsCollectionEnabled } from '@/shared/lib/analytics/core/collectionPolicy';
 import {
   initializeGoogleAnalytics,
@@ -33,15 +33,16 @@ export { ANALYTICS_EVENTS, ANALYTICS_SCREEN_NAMES };
  * 검증된 캠페인은 GA 전용 명령으로만 전달한다.
  */
 export const initializeAnalytics = () => {
-  let campaign;
+  let acquisition;
   try {
-    campaign = isAnalyticsCollectionEnabled() ? captureInitialAnalyticsCampaign() : null;
+    acquisition = isAnalyticsCollectionEnabled() ? captureInitialAnalyticsAcquisition() : null;
   } catch {
     return;
   }
   initializeMixpanel();
-  initializeGoogleAnalytics(campaign);
-  if (campaign) sendGoogleAnalyticsCommand({ action: 'campaign', campaign });
+  initializeGoogleAnalytics(acquisition?.campaign, acquisition?.organicSearch);
+  if (acquisition?.campaign)
+    sendGoogleAnalyticsCommand({ action: 'campaign', campaign: acquisition.campaign });
 };
 
 /** 서버 사용자 ID로 두 SDK를 식별한다. 가입·로그인 성공 이벤트보다 먼저 호출한다. */

@@ -4,6 +4,7 @@ import {
   toGoogleAnalyticsUserProperties,
 } from '@chapchap/shared/analytics';
 
+import type { OrganicSearchEntry } from '@/shared/lib/analytics/campaign/organicSearchReferrer';
 import { isAnalyticsCollectionEnabled } from '@/shared/lib/analytics/core/collectionPolicy';
 import { isNativeApp, notifyNative } from '@/shared/lib/bridge';
 import { GA_MEASUREMENT_ID } from '@/shared/lib/env';
@@ -17,7 +18,10 @@ let googleTag: GoogleTag | undefined;
 const isEnabled = isAnalyticsCollectionEnabled;
 
 /** WebView에는 웹 태그를 설치하지 않아 앱 스트림과 웹 스트림의 이중 집계를 막는다. */
-export const initializeGoogleAnalytics = (campaign?: AnalyticsCampaign | null) => {
+export const initializeGoogleAnalytics = (
+  campaign?: AnalyticsCampaign | null,
+  organicSearch?: OrganicSearchEntry | null
+) => {
   if (!isEnabled() || isNativeApp() || googleTag || !/^G-[A-Z0-9]+$/.test(GA_MEASUREMENT_ID ?? ''))
     return;
   try {
@@ -43,13 +47,15 @@ export const initializeGoogleAnalytics = (campaign?: AnalyticsCampaign | null) =
             campaign_medium: campaign.medium,
             campaign_name: campaign.campaign,
           }
-        : {}),
+        : organicSearch
+          ? { campaign_source: organicSearch.source, campaign_medium: 'organic' }
+          : {}),
       send_page_view: false,
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
-      ignore_referrer: true,
+      ignore_referrer: !organicSearch || Boolean(campaign),
       page_location: `${window.location.origin}/`,
-      page_referrer: '',
+      page_referrer: !campaign && organicSearch ? organicSearch.referrer : '',
       page_title: 'ChapChap',
     });
     const script = document.createElement('script');
