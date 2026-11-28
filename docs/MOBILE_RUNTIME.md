@@ -53,5 +53,5 @@ SDK 네이티브 의존성을 위해 모든 빌드에 iOS 동적 프레임워크
 운영 프로젝트의 앱 설정 파일을 EAS File 환경변수로 등록하고 production 환경에서
 `EXPO_PUBLIC_FIREBASE_ANALYTICS_ENABLED=true`를 설정한 경우에만 Firebase 기본 앱 플러그인과 서비스 파일을 연결한다.
 
-설정 파일 경로·런타임 차단 조건·GA4 연결과 검증 절차는 [Analytics](./ANALYTICS.md#gafirebase-운영-설정)를 참고한다.
+설정 파일 경로·런타임 차단 조건·GA4 연결과 검증 절차는 [Analytics](./ANALYTICS.md#환경-설정과-전송-경로)를 참고한다.
 Firebase SDK 추가는 새 네이티브 빌드·설치가 필요하며 웹 배포나 Expo export만으로는 적용되지 않는다.

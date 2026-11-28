@@ -13,7 +13,7 @@
 | [WebView와 네이티브 실행](./MOBILE_RUNTIME.md) | Safe Area, 네이티브 역할, iOS 배경 제거 모델 준비·검증 |
 | [소비 기록과 스티커 처리](./RECORD_FLOW.md)    | 초안 복원, 요청 정리와 저장 규칙                       |
 | [API 생성](./API_GENERATION.md)                | OpenAPI 코드 생성과 생성 파일 사용 방법                |
-| [Analytics](./ANALYTICS.md)           | 운영 이벤트 계약, 환경 분리와 수집 단계                    |
+| [Analytics](./ANALYTICS.md)           | 수집 계약, 운영 설정, 검증 상태와 남은 작업                |
 | [Git Workflow](./GIT_WORKFLOW.md)              | 브랜치, 커밋, PR과 병합 규칙                           |
 
 ## 문서 수정 기준
