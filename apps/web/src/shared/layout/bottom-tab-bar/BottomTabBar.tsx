@@ -98,6 +98,7 @@ type BottomTabBarProps = {
 export default function BottomTabBar({ onHomeClick }: BottomTabBarProps) {
   return (
     <nav
+      data-analytics-public=""
       aria-label="주요 메뉴"
       className="mobile-frame pointer-events-none fixed right-0 bottom-0 left-0 z-bottom-navigation flex items-center justify-center gap-4 px-5 pb-[calc(var(--bottom-tab-bar-gap,32px)+env(safe-area-inset-bottom))]"
       style={{ minHeight: BOTTOM_TAB_BAR_HEIGHT_CSS }}

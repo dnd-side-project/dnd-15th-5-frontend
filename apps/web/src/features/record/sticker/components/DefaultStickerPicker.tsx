@@ -63,6 +63,7 @@ export default function DefaultStickerPicker({
       </h1>
 
       <div
+        data-analytics-public=""
         role="group"
         aria-label="스티커 카테고리"
         inert={isProcessing}
@@ -81,6 +82,7 @@ export default function DefaultStickerPicker({
       </div>
 
       <div
+        data-analytics-public=""
         role="group"
         aria-label={`${category} 스티커`}
         inert={isProcessing}
@@ -90,6 +92,7 @@ export default function DefaultStickerPicker({
           const isSelected = selectedId === sticker.id;
           return (
             <button
+              data-analytics-public=""
               key={sticker.id}
               type="button"
               aria-label={`${sticker.name} 스티커`}
@@ -100,7 +103,13 @@ export default function DefaultStickerPicker({
                 isSelected ? 'border-primary-500' : 'border-transparent'
               )}
             >
-              <img src={sticker.image} alt="" className="size-9 object-contain" />
+              {/* NOTE: 사용자 사진이 아닌 앱에 포함된 기본 스티커만 Replay에 공개한다. */}
+              <img
+                data-analytics-public=""
+                src={sticker.image}
+                alt=""
+                className="size-9 object-contain"
+              />
               {isSelected && (
                 <span className="absolute top-2 right-2 grid size-4.5 place-items-center rounded-full bg-primary-500 text-neutral-00">
                   <CheckIcon aria-hidden="true" className="h-2 w-2.5" />
