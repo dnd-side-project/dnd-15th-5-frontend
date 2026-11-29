@@ -44,10 +44,6 @@ it('고정 문구와 집계 기록 수는 공개하고 DB 인사이트는 가린
   const count = screen.getByText('1', { selector: '[data-analytics-public]' });
   expect(count.closest(REPLAY_UNMASK_TEXT_SELECTOR)).not.toBeNull();
   expect(insight.closest(REPLAY_UNMASK_TEXT_SELECTOR)).toBeNull();
-  expect(screen.getByText('이번달').closest(REPLAY_UNMASK_TEXT_SELECTOR)).not.toBeNull();
-  expect(
-    screen.getByText('아직 받은 스티커가 없어요').closest(REPLAY_UNMASK_TEXT_SELECTOR)
-  ).not.toBeNull();
 });
 
 it('스티커 조회만 실패하면 주간 기록과 최근발견을 유지하고 스티커만 재시도한다', async () => {

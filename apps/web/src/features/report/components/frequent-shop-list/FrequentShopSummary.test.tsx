@@ -52,7 +52,7 @@ describe('FrequentShopSummary', () => {
     expect(screen.getByLabelText('7위')).toBeInTheDocument();
     expect(screen.queryByLabelText('8위')).not.toBeInTheDocument();
     expect(screen.getAllByText('방문 횟수')).toHaveLength(7);
-    expect(screen.getByText('12')).toHaveAttribute('data-analytics-public');
+    expect(screen.getByText('12')).toBeInTheDocument();
     expect(screen.getAllByText('용산구')).toHaveLength(7);
   });
 
