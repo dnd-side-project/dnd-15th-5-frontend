@@ -53,7 +53,7 @@ export default function CategoryChart({ categories }: CategoryChartProps) {
                       aria-hidden
                       className={`absolute inset-0 ${colorClassName} ${index === 0 ? 'rounded-l-lg' : ''} ${index === visibleCategories.length - 1 ? 'rounded-r-lg' : ''} group-focus-visible:ring-2 group-focus-visible:ring-inset group-focus-visible:ring-neutral-900`}
                     />
-                    <span id={`${chartId}-${index}`} className="sr-only" data-mp-mask="">
+                    <span id={`${chartId}-${index}`} className="sr-only" data-analytics-public="">
                       {category.category} {category.percentage}%
                     </span>
                     <span>
@@ -68,7 +68,7 @@ export default function CategoryChart({ categories }: CategoryChartProps) {
                         markerClassName={colorClassName}
                       >
                         <span data-analytics-public="">{category.category}</span>{' '}
-                        <span data-mp-mask="">{category.percentage}%</span>
+                        <span data-analytics-public="">{category.percentage}%</span>
                       </ReportChartTooltip>
                     </span>
                   </button>
@@ -83,7 +83,7 @@ export default function CategoryChart({ categories }: CategoryChartProps) {
                     className={`size-5 rounded-full ${REPORT_CATEGORY_COLOR_CLASS_NAMES[category.category]}`}
                   />
                   <span data-analytics-public="">{category.category}</span>{' '}
-                  <span data-mp-mask="">{category.percentage}%</span>
+                  <span data-analytics-public="">{category.percentage}%</span>
                 </li>
               ))}
             </ul>

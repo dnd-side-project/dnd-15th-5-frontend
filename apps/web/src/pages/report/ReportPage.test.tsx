@@ -36,13 +36,13 @@ beforeEach(() => {
   });
 });
 
-it('고정 문구는 공개하고 DB 기록 수와 인사이트는 공개 조상에 포함하지 않는다', async () => {
+it('고정 문구와 집계 기록 수는 공개하고 DB 인사이트는 가린다', async () => {
   jest.mocked(getStickerBoard).mockResolvedValue({ data: { days: [] } });
   renderReportPage();
 
   const insight = await screen.findByText('새로운 동네를 발견했어요');
-  const count = screen.getByText('1', { selector: '[data-mp-mask]' });
-  expect(count.closest(REPLAY_UNMASK_TEXT_SELECTOR)).toBeNull();
+  const count = screen.getByText('1', { selector: '[data-analytics-public]' });
+  expect(count.closest(REPLAY_UNMASK_TEXT_SELECTOR)).not.toBeNull();
   expect(insight.closest(REPLAY_UNMASK_TEXT_SELECTOR)).toBeNull();
   expect(screen.getByText('이번달').closest(REPLAY_UNMASK_TEXT_SELECTOR)).not.toBeNull();
   expect(

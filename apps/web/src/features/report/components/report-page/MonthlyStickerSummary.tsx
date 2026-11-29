@@ -72,7 +72,7 @@ export default function MonthlyStickerSummary({
             to={ROUTE_PATHS.monthlyRecordList}
           >
             <span data-analytics-public="">+</span>
-            <span id={countId} data-mp-mask="">
+            <span id={countId} data-analytics-public="">
               {additionalCount}
               <span className="sr-only">개</span>
             </span>

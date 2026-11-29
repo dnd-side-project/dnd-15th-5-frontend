@@ -37,8 +37,8 @@ it('실제 Replay 스냅샷에 사진 URL·입력·소비 내역·지도·접근
     <section data-analytics-private class="preserved-card-layout">
       <h2 data-analytics-public>이번달의 가게</h2>
       <img data-analytics-public src="/fixed-report-character.png">
-      <span data-analytics-public>카페</span><span data-mp-mask>PRIVATE_CATEGORY_RATIO</span>
-      <h2><span data-analytics-public>이번달 </span><span data-mp-mask>PRIVATE_RECORD_COUNT</span><span data-analytics-public>개의 기록이 쌓이고 있어요</span></h2>
+      <span data-analytics-public>카페</span><span data-analytics-public>60%</span>
+      <h2><span data-analytics-public>이번달 </span><span data-analytics-public>12</span><span data-analytics-public>개의 기록이 쌓이고 있어요</span></h2>
       <div class="preserved-item-layout"><span data-mp-mask>PRIVATE_STORE</span><span data-mp-mask>PRIVATE_AMOUNT</span></div>
     </section>
     <div data-analytics-block data-store="PRIVATE_ATTRIBUTE">hidden</div>
@@ -136,6 +136,8 @@ it('실제 Replay 스냅샷에 사진 URL·입력·소비 내역·지도·접근
     expect(snapshot).toContain('소비 기록을 작성해보세요.');
     expect(snapshot).toContain('기록 작성');
     expect(snapshot).toContain('개의 기록이 쌓이고 있어요');
+    expect(snapshot).toContain('"textContent":"12"');
+    expect(snapshot).toContain('60%');
     expect(snapshot).toContain('preserved-card-layout');
     expect(snapshot).toContain('preserved-item-layout');
     expect(snapshot).toContain('preserved-selected-shop');

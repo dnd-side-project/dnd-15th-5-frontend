@@ -18,7 +18,7 @@ export default function ReportActivitySummary({ items }: ReportActivitySummaryPr
               <dt data-analytics-public="" className="text-body-02-medium text-neutral-500">
                 {item.label}
               </dt>
-              <dd className="mt-2 text-title-01-semibold text-neutral-900" data-mp-mask="">
+              <dd className="mt-2 text-title-01-semibold text-neutral-900" data-analytics-public="">
                 {item.value}
               </dd>
             </div>

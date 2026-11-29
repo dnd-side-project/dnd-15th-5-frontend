@@ -29,7 +29,7 @@ export default function ReportMyPlace({ districts }: ReportMyPlaceProps) {
             </span>
             <p>
               <span className="block text-body-02-medium text-primary-400">
-                <span data-mp-mask="">{topDistrict.visits}</span>
+                <span data-analytics-public="">{topDistrict.visits}</span>
                 <span data-analytics-public="">회 방문</span>
               </span>
               <strong
@@ -56,7 +56,7 @@ export default function ReportMyPlace({ districts }: ReportMyPlaceProps) {
                     key={district.name}
                   >
                     <span className="text-label-01-medium text-neutral-500">
-                      <span data-mp-mask="">{district.visits}</span>
+                      <span data-analytics-public="">{district.visits}</span>
                       <span data-analytics-public="">회 방문</span>
                     </span>
                     <strong data-mp-mask="" className="mt-1 text-body-01-semibold text-neutral-900">

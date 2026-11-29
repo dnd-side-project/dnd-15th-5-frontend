@@ -47,7 +47,7 @@ export default function WeekdaySpendingChart({ insight, items }: WeekdaySpending
                     className={`w-full max-w-11.25 rounded-lg ${isHighlighted ? 'bg-primary-500' : 'bg-neutral-200'} group-focus-visible:ring-2 group-focus-visible:ring-neutral-900`}
                     style={{ height: `${barHeightPercentage}%` }}
                   />
-                  <span id={`${chartId}-${index}`} className="sr-only" data-mp-mask="">
+                  <span id={`${chartId}-${index}`} className="sr-only" data-analytics-public="">
                     {formattedCount}
                   </span>
                   <span>
@@ -56,7 +56,7 @@ export default function WeekdaySpendingChart({ insight, items }: WeekdaySpending
                         index === 0 ? 'start' : index === items.length - 1 ? 'end' : 'center'
                       }
                     >
-                      {formattedCount}
+                      <span data-analytics-public="">{formattedCount}</span>
                     </ReportChartTooltip>
                   </span>
                 </button>

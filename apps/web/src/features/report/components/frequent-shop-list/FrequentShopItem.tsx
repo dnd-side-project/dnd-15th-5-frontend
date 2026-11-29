@@ -59,7 +59,7 @@ export default function FrequentShopItem({
           <span data-analytics-public="" className="sr-only">
             방문 횟수
           </span>
-          <strong className="text-heading-03-semibold tabular-nums" data-mp-mask="">
+          <strong className="text-heading-03-semibold tabular-nums" data-analytics-public="">
             {visibleVisitCount}
           </strong>
           <span data-analytics-public="" className="pb-0.5 text-body-01-semibold">

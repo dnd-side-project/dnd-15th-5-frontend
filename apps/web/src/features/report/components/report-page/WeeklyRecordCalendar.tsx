@@ -40,7 +40,11 @@ function WeeklyRecordCellContent({ record, countId }: WeeklyRecordCellContentPro
           {date}
         </span>
       </div>
-      <span id={countId} data-mp-mask="" className="h-3 text-label-01-medium text-neutral-500">
+      <span
+        id={countId}
+        data-analytics-public=""
+        className="h-3 text-label-01-medium text-neutral-500"
+      >
         {count ? `+${count}` : ''}
       </span>
     </>

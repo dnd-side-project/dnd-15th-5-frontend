@@ -84,14 +84,14 @@ export default function ReportTopShops({ shops }: ReportTopShopsProps) {
                     <span className="mt-1 flex items-center gap-1.5 whitespace-nowrap text-body-02-medium text-neutral-500">
                       <span data-analytics-public="">이번 달 </span>
                       <em className="not-italic text-primary-400">
-                        <span data-mp-mask="">{shop.visits}</span>
+                        <span data-analytics-public="">{shop.visits}</span>
                         <span data-analytics-public="">번</span>
                       </em>
                       <span data-analytics-public=""> 방문</span>
                       <span aria-hidden className="size-1 rounded-full bg-neutral-400" />
                       <span data-analytics-public="">함께한 지 </span>
                       <em className="not-italic text-primary-400">
-                        <span data-mp-mask="">{shop.months}</span>
+                        <span data-analytics-public="">{shop.months}</span>
                         <span data-analytics-public="">개월째</span>
                       </em>
                     </span>
@@ -108,6 +108,8 @@ export default function ReportTopShops({ shops }: ReportTopShopsProps) {
                 </div>
                 {shop.rank === 1 && visibleStickerImages.length > 0 && (
                   <div
+                    data-analytics-public=""
+                    data-analytics-private=""
                     aria-label={`1위 가게 스티커 ${visibleStickerImages.length}개, 추가 ${additionalStickerCount}개`}
                     className={
                       shouldSpreadStickers
@@ -134,7 +136,10 @@ export default function ReportTopShops({ shops }: ReportTopShopsProps) {
                       </span>
                     ))}
                     {additionalStickerCount > 0 && (
-                      <span className="flex size-7.5 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-label-01-medium text-neutral-600">
+                      <span
+                        data-analytics-public=""
+                        className="flex size-7.5 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-label-01-medium text-neutral-600"
+                      >
                         +{additionalStickerCount}
                       </span>
                     )}

@@ -108,7 +108,7 @@ export default function ReportPage() {
                   />
                 ) : (
                   <span className="text-primary-500">
-                    <span data-mp-mask="">{monthlyCount}</span>
+                    <span data-analytics-public="">{monthlyCount}</span>
                     <span data-analytics-public="">개</span>
                   </span>
                 )}
