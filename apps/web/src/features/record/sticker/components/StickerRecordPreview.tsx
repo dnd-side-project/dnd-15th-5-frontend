@@ -38,6 +38,8 @@ type StickerRecordPreviewProps = {
   onDirtyChange?: (dirty: boolean) => void;
   sticker: string;
   isDefaultSticker: boolean;
+  /** 기본 이모지의 원본 자산 URL입니다. 표시에는 원본을, 다운로드에는 sticker를 사용합니다. */
+  defaultStickerImage?: string;
   defaultStickerCategory?: RecordCategory;
   onChangeImage: () => void;
   onBack?: () => void;
@@ -83,6 +85,7 @@ export default function StickerRecordPreview({
   onDirtyChange,
   sticker,
   isDefaultSticker,
+  defaultStickerImage,
   defaultStickerCategory,
   onChangeImage,
   onBack,
@@ -209,7 +212,7 @@ export default function StickerRecordPreview({
           >
             <img
               data-analytics-public={isDefaultSticker ? '' : undefined}
-              src={sticker}
+              src={isDefaultSticker ? (defaultStickerImage ?? sticker) : sticker}
               alt="기록에 적용한 스티커"
               className={cn('object-contain', isDefaultSticker ? 'size-32' : 'size-40')}
             />

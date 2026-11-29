@@ -146,7 +146,9 @@ it.each(['그만두기', '계속하기'])(
   async (action) => {
     render(<StickerRecordFlow onClose={mockClose} />);
     const sticker = await openRecordedDefault();
-    const originalUrl = sticker.getAttribute('src');
+    const originalSource = sticker.getAttribute('src');
+    const download = screen.getByRole('link', { name: '스티커 PNG 다운로드' });
+    const originalUrl = download.getAttribute('href');
     fireEvent.change(screen.getByRole('textbox', { name: '금액' }), { target: { value: '5500' } });
     let finish!: (response: Response) => void;
     jest.mocked(fetch).mockImplementationOnce(
@@ -161,17 +163,18 @@ it.each(['그만두기', '계속하기'])(
     fireEvent.click(screen.getByRole('button', { name: '이 스티커로 기록하기' }));
     fireEvent.click(screen.getByRole('button', { name: '이미지 변경 종료' }));
     await act(async () => finish({ ok: true, blob: async () => defaultStickerImage } as Response));
-    expect(sticker).toHaveAttribute('src', originalUrl);
+    expect(sticker).toHaveAttribute('src', originalSource);
     expect(URL.revokeObjectURL).not.toHaveBeenCalledWith(originalUrl);
     expect(screen.getByRole('dialog', { name: '이미지 변경을 그만둘까요?' })).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: action }));
     const result = screen.getByAltText('기록에 적용한 스티커');
     if (action === '그만두기') {
-      expect(result).toHaveAttribute('src', originalUrl);
+      expect(result).toHaveAttribute('src', originalSource);
       expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:photo-1');
       expect(URL.revokeObjectURL).not.toHaveBeenCalledWith(originalUrl);
     } else {
-      expect(result).toHaveAttribute('src', 'blob:photo-1');
+      expect(result).toHaveAttribute('src', 'cake.png');
+      expect(download).toHaveAttribute('href', 'blob:photo-1');
       expect(URL.revokeObjectURL).toHaveBeenCalledWith(originalUrl);
     }
     expect(screen.getByRole('textbox', { name: '금액' })).toHaveValue('5,500');
@@ -181,7 +184,9 @@ it.each(['그만두기', '계속하기'])(
 
 it('이미지 변경을 그만둔 뒤 도착한 결과는 무시하고 다음 변경은 정상 적용한다', async () => {
   render(<StickerRecordFlow onClose={mockClose} />);
-  const originalUrl = (await openRecordedDefault()).getAttribute('src');
+  await openRecordedDefault();
+  const download = screen.getByRole('link', { name: '스티커 PNG 다운로드' });
+  const originalUrl = download.getAttribute('href');
   let finish!: (response: Response) => void;
   jest.mocked(fetch).mockImplementationOnce(
     () =>
@@ -196,15 +201,13 @@ it('이미지 변경을 그만둔 뒤 도착한 결과는 무시하고 다음 �
   fireEvent.click(screen.getByRole('button', { name: '이미지 변경 종료' }));
   fireEvent.click(screen.getByRole('button', { name: '그만두기' }));
   await act(async () => finish({ ok: true, blob: async () => defaultStickerImage } as Response));
-  expect(screen.getByAltText('기록에 적용한 스티커')).toHaveAttribute('src', originalUrl);
+  expect(download).toHaveAttribute('href', originalUrl);
   expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
   fireEvent.click(screen.getByRole('button', { name: '이미지 변경' }));
   fireEvent.click(screen.getByRole('button', { name: '기본 스티커로 기록하기' }));
   fireEvent.click(screen.getByRole('button', { name: '케이크 스티커' }));
   fireEvent.click(screen.getByRole('button', { name: '이 스티커로 기록하기' }));
-  await waitFor(() =>
-    expect(screen.getByAltText('기록에 적용한 스티커')).not.toHaveAttribute('src', originalUrl)
-  );
+  await waitFor(() => expect(download).not.toHaveAttribute('href', originalUrl));
 });
 
 it.each([
@@ -792,7 +795,7 @@ it('테두리가 포함된 기본 스티커 PNG 원본을 기록과 다운로드
   expect(fetch).toHaveBeenCalledWith('cake.png', { signal: expect.any(AbortSignal) });
   expect(composeSticker).not.toHaveBeenCalled();
   expect(URL.createObjectURL).toHaveBeenCalledWith(defaultStickerImage);
-  expect(sticker).toHaveAttribute('src', 'blob:photo-0');
+  expect(sticker).toHaveAttribute('src', 'cake.png');
   expect(screen.getByRole('link', { name: '스티커 PNG 다운로드' })).toHaveAttribute(
     'href',
     'blob:photo-0'
@@ -905,7 +908,8 @@ it('이미지 변경의 자르기에서도 X는 종료 확인을 열고 계속 �
 it('시트에서 기본 스티커를 바꿔도 기록 폼의 입력 내용은 유지한다', async () => {
   render(<StickerRecordFlow onClose={mockClose} />);
   const sticker = await openRecordedDefault();
-  const previousUrl = sticker.getAttribute('src');
+  const download = screen.getByRole('link', { name: '스티커 PNG 다운로드' });
+  const previousUrl = download.getAttribute('href');
   fireEvent.change(screen.getByRole('textbox', { name: '메모' }), {
     target: { value: '방문 메모' },
   });
@@ -913,7 +917,8 @@ it('시트에서 기본 스티커를 바꿔도 기록 폼의 입력 내용은 �
   fireEvent.click(screen.getByRole('button', { name: '기본 스티커로 기록하기' }));
   fireEvent.click(screen.getByRole('button', { name: '케이크 스티커' }));
   fireEvent.click(screen.getByRole('button', { name: '이 스티커로 기록하기' }));
-  await waitFor(() => expect(sticker).not.toHaveAttribute('src', previousUrl));
+  await waitFor(() => expect(download).not.toHaveAttribute('href', previousUrl));
+  expect(sticker).toHaveAttribute('src', 'cake.png');
   expect(screen.getByRole('textbox', { name: '메모' })).toHaveValue('방문 메모');
   expect(URL.revokeObjectURL).toHaveBeenCalledWith(previousUrl);
 });

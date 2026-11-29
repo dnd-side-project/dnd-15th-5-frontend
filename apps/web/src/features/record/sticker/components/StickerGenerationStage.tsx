@@ -41,6 +41,8 @@ export default function StickerGenerationStage({
   );
   return (
     <section
+      data-analytics-public=""
+      data-analytics-private=""
       aria-label="스티커 생성"
       className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden"
     >
@@ -66,6 +68,7 @@ export default function StickerGenerationStage({
       )}
       {isProcessing && (
         <div
+          data-analytics-public=""
           role="status"
           aria-label="스티커 생성 중"
           className="relative flex flex-col items-center gap-5 px-8 text-center"

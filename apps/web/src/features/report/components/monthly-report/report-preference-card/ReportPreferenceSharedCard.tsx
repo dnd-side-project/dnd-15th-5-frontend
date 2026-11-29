@@ -66,11 +66,11 @@ export default function ReportPreferenceSharedCard({
           titleClassName
         )}
       >
-        <span aria-hidden className="text-base">
+        <span data-analytics-public="" aria-hidden className="text-base">
           ✦
         </span>
         <h2 className="text-center font-waguri text-card-title-03-regular">{title}</h2>
-        <span aria-hidden className="text-base">
+        <span data-analytics-public="" aria-hidden className="text-base">
           ✦
         </span>
       </div>

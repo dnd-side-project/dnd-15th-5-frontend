@@ -57,11 +57,11 @@ export default function ReportPreferenceCardFront({
           variantConfig.titleClassName
         )}
       >
-        <span aria-hidden className="text-xl">
+        <span data-analytics-public="" aria-hidden className="text-xl">
           ✦
         </span>
         <h1 className="text-center font-waguri text-card-title-01-regular">{title}</h1>
-        <span aria-hidden className="text-xl">
+        <span data-analytics-public="" aria-hidden className="text-xl">
           ✦
         </span>
       </div>

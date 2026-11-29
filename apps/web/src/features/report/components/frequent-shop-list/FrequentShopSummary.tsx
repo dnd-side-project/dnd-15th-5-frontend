@@ -47,7 +47,9 @@ export default function FrequentShopSummary({
     >
       <header className="sticky top-0 z-sticky-header bg-neutral-00 pt-1">{headerContent}</header>
 
-      <h1 className="sr-only">자주 소비한 곳</h1>
+      <h1 data-analytics-public="" className="sr-only">
+        자주 소비한 곳
+      </h1>
       {!isEmpty && (
         <p
           data-analytics-public=""

@@ -85,7 +85,10 @@ export default function FrequentShopList({
       <header className="z-sticky-header shrink-0 bg-neutral-00 pt-4">
         {headerContent}
         <div className="relative -mx-4 mt-4 h-15.5 border-b border-neutral-200 bg-neutral-00">
-          <div className="flex h-full items-center gap-1.5 overflow-x-auto px-4 pr-20">
+          <div
+            data-analytics-public=""
+            className="flex h-full items-center gap-1.5 overflow-x-auto px-4 pr-20"
+          >
             {CATEGORY_FILTERS.map((category) => (
               <CategoryChip
                 key={category}
@@ -101,6 +104,7 @@ export default function FrequentShopList({
             <button
               type="button"
               aria-label="기간 필터"
+              data-analytics-public=""
               aria-expanded={isPeriodFilterOpen}
               onClick={() => setIsPeriodFilterOpen(true)}
               className="flex h-7.25 w-8.5 items-center justify-center rounded-16 border border-neutral-300 outline-none focus-visible:ring-2 focus-visible:ring-primary-300 focus-visible:ring-offset-1"
@@ -112,7 +116,9 @@ export default function FrequentShopList({
       </header>
 
       <div className="min-h-0 flex flex-1 flex-col overflow-x-hidden overflow-y-auto">
-        <h1 className="sr-only">단골 리스트</h1>
+        <h1 data-analytics-public="" className="sr-only">
+          단골 리스트
+        </h1>
         <div className="flex flex-1 flex-col">
           {frequentPlacesQuery.isPending && <FrequentShopListSkeleton />}
 

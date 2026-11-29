@@ -60,6 +60,7 @@ export default function MonthPickerSheet({
           return (
             <li key={`${month.year}-${month.month}`}>
               <button
+                data-analytics-public=""
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => onSelect(month)}

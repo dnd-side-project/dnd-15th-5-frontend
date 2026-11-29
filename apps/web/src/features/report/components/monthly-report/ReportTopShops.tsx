@@ -50,7 +50,7 @@ export default function ReportTopShops({ shops }: ReportTopShopsProps) {
                   key={rank}
                 >
                   <RankIcon aria-label={`${rank}위`} className="h-10 w-9.5 shrink-0 opacity-40" />
-                  <p className="text-body-01-medium text-neutral-400">
+                  <p data-analytics-public="" className="text-body-01-medium text-neutral-400">
                     {EMPTY_RANK_MESSAGES[rank]}
                   </p>
                 </article>
@@ -74,14 +74,26 @@ export default function ReportTopShops({ shops }: ReportTopShopsProps) {
               >
                 <div className="flex w-full items-center gap-3 p-4 text-left">
                   <RankIcon aria-label={`${shop.rank}위`} className="h-10 w-9.5 shrink-0" />
-                  <span className="min-w-0 flex-1" data-mp-mask="">
-                    <strong className="block truncate text-title-02-semibold text-neutral-900">
+                  <span className="min-w-0 flex-1">
+                    <strong
+                      data-mp-mask=""
+                      className="block truncate text-title-02-semibold text-neutral-900"
+                    >
                       {shop.name}
                     </strong>
                     <span className="mt-1 flex items-center gap-1.5 whitespace-nowrap text-body-02-medium text-neutral-500">
-                      이번 달 <em className="not-italic text-primary-400">{shop.visits}번</em> 방문
+                      <span data-analytics-public="">이번 달 </span>
+                      <em className="not-italic text-primary-400">
+                        <span data-mp-mask="">{shop.visits}</span>
+                        <span data-analytics-public="">번</span>
+                      </em>
+                      <span data-analytics-public=""> 방문</span>
                       <span aria-hidden className="size-1 rounded-full bg-neutral-400" />
-                      함께한 지 <em className="not-italic text-primary-400">{shop.months}개월째</em>
+                      <span data-analytics-public="">함께한 지 </span>
+                      <em className="not-italic text-primary-400">
+                        <span data-mp-mask="">{shop.months}</span>
+                        <span data-analytics-public="">개월째</span>
+                      </em>
                     </span>
                   </span>
                   {shop.id && (

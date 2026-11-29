@@ -20,6 +20,7 @@ export default function SharedReportPage() {
   if (sharedCardQuery.isPending) {
     return (
       <main
+        data-analytics-public=""
         aria-label="공유 취향 카드 불러오는 중"
         className="min-h-screen-safe-top flex items-center justify-center"
         role="status"

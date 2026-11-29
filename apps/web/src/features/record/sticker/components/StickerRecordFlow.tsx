@@ -278,6 +278,7 @@ export default function StickerRecordFlow({
           <div hidden={stage !== 'record'} inert={isImageChangeOpen}>
             <StickerRecordPreview
               sticker={recordResult.sticker}
+              defaultStickerImage={recordedDefaultSticker?.defaultSticker?.image}
               isDefaultSticker={Boolean(recordedDefaultSticker)}
               defaultStickerCategory={recordedDefaultSticker?.category}
               onChangeImage={() => setIsImageChangeOpen(true)}

@@ -12,6 +12,7 @@ import type { MouseEventHandler } from 'react';
 import type { To } from 'react-router-dom';
 
 type StateViewBaseProps = {
+  /** Replay에 공개할 서비스 안내 문구만 사용합니다. DB 값·사용자 입력을 보간하지 않습니다. */
   title: string;
   description: string;
   headingAs: 'h1' | 'h2' | 'h3';
@@ -108,12 +109,16 @@ export function StateView(props: StateViewProps) {
       />
 
       <Heading
+        data-analytics-public=""
         id={titleId}
         className="mt-2.5 break-keep whitespace-pre-line text-balance text-title-02-semibold text-neutral-900"
       >
         {title}
       </Heading>
-      <p className="mt-2 break-keep whitespace-pre-line text-pretty text-body-02-semibold text-neutral-400">
+      <p
+        data-analytics-public=""
+        className="mt-2 break-keep whitespace-pre-line text-pretty text-body-02-semibold text-neutral-400"
+      >
         {description}
       </p>
 
@@ -129,14 +134,26 @@ function StateViewAction({ actionLabel, onAction, to }: StateViewActionProps) {
 
   if (to !== undefined) {
     return (
-      <LinkButton to={to} variant="primary" size="small" className={className}>
+      <LinkButton
+        data-analytics-public=""
+        to={to}
+        variant="primary"
+        size="small"
+        className={className}
+      >
         {actionLabel}
       </LinkButton>
     );
   }
 
   return (
-    <Button variant="primary" size="small" className={className} onClick={onAction}>
+    <Button
+      data-analytics-public=""
+      variant="primary"
+      size="small"
+      className={className}
+      onClick={onAction}
+    >
       {actionLabel}
     </Button>
   );

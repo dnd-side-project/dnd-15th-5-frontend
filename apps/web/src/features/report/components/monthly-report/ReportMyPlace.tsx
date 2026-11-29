@@ -21,21 +21,31 @@ export default function ReportMyPlace({ districts }: ReportMyPlaceProps) {
       <div data-analytics-private="">
         <div className="mt-3 grid grid-cols-[1.2fr_1fr] gap-3.75">
           <article className="flex h-41.25 flex-col justify-between rounded-16 bg-primary-50 p-4">
-            <span className="w-fit rounded-full bg-primary-400 px-3 py-1.75 text-label-01-semibold text-neutral-00/90">
+            <span
+              data-analytics-public=""
+              className="w-fit rounded-full bg-primary-400 px-3 py-1.75 text-label-01-semibold text-neutral-00/90"
+            >
               이달의 본거지
             </span>
-            <p data-mp-mask="">
+            <p>
               <span className="block text-body-02-medium text-primary-400">
-                {topDistrict.visits}회 방문
+                <span data-mp-mask="">{topDistrict.visits}</span>
+                <span data-analytics-public="">회 방문</span>
               </span>
-              <strong className="mt-0.5 block text-title-01-semibold text-neutral-900">
+              <strong
+                data-mp-mask=""
+                className="mt-0.5 block text-title-01-semibold text-neutral-900"
+              >
                 {topDistrict.name}
               </strong>
             </p>
           </article>
           <div className="flex flex-col gap-3.75">
             {otherDistricts.length === 0 ? (
-              <article className="flex h-41.25 items-center justify-center rounded-16 bg-neutral-50 px-4 text-center text-body-02-medium text-neutral-400">
+              <article
+                data-analytics-public=""
+                className="flex h-41.25 items-center justify-center rounded-16 bg-neutral-50 px-4 text-center text-body-02-medium text-neutral-400"
+              >
                 한 동네에 푹 빠진 달
               </article>
             ) : (
@@ -43,19 +53,22 @@ export default function ReportMyPlace({ districts }: ReportMyPlaceProps) {
                 {otherDistricts.slice(0, 2).map((district) => (
                   <article
                     className="flex h-18.75 flex-col justify-center rounded-16 bg-neutral-100 p-4"
-                    data-mp-mask=""
                     key={district.name}
                   >
                     <span className="text-label-01-medium text-neutral-500">
-                      {district.visits}회 방문
+                      <span data-mp-mask="">{district.visits}</span>
+                      <span data-analytics-public="">회 방문</span>
                     </span>
-                    <strong className="mt-1 text-body-01-semibold text-neutral-900">
+                    <strong data-mp-mask="" className="mt-1 text-body-01-semibold text-neutral-900">
                       {district.name}
                     </strong>
                   </article>
                 ))}
                 {otherDistricts.length === 1 && (
-                  <article className="flex h-18.75 items-center justify-center rounded-16 bg-neutral-50 px-4 text-center text-body-02-medium text-neutral-400">
+                  <article
+                    data-analytics-public=""
+                    className="flex h-18.75 items-center justify-center rounded-16 bg-neutral-50 px-4 text-center text-body-02-medium text-neutral-400"
+                  >
                     두 동네에 푹 빠진 달
                   </article>
                 )}

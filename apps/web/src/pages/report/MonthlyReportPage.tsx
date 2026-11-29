@@ -173,7 +173,7 @@ export default function MonthlyReportPage() {
       className="relative overflow-hidden bg-neutral-00 pb-10"
     >
       {isReportContentLoading && (
-        <span className="sr-only" role="status">
+        <span data-analytics-public="" className="sr-only" role="status">
           월간 리포트를 불러오는 중입니다.
         </span>
       )}

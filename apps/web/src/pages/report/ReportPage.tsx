@@ -63,7 +63,7 @@ export default function ReportPage() {
   return (
     <main ref={analyticsRef} aria-busy={isPending || isStickerPending} className="overflow-hidden">
       {(isPending || isStickerPending) && (
-        <span className="sr-only" role="status">
+        <span data-analytics-public="" className="sr-only" role="status">
           리포트를 불러오는 중입니다.
         </span>
       )}
@@ -90,6 +90,7 @@ export default function ReportPage() {
           <ReportSection
             action={
               <Link
+                data-analytics-public=""
                 className="flex shrink-0 items-center gap-1 text-body-02-medium text-neutral-500 outline-none focus-visible:ring-2 focus-visible:ring-primary-300 focus-visible:ring-offset-1"
                 to={ROUTE_PATHS.monthlyRecordList}
               >
@@ -99,16 +100,19 @@ export default function ReportPage() {
             }
             title={
               <>
-                이번달{' '}
+                <span data-analytics-public="">이번달 </span>
                 {isPending ? (
                   <Skeleton
                     as="span"
                     className="inline-block h-5 w-8 rounded-05 bg-primary-100 align-text-bottom"
                   />
                 ) : (
-                  <span className="text-primary-500">{monthlyCount}개</span>
+                  <span className="text-primary-500">
+                    <span data-mp-mask="">{monthlyCount}</span>
+                    <span data-analytics-public="">개</span>
+                  </span>
                 )}
-                의 기록이 쌓이고 있어요 !
+                <span data-analytics-public="">의 기록이 쌓이고 있어요 !</span>
               </>
             }
           >

@@ -51,7 +51,7 @@ export default function MonthSelector({
       >
         <CaretLeftIcon aria-hidden="true" className="size-6" />
       </button>
-      <Heading aria-label={headingLabel}>
+      <Heading data-analytics-public="" aria-label={headingLabel}>
         {onMonthClick ? (
           <button
             aria-expanded={isMonthPickerOpen}

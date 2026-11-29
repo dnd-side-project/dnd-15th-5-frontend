@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 import { REPORT_CATEGORY_COLOR_CLASS_NAMES } from '@/features/report/constants';
 import type { MonthlyReportCategory } from '@/features/report/types';
 
@@ -11,16 +13,17 @@ type CategoryChartProps = {
 /** 월간 소비 기록의 카테고리별 비율을 막대와 범례로 표시합니다. */
 export default function CategoryChart({ categories }: CategoryChartProps) {
   const visibleCategories = categories.filter((category) => category.percentage > 0);
-  const chartLabel = visibleCategories
-    .map((category) => `${category.category} ${category.percentage}%`)
-    .join(', ');
+  const chartId = useId();
 
   return (
     <section>
       <ReportSectionTitle title="카테고리 분포도" />
       <div data-analytics-private="">
         {visibleCategories.length === 0 ? (
-          <p className="mt-3 rounded-lg bg-neutral-50 py-5 text-center text-body-02-medium text-neutral-500">
+          <p
+            data-analytics-public=""
+            className="mt-3 rounded-lg bg-neutral-50 py-5 text-center text-body-02-medium text-neutral-500"
+          >
             카테고리 소비 데이터가 없어요
           </p>
         ) : (
@@ -28,7 +31,7 @@ export default function CategoryChart({ categories }: CategoryChartProps) {
             <div
               data-analytics-public=""
               data-analytics-private=""
-              aria-label={`카테고리 분포: ${chartLabel}`}
+              aria-label="카테고리 분포"
               className="mt-3 flex h-9.75"
               role="group"
             >
@@ -39,7 +42,8 @@ export default function CategoryChart({ categories }: CategoryChartProps) {
                   <button
                     data-analytics-public=""
                     data-analytics-private=""
-                    aria-label={`${category.category} ${category.percentage}%`}
+                    aria-label={category.category}
+                    aria-describedby={`${chartId}-${index}`}
                     className="group relative h-full focus-visible:outline-none"
                     key={category.category}
                     style={{ width: `${category.percentage}%` }}
@@ -49,6 +53,9 @@ export default function CategoryChart({ categories }: CategoryChartProps) {
                       aria-hidden
                       className={`absolute inset-0 ${colorClassName} ${index === 0 ? 'rounded-l-lg' : ''} ${index === visibleCategories.length - 1 ? 'rounded-r-lg' : ''} group-focus-visible:ring-2 group-focus-visible:ring-inset group-focus-visible:ring-neutral-900`}
                     />
+                    <span id={`${chartId}-${index}`} className="sr-only" data-mp-mask="">
+                      {category.category} {category.percentage}%
+                    </span>
                     <span>
                       <ReportChartTooltip
                         alignment={

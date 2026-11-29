@@ -249,9 +249,12 @@ export default function SpendingHistory({
       >
         {headerDescription && (
           <>
-            <h1 className="sr-only">{selectedMonth.month}월 소비 내역</h1>
+            <h1 data-analytics-public="" className="sr-only">
+              {selectedMonth.month}월 소비 내역
+            </h1>
             {!isEmpty && (
               <p
+                data-analytics-public=""
                 className={cn(
                   'text-center text-body-02-medium text-neutral-500 mb-2',
                   headerContent && headerContentGapClassName

@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { Link } from 'react-router-dom';
 
 import { ChevronRightIcon } from '@/shared/assets/icons';
@@ -18,6 +19,7 @@ export default function MonthlyStickerSummary({
   emptyActionPath,
   stickers,
 }: MonthlyStickerSummaryProps) {
+  const countId = useId();
   if (stickers.length === 0) {
     return (
       <div
@@ -63,11 +65,17 @@ export default function MonthlyStickerSummary({
         {additionalCount > 0 && (
           <Link
             data-analytics-public=""
-            aria-label={`추가 스티커 ${additionalCount}개 모두 보기`}
+            data-analytics-private=""
+            aria-label="추가 스티커 모두 보기"
+            aria-describedby={countId}
             className="flex size-8.75 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-label-01-medium text-neutral-500 outline-none focus-visible:ring-2 focus-visible:ring-primary-300 focus-visible:ring-offset-1"
             to={ROUTE_PATHS.monthlyRecordList}
           >
-            +{additionalCount}
+            <span data-analytics-public="">+</span>
+            <span id={countId} data-mp-mask="">
+              {additionalCount}
+              <span className="sr-only">개</span>
+            </span>
           </Link>
         )}
       </div>

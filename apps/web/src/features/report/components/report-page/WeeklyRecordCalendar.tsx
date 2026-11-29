@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { Link } from 'react-router-dom';
 
 import { cn } from '@/shared/lib/cn';
@@ -12,16 +13,20 @@ type WeeklyRecordCalendarProps = {
 
 type WeeklyRecordCellContentProps = {
   record: WeeklyRecord;
+  countId: string;
 };
 
-function WeeklyRecordCellContent({ record }: WeeklyRecordCellContentProps) {
+function WeeklyRecordCellContent({ record, countId }: WeeklyRecordCellContentProps) {
   const { count, date, day, isFuture, isToday } = record;
 
   return (
     <>
       <div className="flex flex-col items-center gap-1">
-        <span className="text-body-02-medium text-neutral-500">{day}</span>
+        <span data-analytics-public="" className="text-body-02-medium text-neutral-500">
+          {day}
+        </span>
         <span
+          data-analytics-public=""
           aria-current={isToday ? 'date' : undefined}
           className={cn(
             'flex size-8 items-center justify-center rounded-full text-body-01-medium transition-colors',
@@ -35,7 +40,9 @@ function WeeklyRecordCellContent({ record }: WeeklyRecordCellContentProps) {
           {date}
         </span>
       </div>
-      <span className="h-3 text-label-01-medium text-neutral-500">{count ? `+${count}` : ''}</span>
+      <span id={countId} data-mp-mask="" className="h-3 text-label-01-medium text-neutral-500">
+        {count ? `+${count}` : ''}
+      </span>
     </>
   );
 }
@@ -46,6 +53,7 @@ export default function WeeklyRecordCalendar({
   periodLabel,
   records,
 }: WeeklyRecordCalendarProps) {
+  const calendarId = useId();
   return (
     <ol
       data-analytics-private=""
@@ -53,7 +61,7 @@ export default function WeeklyRecordCalendar({
       aria-label={`${periodLabel} 소비 기록`}
       className="grid h-29.75 grid-cols-7 gap-1 rounded-16 bg-primary-50 px-3 py-3.25"
     >
-      {records.map((record) => {
+      {records.map((record, index) => {
         const { count, dateValue, isFuture, isToday } = record;
         const isClickable = Boolean(count) && !isFuture;
         const cellClassName =
@@ -66,7 +74,10 @@ export default function WeeklyRecordCalendar({
           >
             {isClickable ? (
               <Link
-                aria-label={`${dateValue} 소비 기록 ${count}개 보기`}
+                data-analytics-public=""
+                data-analytics-private=""
+                aria-label={`${dateValue} 소비 기록 보기`}
+                aria-describedby={`${calendarId}-${index}`}
                 className={cn(
                   cellClassName,
                   'group hover:bg-primary-100 active:bg-primary-100 focus-visible:ring-2 focus-visible:ring-primary-300 focus-visible:ring-inset focus-visible:outline-none'
@@ -74,11 +85,11 @@ export default function WeeklyRecordCalendar({
                 state={{ scrollToDate: dateValue }}
                 to={historyPath}
               >
-                <WeeklyRecordCellContent record={record} />
+                <WeeklyRecordCellContent record={record} countId={`${calendarId}-${index}`} />
               </Link>
             ) : (
               <div className={cellClassName}>
-                <WeeklyRecordCellContent record={record} />
+                <WeeklyRecordCellContent record={record} countId={`${calendarId}-${index}`} />
               </div>
             )}
           </li>

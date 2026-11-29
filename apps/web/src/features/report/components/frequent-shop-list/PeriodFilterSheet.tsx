@@ -34,10 +34,14 @@ export default function PeriodFilterSheet({
       snapPoint="medium"
       snapPoints={PERIOD_FILTER_SNAP_POINTS}
     >
-      <h2 id="period-filter-title" className="px-2 pt-1 pb-3 text-title-01-bold text-neutral-900">
+      <h2
+        data-analytics-public=""
+        id="period-filter-title"
+        className="px-2 pt-1 pb-3 text-title-01-bold text-neutral-900"
+      >
         기간
       </h2>
-      <ul>
+      <ul data-analytics-public="">
         {PERIOD_OPTIONS.map(({ label, value }) => {
           const isSelected = value === selectedPeriod;
 

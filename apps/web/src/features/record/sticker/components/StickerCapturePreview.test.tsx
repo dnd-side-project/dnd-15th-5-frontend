@@ -1,6 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 
 import { usePrefersReducedMotion } from '@/shared/hooks/usePrefersReducedMotion';
+import {
+  REPLAY_BLOCK_SELECTOR,
+  REPLAY_UNMASK_TEXT_SELECTOR,
+} from '@/shared/lib/analytics/replay/replayPolicy';
 
 import StickerCapturePreview from './StickerCapturePreview';
 
@@ -60,4 +64,23 @@ it('처리 중에는 사용을 막고 취소를 제공하며 완료 후에는 �
   rerender(<StickerCapturePreview {...props} />);
   fireEvent.click(screen.getByRole('button', { name: '다시 찍기' }));
   expect(props.onReselect).toHaveBeenCalledTimes(1);
+});
+
+it('진행 문구와 조작부를 공개하고 사진과 외부 오류 내용은 Replay에서 가린다', () => {
+  render(
+    <StickerCapturePreview
+      {...props}
+      isProcessing
+      message="사진을 준비하고 있어요"
+      error="PRIVATE_CAMERA_ERROR"
+    />
+  );
+
+  for (const text of ['사진을 준비하고 있어요', '취소', '이 스티커 사용', '다시 시도']) {
+    const element = screen.getByText(text);
+    expect(element.closest(REPLAY_UNMASK_TEXT_SELECTOR)).not.toBeNull();
+    expect(element.closest(REPLAY_BLOCK_SELECTOR)).toBeNull();
+  }
+  expect(screen.getByText('PRIVATE_CAMERA_ERROR').closest(REPLAY_UNMASK_TEXT_SELECTOR)).toBeNull();
+  expect(screen.getByAltText('선택한 원본 사진').matches(REPLAY_BLOCK_SELECTOR)).toBe(true);
 });

@@ -63,6 +63,8 @@ function ModalSheetContent({ ariaLabel, children, className, onClose }: ModalShe
   return (
     <div
       ref={containerRef}
+      data-analytics-public=""
+      data-analytics-private=""
       role="dialog"
       aria-label={ariaLabel}
       aria-modal="true"
@@ -260,7 +262,7 @@ export default function HomeBottomSheet({
     };
   }, [isRecommendationCard, handleVisibleHeightChange]);
   const renderSegmentedToggle = () => (
-    <div className="pb-2">
+    <div data-analytics-public="" className="pb-2">
       <SegmentedToggle
         options={[
           { label: '자주 소비한 곳', value: 'frequentShops' },
@@ -393,6 +395,8 @@ export default function HomeBottomSheet({
         <div className="mobile-frame pointer-events-none fixed inset-x-0 bottom-0 z-bottom-sheet">
           <section
             ref={recommendationCardRef}
+            data-analytics-public=""
+            data-analytics-private=""
             aria-label="추천 동네 설정 안내"
             className="pointer-events-auto max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-t-30 bg-neutral-00 px-4 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))]"
           >

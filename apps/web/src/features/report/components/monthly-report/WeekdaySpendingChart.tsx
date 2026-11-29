@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 import { WEEKDAY_FULL_LABELS } from '@/features/report/constants';
 import type { MonthlyReportWeekdaySpending } from '@/features/report/types';
 import { getRelativeBarHeightPercentage } from '@/features/report/utils/reportChart';
@@ -13,6 +15,7 @@ type WeekdaySpendingChartProps = {
 /** 요일별 소비 횟수를 상대 높이의 막대 차트로 표시합니다. */
 export default function WeekdaySpendingChart({ insight, items }: WeekdaySpendingChartProps) {
   const maximumCount = Math.max(...items.map((item) => item.count), 0);
+  const chartId = useId();
 
   return (
     <section>
@@ -34,7 +37,8 @@ export default function WeekdaySpendingChart({ insight, items }: WeekdaySpending
                 <button
                   data-analytics-public=""
                   data-analytics-private=""
-                  aria-label={`${WEEKDAY_FULL_LABELS[item.day]} 소비 ${formattedCount}`}
+                  aria-label={`${WEEKDAY_FULL_LABELS[item.day]} 소비 횟수`}
+                  aria-describedby={`${chartId}-${index}`}
                   className="group relative flex min-h-0 w-full flex-1 items-end justify-center focus-visible:outline-none"
                   type="button"
                 >
@@ -43,15 +47,21 @@ export default function WeekdaySpendingChart({ insight, items }: WeekdaySpending
                     className={`w-full max-w-11.25 rounded-lg ${isHighlighted ? 'bg-primary-500' : 'bg-neutral-200'} group-focus-visible:ring-2 group-focus-visible:ring-neutral-900`}
                     style={{ height: `${barHeightPercentage}%` }}
                   />
-                  <ReportChartTooltip
-                    alignment={
-                      index === 0 ? 'start' : index === items.length - 1 ? 'end' : 'center'
-                    }
-                  >
+                  <span id={`${chartId}-${index}`} className="sr-only" data-mp-mask="">
                     {formattedCount}
-                  </ReportChartTooltip>
+                  </span>
+                  <span>
+                    <ReportChartTooltip
+                      alignment={
+                        index === 0 ? 'start' : index === items.length - 1 ? 'end' : 'center'
+                      }
+                    >
+                      {formattedCount}
+                    </ReportChartTooltip>
+                  </span>
                 </button>
                 <span
+                  data-analytics-public=""
                   className={
                     isHighlighted
                       ? 'text-body-02-semibold text-neutral-900'

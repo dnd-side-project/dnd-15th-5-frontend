@@ -39,7 +39,8 @@ describe('WeeklyRecordCalendar', () => {
       </MemoryRouter>
     );
 
-    const historyLink = screen.getByRole('link', { name: '2026-08-18 소비 기록 2개 보기' });
+    const historyLink = screen.getByRole('link', { name: '2026-08-18 소비 기록 보기' });
+    expect(historyLink).toHaveAccessibleDescription('+2');
 
     expect(historyLink).toHaveAttribute('href', '/report/history');
     expect(screen.getAllByRole('link')).toHaveLength(1);

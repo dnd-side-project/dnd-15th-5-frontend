@@ -60,7 +60,9 @@ export default function ReportHeroCard() {
               className="report-card-texture"
               src={ReportCardTextureImage}
             />
-            <span className="report-card-question">?</span>
+            <span data-analytics-public="" className="report-card-question">
+              ?
+            </span>
           </div>
         </div>
       </div>

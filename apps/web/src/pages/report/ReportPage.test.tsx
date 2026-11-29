@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 import { getCurrentStatus, getStickerBoard } from '@/features/report/apis/clients';
+import { REPLAY_UNMASK_TEXT_SELECTOR } from '@/shared/lib/analytics/replay/replayPolicy';
 
 import ReportPage from './ReportPage';
 
@@ -33,6 +34,20 @@ beforeEach(() => {
       recentDiscoveryMessage: '새로운 동네를 발견했어요',
     },
   });
+});
+
+it('고정 문구는 공개하고 DB 기록 수와 인사이트는 공개 조상에 포함하지 않는다', async () => {
+  jest.mocked(getStickerBoard).mockResolvedValue({ data: { days: [] } });
+  renderReportPage();
+
+  const insight = await screen.findByText('새로운 동네를 발견했어요');
+  const count = screen.getByText('1', { selector: '[data-mp-mask]' });
+  expect(count.closest(REPLAY_UNMASK_TEXT_SELECTOR)).toBeNull();
+  expect(insight.closest(REPLAY_UNMASK_TEXT_SELECTOR)).toBeNull();
+  expect(screen.getByText('이번달').closest(REPLAY_UNMASK_TEXT_SELECTOR)).not.toBeNull();
+  expect(
+    screen.getByText('아직 받은 스티커가 없어요').closest(REPLAY_UNMASK_TEXT_SELECTOR)
+  ).not.toBeNull();
 });
 
 it('스티커 조회만 실패하면 주간 기록과 최근발견을 유지하고 스티커만 재시도한다', async () => {

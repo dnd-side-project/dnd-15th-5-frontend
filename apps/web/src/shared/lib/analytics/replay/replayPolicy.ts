@@ -14,7 +14,7 @@ export const REPLAY_BLOCK_SELECTOR = [
   'textarea',
   'select',
   '[contenteditable]',
-  '[role="alert"]',
+  '[role="alert"]:not([data-analytics-public])',
   '[data-visit-id]',
   '[data-mp-block]',
   '[data-analytics-block]',
