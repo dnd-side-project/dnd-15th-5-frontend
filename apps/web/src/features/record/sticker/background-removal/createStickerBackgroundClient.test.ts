@@ -140,15 +140,33 @@ it('화면 이탈은 준비 중인 Worker와 사진 요청을 모두 정리한�
   expect(workers[0].terminate).toHaveBeenCalledTimes(1);
 });
 
-it('워밍업 실패는 조용히 정리하고 사진 선택 시 새 Worker로 재시도한다', async () => {
+it('생성 요청 전에 준비가 실패하면 remove가 새 Worker에서 바로 재시도한다', async () => {
   client.prepare();
   workers[0].respond({ type: 'error', message: 'prepare failed' });
-  client.prepare();
-  expect(workers[1].postMessage).toHaveBeenCalledWith({ type: 'prepare' });
+  expect(workers[0].terminate).toHaveBeenCalledTimes(1);
+  expect(workers).toHaveLength(1);
+
   const promise = client.remove(image, new AbortController().signal, jest.fn());
+  expect(workers).toHaveLength(2);
+  expect(workers[1].postMessage).toHaveBeenCalledTimes(1);
+  expect(workers[1].postMessage).toHaveBeenCalledWith({ type: 'remove', requestId: 1, image });
   workers[1].respond({ type: 'success', requestId: 1, blob: result });
   await expect(promise).resolves.toBe(result);
+});
+
+it('준비 실패 후 다음 사진 진입에서 prepare가 새 Worker를 준비한다', async () => {
+  client.prepare();
+  workers[0].respond({ type: 'error', message: 'prepare failed' });
   expect(workers[0].terminate).toHaveBeenCalledTimes(1);
+  expect(workers).toHaveLength(1);
+
+  client.prepare();
+  expect(workers).toHaveLength(2);
+  expect(workers[1].postMessage).toHaveBeenCalledWith({ type: 'prepare' });
+  const promise = client.remove(image, new AbortController().signal, jest.fn());
+  expect(workers).toHaveLength(2);
+  workers[1].respond({ type: 'success', requestId: 1, blob: result });
+  await expect(promise).resolves.toBe(result);
 });
 
 it('요청 시간이 초과되면 Worker를 종료하고 오류를 전달한다', async () => {
