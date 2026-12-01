@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 
 import type { ConsumptionSaveRequest } from '@/features/record/apis/dto';
@@ -5,6 +6,7 @@ import { resolveStickerRecordMediaId } from '@/features/record/apis/services/res
 import type { StickerRecordDraft, StickerRecordMedia } from '@/features/record/types';
 import {
   createStickerConsumptionRequest,
+  type StickerRecordMediaId,
   validateStickerRecordDraft,
 } from '@/features/record/utils/createStickerConsumptionRequest';
 
@@ -20,6 +22,10 @@ export const useStickerRecordSubmission = ({
   errorMessage,
   onSuccess,
 }: UseStickerRecordSubmissionParams) => {
+  const queryClient = useQueryClient();
+  const uploaded = useRef<{ image: Blob; mediaId: StickerRecordMediaId; expiresAt: number } | null>(
+    null
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const isPendingRef = useRef(false);
@@ -31,6 +37,7 @@ export const useStickerRecordSubmission = ({
     return () => {
       isMountedRef.current = false;
       controllerRef.current?.abort();
+      uploaded.current = null;
     };
   }, []);
 
@@ -44,9 +51,25 @@ export const useStickerRecordSubmission = ({
 
     try {
       validateStickerRecordDraft(draft);
-      const mediaId = await resolveStickerRecordMediaId(media, controller.signal);
-      controller.signal.throwIfAborted();
+      const cached = uploaded.current;
+      let mediaId: StickerRecordMediaId;
+      if (
+        media.source === 'photo' &&
+        cached?.image === media.image &&
+        cached.expiresAt > Date.now()
+      ) {
+        mediaId = cached.mediaId;
+      } else {
+        uploaded.current = null;
+        const resolved = await resolveStickerRecordMediaId(media, controller.signal, queryClient);
+        controller.signal.throwIfAborted();
+        mediaId = resolved.mediaId;
+        if (media.source === 'photo' && resolved.expiresAt !== undefined) {
+          uploaded.current = { image: media.image, mediaId, expiresAt: resolved.expiresAt };
+        }
+      }
       await save(createStickerConsumptionRequest(draft, mediaId));
+      uploaded.current = null;
       if (isMountedRef.current) onSuccess?.();
     } catch (error) {
       if (isMountedRef.current && !controller.signal.aborted) {

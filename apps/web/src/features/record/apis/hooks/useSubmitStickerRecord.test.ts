@@ -1,8 +1,17 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
+import { createElement, type ReactNode } from 'react';
 
 import { findStickers, upload } from '@/features/record/apis/clients';
 
 import { useSubmitStickerRecord } from './useSubmitStickerRecord';
+
+const setup = () => {
+  const client = new QueryClient();
+  const wrapper = ({ children }: { children: ReactNode }) =>
+    createElement(QueryClientProvider, { client, children });
+  return renderHook(useSubmitStickerRecord, { wrapper });
+};
 
 const mockCreate = jest.fn();
 jest.mock('@/features/record/apis/clients', () => ({ upload: jest.fn(), findStickers: jest.fn() }));
@@ -40,7 +49,7 @@ it('기본 이모지는 카테고리·이름으로 서버 ID를 찾아 업로드
       { category: '카페', name: '커피', stickerItemId: 934 },
     ],
   });
-  const { result } = renderHook(useSubmitStickerRecord);
+  const { result } = setup();
   await act(async () =>
     result.current.submit(
       { source: 'default', category: '카페', name: '커피' },
@@ -66,7 +75,7 @@ it.each([
   },
 ])('서버 목록에 없거나 ID를 특정할 수 없는 이모지는 저장하지 않는다', async ({ data }) => {
   jest.mocked(findStickers).mockResolvedValueOnce({ data });
-  const { result } = renderHook(useSubmitStickerRecord);
+  const { result } = setup();
   await act(async () =>
     result.current.submit({ source: 'default', category: '카페', name: '커피' }, draft)
   );
@@ -75,9 +84,23 @@ it.each([
   expect(result.current.submitError).toContain('서버 목록');
 });
 
+it('목록에서 선택한 이모지를 찾지 못하면 재시도 시 최신 목록을 요청한다', async () => {
+  jest.mocked(findStickers).mockResolvedValueOnce({ data: [] });
+  const { result } = setup();
+  const media = { source: 'default' as const, category: '카페' as const, name: '커피' };
+
+  await act(async () => result.current.submit(media, draft));
+  expect(result.current.submitError).toContain('서버 목록');
+  expect(mockCreate).not.toHaveBeenCalled();
+
+  await act(async () => result.current.submit(media, draft));
+  expect(findStickers).toHaveBeenCalledTimes(2);
+  expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ stickerItemId: 173 }));
+});
+
 it('목록 조회 실패 시 이모지를 이미지 업로드로 대체하지 않고 재시도한다', async () => {
   jest.mocked(findStickers).mockRejectedValueOnce(new Error('목록 조회 실패'));
-  const { result } = renderHook(useSubmitStickerRecord);
+  const { result } = setup();
   const media = { source: 'default' as const, category: '카페' as const, name: '커피' };
   await act(async () => result.current.submit(media, draft));
   expect(result.current.submitError).toBe('목록 조회 실패');
@@ -91,7 +114,7 @@ it('기본 이모지는 이모지 카테고리로 ID를 찾고 변경한 소비 
   jest
     .mocked(findStickers)
     .mockResolvedValueOnce({ data: [{ category: '운동', name: '근육', stickerItemId: 51 }] });
-  const { result } = renderHook(useSubmitStickerRecord);
+  const { result } = setup();
   await act(async () =>
     result.current.submit({ source: 'default', category: '운동', name: '근육' }, draft)
   );
@@ -103,7 +126,7 @@ it('기본 이모지는 이모지 카테고리로 ID를 찾고 변경한 소비 
 });
 
 it('가공된 PNG를 먼저 업로드하고 imageId와 OCR ID를 최종 등록에 전달한다', async () => {
-  const { result } = renderHook(useSubmitStickerRecord);
+  const { result } = setup();
   await act(async () =>
     result.current.submit(
       { source: 'photo', image },
@@ -140,7 +163,7 @@ it('업로드 실패 시 등록을 호출하지 않고 같은 이미지로 재�
   jest
     .mocked(upload)
     .mockRejectedValueOnce({ response: { data: { message: '저장소 연결 실패' } } });
-  const { result } = renderHook(useSubmitStickerRecord);
+  const { result } = setup();
   await act(async () => result.current.submit({ source: 'photo', image }, draft));
   expect(mockCreate).not.toHaveBeenCalled();
   expect(result.current.submitError).toBe('저장소 연결 실패');
@@ -149,13 +172,41 @@ it('업로드 실패 시 등록을 호출하지 않고 같은 이미지로 재�
   expect(mockCreate).toHaveBeenCalledTimes(1);
 });
 
-it('등록 실패 후 재시도하면 이미지를 새로 업로드해 새 ID를 사용한다', async () => {
-  mockCreate.mockRejectedValueOnce(new Error('이미지가 만료됐어요'));
+it('업로드 성공 후 등록만 실패하면 같은 이미지 ID로 재시도한다', async () => {
+  mockCreate.mockRejectedValueOnce(new Error('저장에 실패했어요'));
   jest.mocked(upload).mockResolvedValueOnce({ data: { imageId: 41 } });
-  const { result } = renderHook(useSubmitStickerRecord);
+  const { result } = setup();
   await act(async () => result.current.submit({ source: 'photo', image }, draft));
   await act(async () => result.current.submit({ source: 'photo', image }, draft));
+  expect(upload).toHaveBeenCalledTimes(1);
+  expect(mockCreate.mock.calls.map(([request]) => request.imageId)).toEqual([41, 41]);
+});
+
+it.each([
+  { description: '사진을 바꾸면', replacement: new Blob(['new'], { type: 'image/png' }) },
+  {
+    description: '서버 만료 시각이 지났으면',
+    replacement: image,
+    expiresAt: new Date(0).toISOString(),
+  },
+])('등록 실패 후 $description 새 이미지를 업로드한다', async ({ replacement, expiresAt }) => {
+  mockCreate.mockRejectedValueOnce(new Error('저장에 실패했어요'));
+  jest.mocked(upload).mockResolvedValueOnce({ data: { imageId: 41, expiresAt } });
+  const { result } = setup();
+  await act(async () => result.current.submit({ source: 'photo', image }, draft));
+  await act(async () => result.current.submit({ source: 'photo', image: replacement }, draft));
+  expect(upload).toHaveBeenCalledTimes(2);
   expect(mockCreate.mock.calls.map(([request]) => request.imageId)).toEqual([41, 42]);
+});
+
+it('기본 스티커 저장 재시도에서 서버 카탈로그 캐시를 사용한다', async () => {
+  mockCreate.mockRejectedValueOnce(new Error('저장에 실패했어요'));
+  const { result } = setup();
+  const media = { source: 'default' as const, category: '카페' as const, name: '커피' };
+  await act(async () => result.current.submit(media, draft));
+  await act(async () => result.current.submit(media, draft));
+  expect(findStickers).toHaveBeenCalledTimes(1);
+  expect(mockCreate).toHaveBeenCalledTimes(2);
 });
 
 it('연속 클릭은 업로드와 등록을 중복해서 실행하지 않는다', async () => {
@@ -165,7 +216,7 @@ it('연속 클릭은 업로드와 등록을 중복해서 실행하지 않는다'
       finish = resolve;
     })
   );
-  const { result } = renderHook(useSubmitStickerRecord);
+  const { result } = setup();
   let task!: Promise<void>;
   act(() => {
     task = result.current.submit({ source: 'photo', image }, draft);
@@ -186,7 +237,7 @@ it('화면을 떠나면 업로드 요청을 취소하고 늦은 결과로 기록
       finish = resolve;
     })
   );
-  const { result, unmount } = renderHook(useSubmitStickerRecord);
+  const { result, unmount } = setup();
   let task!: Promise<void>;
   act(() => {
     task = result.current.submit({ source: 'photo', image }, draft);
@@ -206,7 +257,7 @@ it.each([
   new Blob(['gif'], { type: 'image/gif' }),
   new Blob([new Uint8Array(5 * 1024 * 1024 + 1)], { type: 'image/png' }),
 ])('업로드 제약을 벗어난 이미지는 서버로 보내지 않는다', async (invalidImage) => {
-  const { result } = renderHook(useSubmitStickerRecord);
+  const { result } = setup();
   await act(async () => result.current.submit({ source: 'photo', image: invalidImage }, draft));
   expect(upload).not.toHaveBeenCalled();
   expect(result.current.submitError).not.toBe('');
