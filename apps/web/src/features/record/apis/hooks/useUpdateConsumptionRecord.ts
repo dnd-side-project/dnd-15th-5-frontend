@@ -17,12 +17,12 @@ export const useUpdateConsumptionRecord = (consumptionId: number, onSuccess: () 
       await mutation.mutateAsync({ consumptionId, data });
       const detailKey = getGetConsumptionQueryKey(consumptionId);
       // NOTE: 편집 중인 폼을 재조회로 초기화하지 않고 다음 진입 때 상세 정보를 갱신합니다.
-      await queryClient.invalidateQueries({
+      void queryClient.invalidateQueries({
         queryKey: detailKey,
         exact: true,
         refetchType: 'none',
       });
-      await queryClient.invalidateQueries({
+      void queryClient.invalidateQueries({
         predicate: (query) =>
           isConsumptionRelatedQuery(query) && query.queryKey[0] !== detailKey[0],
       });

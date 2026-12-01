@@ -36,7 +36,10 @@ export default function HomePage() {
   const { hasUnreadNotification } = useHasUnreadNotificationQuery();
   const { stickers } = useVisitedPlaceStickersQuery();
   const { openVisitedPlaceOnMap } = useOpenVisitedPlaceOnMap();
-  const homePageState = location.state as { createdPlace?: CreatedConsumptionPlace } | null;
+  const homePageState = location.state as {
+    createdPlace?: CreatedConsumptionPlace;
+    savedAt?: number;
+  } | null;
   const stateCreatedPlace = homePageState?.createdPlace;
   const receiptCreatedPlace = parseCreatedConsumptionPlace(searchParams);
   const createdPlace = stateCreatedPlace ?? receiptCreatedPlace;
@@ -65,6 +68,7 @@ export default function HomePage() {
 
   useCreatedConsumptionResult({
     createdPlace,
+    savedAt: stateCreatedPlace ? homePageState?.savedAt : undefined,
     recordMethod,
     onHandled: handleCreatedConsumptionResult,
   });

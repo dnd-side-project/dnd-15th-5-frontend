@@ -35,6 +35,7 @@ type StickerRecordFlowProps = {
   isExitBlocked?: boolean;
   onSearchShop?: () => void;
   onScanReceipt?: () => Promise<ReceiptScanData | null> | void;
+  onOpenDefaultSticker?: () => void;
   onReceiptShopSelected?: (shop: ShopSearchResult) => void;
   onSubmit?: (media: StickerRecordMedia, draft: StickerRecordDraft) => void;
   isSubmitting?: boolean;
@@ -53,6 +54,7 @@ export default function StickerRecordFlow({
   isExitBlocked = false,
   onSearchShop,
   onScanReceipt,
+  onOpenDefaultSticker,
   onReceiptShopSelected,
   onSubmit,
   isSubmitting,
@@ -139,6 +141,10 @@ export default function StickerRecordFlow({
       showToast({ type: 'error', message: '이미지를 가져오지 못했어요. 다시 시도해주세요.' }),
   });
   const handleCapturePhoto = () => void capturePhoto();
+  const handleOpenDefaultStickers = () => {
+    onOpenDefaultSticker?.();
+    openDefaultStickers();
+  };
 
   return (
     <>
@@ -204,7 +210,7 @@ export default function StickerRecordFlow({
             isCapturing={isCapturing}
             onCapture={isApp ? handleCapturePhoto : undefined}
             onImportImage={handleImportImage}
-            onSelectDefaultSticker={openDefaultStickers}
+            onSelectDefaultSticker={handleOpenDefaultStickers}
           />
         )}
         {preview && isCameraPreview && (
@@ -267,7 +273,7 @@ export default function StickerRecordFlow({
             onClose={() => setIsImageChangeOpen(false)}
             onTakePhoto={isApp ? handleCapturePhoto : undefined}
             onImportImage={handleImportImage}
-            onSelectDefaultSticker={openDefaultStickers}
+            onSelectDefaultSticker={handleOpenDefaultStickers}
           />
         )}
         {(stage === 'select' || stage === 'crop') && error && (

@@ -92,6 +92,31 @@ describe('useCreatedConsumptionResult', () => {
     expect(onHandled).toHaveBeenCalledTimes(1);
   });
 
+  it('저장 이후 조회한 장소가 재방문이면 일반 완료를 안내한다', async () => {
+    refetchStickers.mockResolvedValueOnce([{ ...firstVisitSticker, visitCount: 2 }]);
+
+    renderHook(() => useCreatedConsumptionResult({ createdPlace, savedAt: 100, onHandled }));
+    await act(async () => {});
+
+    expect(refetchStickers).toHaveBeenCalledWith(100);
+    expect(showToast).toHaveBeenCalledWith({
+      type: 'success',
+      message: '방문기록이 등록되었어요',
+      placement: 'above-bottom-sheet',
+    });
+    expect(onHandled).toHaveBeenCalledTimes(1);
+  });
+
+  it('재조회가 실패하고 캐시에 장소가 없어도 저장 완료를 안내한다', async () => {
+    refetchStickers.mockRejectedValueOnce(new Error('network error'));
+
+    renderHook(() => useCreatedConsumptionResult({ createdPlace, onHandled }));
+    await act(async () => {});
+
+    expect(showToast).toHaveBeenCalledWith({ type: 'success', message: '방문기록이 등록되었어요' });
+    expect(onHandled).toHaveBeenCalledTimes(1);
+  });
+
   it('재조회 중 화면을 떠나면 완료 토스트와 상세 시트를 열지 않는다', async () => {
     let finish!: (stickers: readonly MapSticker[]) => void;
     refetchStickers.mockImplementation(
