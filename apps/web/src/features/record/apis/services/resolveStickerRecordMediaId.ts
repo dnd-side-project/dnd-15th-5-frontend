@@ -10,6 +10,11 @@ const STICKER_CATALOG_STALE_TIME = 5 * 60 * 1000;
 const UPLOAD_TTL = 24 * 60 * 60 * 1000;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
+export const getStickerCatalogQueryOptions = () =>
+  getFindStickersQueryOptions({
+    query: { staleTime: STICKER_CATALOG_STALE_TIME, retry: false },
+  });
+
 /** 기존 미디어 ID는 보존하고 새 사진 업로드 또는 기본 스티커 조회로 저장할 ID를 구합니다. */
 export const resolveStickerRecordMediaId = async (
   media: StickerRecordMedia,
@@ -21,9 +26,7 @@ export const resolveStickerRecordMediaId = async (
     return { mediaId: { stickerItemId: media.stickerItemId } };
   }
   if (media.source === 'default') {
-    const options = getFindStickersQueryOptions({
-      query: { staleTime: STICKER_CATALOG_STALE_TIME, retry: false },
-    });
+    const options = getStickerCatalogQueryOptions();
     const response = await queryClient.fetchQuery(options);
     signal.throwIfAborted();
     const matches = response.data?.filter(

@@ -2,7 +2,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 
 import type { ConsumptionSaveRequest } from '@/features/record/apis/dto';
-import { resolveStickerRecordMediaId } from '@/features/record/apis/services/resolveStickerRecordMediaId';
+import {
+  getStickerCatalogQueryOptions,
+  resolveStickerRecordMediaId,
+} from '@/features/record/apis/services/resolveStickerRecordMediaId';
 import type { StickerRecordDraft, StickerRecordMedia } from '@/features/record/types';
 import {
   createStickerConsumptionRequest,
@@ -90,5 +93,8 @@ export const useStickerRecordSubmission = ({
     }
   };
 
-  return { submit, isSubmitting, submitError };
+  const prefetchDefaultStickers = () =>
+    void queryClient.prefetchQuery(getStickerCatalogQueryOptions());
+
+  return { submit, isSubmitting, submitError, prefetchDefaultStickers };
 };

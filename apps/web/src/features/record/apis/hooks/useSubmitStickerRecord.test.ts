@@ -209,6 +209,31 @@ it('기본 스티커 저장 재시도에서 서버 카탈로그 캐시를 사용
   expect(mockCreate).toHaveBeenCalledTimes(2);
 });
 
+it('스티커 선택 중 시작한 목록 요청을 저장 시 공유한다', async () => {
+  let resolveCatalog!: (value: Awaited<ReturnType<typeof findStickers>>) => void;
+  jest.mocked(findStickers).mockReturnValueOnce(
+    new Promise((resolve) => {
+      resolveCatalog = resolve;
+    })
+  );
+  const { result } = setup();
+  const media = { source: 'default' as const, category: '카페' as const, name: '커피' };
+  let submission!: Promise<void>;
+
+  act(() => {
+    result.current.prefetchDefaultStickers();
+    submission = result.current.submit(media, draft);
+  });
+  expect(findStickers).toHaveBeenCalledTimes(1);
+  expect(mockCreate).not.toHaveBeenCalled();
+
+  await act(async () => {
+    resolveCatalog({ data: [{ category: '카페', name: '커피', stickerItemId: 173 }] });
+    await submission;
+  });
+  expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ stickerItemId: 173 }));
+});
+
 it('연속 클릭은 업로드와 등록을 중복해서 실행하지 않는다', async () => {
   let finish!: (response: { data: { imageId: number } }) => void;
   jest.mocked(upload).mockReturnValueOnce(
