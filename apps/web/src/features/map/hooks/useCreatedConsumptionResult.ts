@@ -22,6 +22,7 @@ const REVISIT_MESSAGE = '방문기록이 등록되었어요';
 
 type UseCreatedConsumptionResultOptions = {
   createdPlace?: CreatedConsumptionPlace;
+  savedAt?: number;
   recordMethod?: 'manual' | 'receipt';
   onHandled: () => void;
 };
@@ -34,6 +35,7 @@ type UseCreatedConsumptionResultOptions = {
  */
 export const useCreatedConsumptionResult = ({
   createdPlace,
+  savedAt,
   recordMethod,
   onHandled,
 }: UseCreatedConsumptionResultOptions) => {
@@ -70,7 +72,7 @@ export const useCreatedConsumptionResult = ({
       let latestStickers;
 
       try {
-        latestStickers = await refetchStickers();
+        latestStickers = await refetchStickers(savedAt);
       } catch {
         // NOTE: 갱신 요청이 실패해도 이미 캐시된 마커가 있으면 완료 흐름을 이어갑니다.
         latestStickers = cachedStickersRef.current;
@@ -142,6 +144,7 @@ export const useCreatedConsumptionResult = ({
     placeName,
     recordMethod,
     refetchStickers,
+    savedAt,
     setSelectedPlaceFocus,
     showSelectedPlace,
     showToast,

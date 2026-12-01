@@ -7,6 +7,7 @@ import { useToast } from '@/shared/ui/toast';
 
 import { useCreateConsumptionMutation } from './useCreateConsumptionMutation';
 
+const mockCancelQueries = jest.fn();
 const mockInvalidateQueries = jest.fn();
 const mockMutate = jest.fn();
 const mockNavigate = jest.fn();
@@ -15,13 +16,16 @@ let handleSuccess:
   | ((
       response: unknown,
       variables: { data: { placeName: string; latitude: number; longitude: number } }
-    ) => Promise<void>)
+    ) => void)
   | undefined;
 let handleError:
   ((error: { response?: { status?: number; data?: { message?: string } } }) => void) | undefined;
 
 jest.mock('@tanstack/react-query', () => ({
-  useQueryClient: () => ({ invalidateQueries: mockInvalidateQueries }),
+  useQueryClient: () => ({
+    cancelQueries: mockCancelQueries,
+    invalidateQueries: mockInvalidateQueries,
+  }),
 }));
 jest.mock('react-router-dom', () => ({ useNavigate: jest.fn() }));
 jest.mock('@/features/record/apis/mutations', () => ({ useCreateConsumption: jest.fn() }));
@@ -41,11 +45,11 @@ describe('useCreateConsumptionMutation', () => {
       handleSuccess = options?.mutation?.onSuccess as typeof handleSuccess;
       handleError = options?.mutation?.onError as typeof handleError;
 
-      return { mutate: mockMutate, isPending: false } as never;
+      return { mutateAsync: mockMutate } as never;
     });
   });
 
-  it('소비 등록 요청을 mutation에 전달한다', () => {
+  it('소비 등록 요청을 비동기 mutation으로 전달한다', async () => {
     const request = {
       googlePlaceId: 'place-01',
       placeName: '카페 차차',
@@ -59,7 +63,7 @@ describe('useCreateConsumptionMutation', () => {
     };
     const { result } = renderHook(() => useCreateConsumptionMutation());
 
-    result.current.createConsumption(request);
+    await result.current.createConsumptionAsync(request);
 
     expect(mockMutate).toHaveBeenCalledWith({ data: request });
   });
@@ -73,20 +77,27 @@ describe('useCreateConsumptionMutation', () => {
       });
     });
 
-    expect(mockInvalidateQueries).toHaveBeenCalledTimes(1);
+    expect(mockInvalidateQueries).toHaveBeenCalledTimes(2);
+    const visitedPlaces = { queryKey: ['/v1/consumptions/visited-places'], exact: true };
+    expect(mockCancelQueries).toHaveBeenCalledWith(visitedPlaces);
+    expect(mockInvalidateQueries).toHaveBeenNthCalledWith(1, {
+      ...visitedPlaces,
+      refetchType: 'none',
+    });
     expect(mockShowToast).not.toHaveBeenCalled();
     expect(mockNavigate).toHaveBeenCalledWith(ROUTE_PATHS.home, {
       replace: true,
       state: {
+        savedAt: expect.any(Number),
         createdPlace: { placeName: '카페 차차', latitude: 37.5, longitude: 127 },
       },
     });
 
-    const { predicate } = mockInvalidateQueries.mock.calls[0][0] as {
+    const { predicate } = mockInvalidateQueries.mock.calls[1][0] as {
       predicate: (query: { queryKey: unknown[] }) => boolean;
     };
 
-    expect(predicate({ queryKey: ['/v1/consumptions/visited-places'] })).toBe(true);
+    expect(predicate({ queryKey: ['/v1/consumptions/visited-places'] })).toBe(false);
     expect(predicate({ queryKey: ['/v1/consumptions/places/101'] })).toBe(true);
     expect(predicate({ queryKey: ['/v1/consumptions/places/101/visits'] })).toBe(true);
     expect(predicate({ queryKey: ['/v1/consumptions/places/rank'] })).toBe(true);
@@ -120,27 +131,26 @@ describe('useCreateConsumptionMutation', () => {
       });
     });
     expect(mockInvalidateQueries).toHaveBeenCalledTimes(1);
+    const { predicate, refetchType } = mockInvalidateQueries.mock.calls[0][0];
+    expect(predicate({ queryKey: ['/v1/consumptions/visited-places'] })).toBe(true);
+    expect(refetchType).toBeUndefined();
+    expect(mockCancelQueries).not.toHaveBeenCalled();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it('저장 성공 후 캐시 갱신을 기다리다 화면을 떠나도 홈 이동을 막는다', async () => {
-    let finish!: () => void;
-    mockInvalidateQueries.mockReturnValueOnce(
-      new Promise<void>((resolve) => {
-        finish = resolve;
-      })
-    );
-    const { unmount } = renderHook(() => useCreateConsumptionMutation());
-    const completed = handleSuccess?.(undefined, {
-      data: { placeName: '카페 차차', latitude: 37.5, longitude: 127 },
+  it('배경 조회가 끝나기 전에 저장 완료 결과로 홈에 이동한다', () => {
+    mockInvalidateQueries
+      .mockReturnValueOnce(Promise.resolve())
+      .mockReturnValueOnce(new Promise(() => {}));
+    renderHook(() => useCreateConsumptionMutation());
+
+    act(() => {
+      handleSuccess?.(undefined, {
+        data: { placeName: '카페 차차', latitude: 37.5, longitude: 127 },
+      });
     });
-    unmount();
-    await act(async () => {
-      finish();
-      await completed;
-    });
-    expect(mockInvalidateQueries).toHaveBeenCalledTimes(1);
-    expect(mockNavigate).not.toHaveBeenCalled();
+
+    expect(mockNavigate).toHaveBeenCalledTimes(1);
   });
 
   it('화면을 떠난 뒤 도착한 저장 오류는 다른 화면에 토스트를 띄우지 않는다', () => {
