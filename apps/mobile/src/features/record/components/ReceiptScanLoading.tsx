@@ -12,9 +12,6 @@ export default function ReceiptScanLoading({ imageUri }: ReceiptScanLoadingProps
   return (
     <View
       testID="receipt-scan-loading"
-      accessible
-      accessibilityRole="progressbar"
-      accessibilityLabel="영수증 인식 중"
       className="flex-1 items-center justify-center overflow-hidden bg-neutral-900"
     >
       <Image
@@ -34,7 +31,13 @@ export default function ReceiptScanLoading({ imageUri }: ReceiptScanLoadingProps
         style={StyleSheet.absoluteFill}
       />
 
-      <View pointerEvents="none" className="absolute inset-x-0 bottom-28 items-center px-6">
+      <View
+        pointerEvents="none"
+        accessible
+        accessibilityRole="progressbar"
+        accessibilityLabel="영수증 인식 중"
+        className="absolute inset-x-0 bottom-28 items-center px-6"
+      >
         <Text className="mt-5 font-pretendard-semibold text-heading-02-semibold text-neutral-00">
           영수증을 인식하고 있어요
         </Text>
