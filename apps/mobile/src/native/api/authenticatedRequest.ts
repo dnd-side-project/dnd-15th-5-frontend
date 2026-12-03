@@ -4,6 +4,10 @@ import {
   setRefreshToken,
 } from '@/native/auth/authTokenStorage';
 import { createVersionedApiUrl } from '@/shared/utils/createVersionedApiUrl';
+import {
+  createAbortError,
+  waitForAbortableOperation,
+} from '@/shared/utils/waitForAbortableOperation';
 
 import { clearAccessToken, getAccessToken, setAccessToken } from './accessTokenMemory';
 
@@ -130,22 +134,34 @@ export const authenticatedRequest = async <TData>(
   path: string,
   options: AuthenticatedRequestOptions = {}
 ): Promise<TData> => {
-  const url = createApiUrl(path);
-  const requestAccessToken = getAccessToken() ?? (await refreshAccessToken());
-  let response = await requestWithToken(url, requestAccessToken, options);
+  const { signal } = options;
+  if (signal?.aborted) throw createAbortError();
 
+  const url = createApiUrl(path);
+  // NOTE: 취소된 API의 대기만 끝내고 다른 호출자가 공유하는 토큰 갱신은 이어갑니다.
+  const waitForRefresh = () => waitForAbortableOperation(refreshAccessToken(), signal);
+  const requestAccessToken = getAccessToken() ?? (await waitForRefresh());
+  if (signal?.aborted) throw createAbortError();
+
+  const send = (token: string) =>
+    waitForAbortableOperation(requestWithToken(url, token, options), signal);
+  let response = await send(requestAccessToken);
+
+  if (signal?.aborted) throw createAbortError();
   if (response.status === 401) {
     const currentAccessToken = getAccessToken();
     const retryAccessToken =
       currentAccessToken && currentAccessToken !== requestAccessToken
         ? currentAccessToken
-        : await refreshAccessToken();
+        : await waitForRefresh();
 
-    response = await requestWithToken(url, retryAccessToken, options);
+    if (signal?.aborted) throw createAbortError();
+    response = await send(retryAccessToken);
   }
 
-  const body = await parseApiResponse<TData>(response);
+  const body = await waitForAbortableOperation(parseApiResponse<TData>(response), signal);
 
+  if (signal?.aborted) throw createAbortError();
   if (!response.ok) {
     throw new NativeApiError(
       body?.message || API_REQUEST_ERROR_MESSAGE,

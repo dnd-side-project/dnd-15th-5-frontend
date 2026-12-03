@@ -16,17 +16,20 @@ export const createCameraRequest = <Result, Context = void>({
   type CameraResult = Result | CameraExitResult;
   let pending: {
     id: string;
+    controller: AbortController;
     resolve: (result: CameraResult) => void;
     timer: ReturnType<typeof setTimeout>;
   } | null = null;
   let isOpening = false;
 
   const isActive = (id: string) => pending?.id === id;
+  const getSignal = (id: string) => (pending?.id === id ? pending.controller.signal : undefined);
   const finish = (id: string, result: CameraResult) => {
     if (!pending || pending.id !== id) return;
     const request = pending;
     pending = null;
     clearTimeout(request.timer);
+    request.controller.abort();
     request.resolve(result);
   };
 
@@ -42,12 +45,14 @@ export const createCameraRequest = <Result, Context = void>({
           () => finish(id, { status: 'cancelled' }),
           CAMERA_REQUEST_TIMEOUT_MS
         );
-        pending = { id, resolve, timer };
+        const controller = new AbortController();
+        pending = { id, resolve, timer, controller };
         try {
           open(id, context);
         } catch (error) {
           clearTimeout(timer);
           pending = null;
+          controller.abort();
           reject(error);
         }
       });
@@ -56,5 +61,5 @@ export const createCameraRequest = <Result, Context = void>({
     }
   };
 
-  return { request, finish, isActive };
+  return { request, finish, isActive, getSignal };
 };
