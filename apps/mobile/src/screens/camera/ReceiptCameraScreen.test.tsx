@@ -561,7 +561,7 @@ describe('<ReceiptCameraScreen />', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  it('인식 취소는 늦은 OCR 오류를 숨기고 카메라에서 다시 시도할 수 있게 한다', async () => {
+  it('인식 중 상단 뒤로가기는 OCR을 취소하고 카메라에서 다시 시도할 수 있게 한다', async () => {
     mockTakePictureAsync.mockResolvedValue({ uri: 'file://captured.jpg', width: 100, height: 100 });
     mockNormalizeReceiptImage.mockResolvedValue({ uri: 'file://normalized.jpg' });
     let rejectOcr: (error: Error) => void = () => {};
@@ -573,13 +573,17 @@ describe('<ReceiptCameraScreen />', () => {
     const { getByRole, queryByRole } = await render(<ReceiptCameraScreen />);
     await fireEvent.press(getByRole('button', { name: '영수증 촬영' }));
     const signal = mockRecognizeReceipt.mock.calls[0][1];
-    await fireEvent.press(getByRole('button', { name: '영수증 인식 취소' }));
+    const backButton = getByRole('button', { name: '인식 취소하고 카메라로 돌아가기' });
+    expect(backButton).toHaveStyle({ top: 65 });
+    expect(backButton).toBeEnabled();
+    await fireEvent.press(backButton);
     expect(signal.aborted).toBe(true);
 
     await act(async () => {
       rejectOcr(new Error('늦은 OCR 오류'));
     });
     expect(queryByRole('progressbar')).toBeNull();
+    expect(router.back).not.toHaveBeenCalled();
     expect(mockShowToast).not.toHaveBeenCalled();
     expect(mockReplace).not.toHaveBeenCalled();
 

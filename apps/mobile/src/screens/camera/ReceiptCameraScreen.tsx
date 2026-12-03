@@ -198,9 +198,30 @@ export default function ReceiptCameraScreen() {
     });
   };
 
+  const isBackDisabled = isProcessing && !scanImageUri;
+  const backButton = (
+    <BackButton
+      onPress={() => {
+        if (scanImageUri) {
+          activeAttempt.current?.abort();
+          return;
+        }
+        router.back();
+      }}
+      disabled={isBackDisabled}
+      variant="light"
+      accessibilityLabel={scanImageUri ? '인식 취소하고 카메라로 돌아가기' : undefined}
+      className={`absolute left-4 ${isBackDisabled ? 'opacity-40' : ''}`}
+      style={{ top: insets.top + RECEIPT_BACK_BUTTON_SAFE_AREA_OFFSET }}
+    />
+  );
+
   if (scanImageUri) {
     return (
-      <ReceiptScanLoading imageUri={scanImageUri} onCancel={() => activeAttempt.current?.abort()} />
+      <View className="flex-1">
+        <ReceiptScanLoading imageUri={scanImageUri} />
+        {backButton}
+      </View>
     );
   }
 
@@ -227,13 +248,7 @@ export default function ReceiptCameraScreen() {
         </View>
       </View>
 
-      <BackButton
-        onPress={() => router.back()}
-        disabled={isProcessing}
-        variant="light"
-        className={`absolute left-4 ${isProcessing ? 'opacity-40' : ''}`}
-        style={{ top: insets.top + RECEIPT_BACK_BUTTON_SAFE_AREA_OFFSET }}
-      />
+      {backButton}
 
       <Pressable
         onPress={() => (scanId ? handleClose() : setIsExitConfirmOpen(true))}
