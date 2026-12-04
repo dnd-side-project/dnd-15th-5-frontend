@@ -14,3 +14,7 @@ export const getFindStickersQueryKey = () => {
 export const getGetReadUrlQueryKey = (imageId: number) => {
   return [`/v1/consumptions/images/${imageId}`] as const;
 };
+
+export const getGetPastRecordsStatusQueryKey = () => {
+  return [`/v1/consumptions/has-past-records`] as const;
+};

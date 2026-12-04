@@ -13,6 +13,7 @@ import type {
   ApiResponseConsumptionImageUploadResponse,
   ApiResponseConsumptionImageUrlResponse,
   ApiResponseListStickerItemResponse,
+  ApiResponsePastRecordsResponse,
   ApiResponseReceiptOcrResponse,
   ApiResponseVoid,
   ConsumptionImageUploadRequest,
@@ -189,6 +190,20 @@ export const getReadUrl = (
 ) => {
   return apiClient<ApiResponseConsumptionImageUrlResponse>(
     { url: `/v1/consumptions/images/${imageId}`, method: 'GET', signal },
+    options
+  );
+};
+
+/**
+ * 로그인한 사용자의 소비일을 한국 시간(Asia/Seoul) 기준 오늘과 비교합니다. 오늘 소비한 기록과 삭제된 기록은 제외하며, 조건에 맞는 기록이 없으면 false를 반환합니다.
+ * @summary 과거 소비기록 보유 여부 조회
+ */
+export const getPastRecordsStatus = (
+  options?: SecondParameter<typeof apiClient>,
+  signal?: AbortSignal
+) => {
+  return apiClient<ApiResponsePastRecordsResponse>(
+    { url: `/v1/consumptions/has-past-records`, method: 'GET', signal },
     options
   );
 };
