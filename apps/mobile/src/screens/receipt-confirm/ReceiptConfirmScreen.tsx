@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useRef } from 'react';
 
 import { requestWebViewNavigation } from '@/bridge/webViewNavigation';
 import {
@@ -11,6 +12,7 @@ import {
 } from '@/features/record';
 import type { ReceiptReviewRouteParams } from '@/features/record';
 import { nativeRecordAnalytics } from '@/native/analytics/recordAnalytics';
+import { releaseTemporaryImage } from '@/native/image/temporaryImageFiles';
 
 import type { CreatedConsumptionPlace } from '@chapchap/shared/record';
 
@@ -43,6 +45,17 @@ export default function ReceiptConfirmScreen() {
     visitPeriod,
     shopId,
   } = useLocalSearchParams<ReceiptReviewRouteParams>();
+  const activeReceiptUri = useRef<string | null>(null);
+  useEffect(() => {
+    activeReceiptUri.current = uri;
+    return () => {
+      activeReceiptUri.current = null;
+      void Promise.resolve().then(() => {
+        // StrictMode의 사전 cleanup에서는 다음 setup이 같은 URI를 계속 사용합니다.
+        if (activeReceiptUri.current !== uri) releaseTemporaryImage(uri);
+      });
+    };
+  }, [uri]);
   const initialVisitDateTime = parseVisitDateTime(visitedAt, visitPeriod);
   const parsedReceiptImageId = parseRouteNumber(receiptImageId);
   const parsedLatitude = parseRouteNumber(latitude);
