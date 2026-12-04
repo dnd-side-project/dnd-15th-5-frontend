@@ -42,6 +42,12 @@ const step = oneOf(
 const session = { record_session_id: isSessionId };
 const duration = { ...session, duration_sec: isNonNegativeNumber };
 
+const isDate: Validator = (value) => {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(value);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+};
+
 const EVENT_SCHEMAS: Record<AnalyticsEventName, Record<string, Validator>> = {
   app_opened: {},
   signup_completed: {},
@@ -73,6 +79,10 @@ const EVENT_SCHEMAS: Record<AnalyticsEventName, Record<string, Validator>> = {
     is_past_record: isBoolean,
   },
   favorite_list_viewed: {},
+  record_eligibility_checked: {
+    eligibility_date: isDate,
+    has_past_record: isBoolean,
+  },
   report_viewed: {
     report_month: (value) => typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value),
     record_count: isCount,
@@ -102,12 +112,6 @@ export const isNativeAnalyticsEvent = (value: unknown): value is NativeAnalytics
       ([key, validate]) => Object.hasOwn(properties, key) && validate(properties[key])
     )
   );
-};
-
-const isDate: Validator = (value) => {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const parsed = new Date(value);
-  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 };
 
 /** 사용자 속성에도 자유 입력과 알 수 없는 필드가 섞이지 않게 제한한다. */

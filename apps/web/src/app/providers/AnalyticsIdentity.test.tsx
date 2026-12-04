@@ -3,6 +3,7 @@ import { act, render, waitFor } from '@testing-library/react';
 
 import { useGetMyAccount } from '@/features/my-page/apis/queries';
 import { getGetMyAccountQueryKey } from '@/features/my-page/apis/queryKeys';
+import { getGetPastRecordsStatusQueryKey } from '@/features/record/apis/queryKeys';
 import { getGetMonthlyReportQueryKey } from '@/features/report/apis/queryKeys';
 import {
   ANALYTICS_EVENTS,
@@ -131,6 +132,8 @@ describe('<AnalyticsIdentity />', () => {
   it('로그아웃하면 Mixpanel 식별자와 이전 계정 조회 캐시를 초기화한다', async () => {
     const queryClient = new QueryClient();
     queryClient.setQueryData(getGetMyAccountQueryKey(), { data: { userId: 123 } });
+    const eligibilityKey = [...getGetPastRecordsStatusQueryKey(), 123, '2026-12-03'];
+    queryClient.setQueryData(eligibilityKey, { data: { hasPastRecords: true } });
 
     render(
       <QueryClientProvider client={queryClient}>
@@ -145,6 +148,7 @@ describe('<AnalyticsIdentity />', () => {
 
     await waitFor(() => expect(mockResetAnalyticsUser).toHaveBeenCalledTimes(1));
     expect(queryClient.getQueryData(getGetMyAccountQueryKey())).toBeUndefined();
+    expect(queryClient.getQueryData(eligibilityKey)).toBeUndefined();
   });
   it('서버 사용자 ID를 확인하기 전에는 성공 이벤트를 보류한다', () => {
     useAuthStore.getState().setAnalyticsAuthentication({ type: 'login' });

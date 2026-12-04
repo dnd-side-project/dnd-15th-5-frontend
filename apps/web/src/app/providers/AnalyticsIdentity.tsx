@@ -1,8 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useGetMyAccount } from '@/features/my-page/apis/queries';
 import { getGetMyAccountQueryKey } from '@/features/my-page/apis/queryKeys';
+import { getGetPastRecordsStatusQueryKey } from '@/features/record/apis/queryKeys';
 import { getGetMonthlyReportQueryKey } from '@/features/report/apis/queryKeys';
 import {
   ANALYTICS_EVENTS,
@@ -14,6 +15,8 @@ import {
 import { recordAnalytics } from '@/shared/lib/analytics/record/recordAnalytics';
 import { useAuthStore } from '@/shared/stores/authStore';
 
+import AnalyticsRecordEligibility from './AnalyticsRecordEligibility';
+
 /** 서버 계정을 식별한 뒤 인증 이벤트와 확인된 사용자 속성을 연결한다. */
 export default function AnalyticsIdentity() {
   const queryClient = useQueryClient();
@@ -21,6 +24,7 @@ export default function AnalyticsIdentity() {
   const authentication = useAuthStore((state) => state.analyticsAuthentication);
   const lastIdentityRef = useRef<number | null>(null);
   const hasReportRef = useRef(false);
+  const [identifiedUserId, setIdentifiedUserId] = useState<number | null>(null);
   const accountQuery = useGetMyAccount({ query: { enabled: isAuthenticated } });
   const userId = accountQuery.data?.data?.userId;
   const validUserId = typeof userId === 'number' && Number.isSafeInteger(userId) && userId > 0;
@@ -31,11 +35,14 @@ export default function AnalyticsIdentity() {
       recordAnalytics({ operation: 'abandon' });
       resetUser();
       lastIdentityRef.current = null;
+      setIdentifiedUserId(null);
       hasReportRef.current = false;
       queryClient.removeQueries({ queryKey: getGetMyAccountQueryKey() });
       queryClient.removeQueries({ queryKey: getGetMonthlyReportQueryKey() });
+      queryClient.removeQueries({ queryKey: getGetPastRecordsStatusQueryKey() });
     };
     if (!useAuthStore.getState().isAuthenticated) {
+      queryClient.removeQueries({ queryKey: getGetPastRecordsStatusQueryKey() });
       queryClient.removeQueries({ queryKey: getGetMyAccountQueryKey() });
       queryClient.removeQueries({ queryKey: getGetMonthlyReportQueryKey() });
     }
@@ -53,8 +60,11 @@ export default function AnalyticsIdentity() {
         lastIdentityRef.current = null;
         hasReportRef.current = false;
         queryClient.removeQueries({ queryKey: getGetMonthlyReportQueryKey() });
+        queryClient.removeQueries({ queryKey: getGetPastRecordsStatusQueryKey() });
       }
       identifyUser(userId);
+      // NOTE: 자식의 조회·전송은 identify 호출을 마친 다음 렌더부터 시작한다.
+      setIdentifiedUserId(userId);
       lastIdentityRef.current = userId;
       hasReportRef.current = false;
     }
@@ -104,5 +114,11 @@ export default function AnalyticsIdentity() {
     userId,
     validUserId,
   ]);
-  return null;
+  return isAuthenticated &&
+    !accountQuery.isFetching &&
+    !accountQuery.isError &&
+    validUserId &&
+    identifiedUserId === userId ? (
+    <AnalyticsRecordEligibility key={userId} userId={userId} />
+  ) : null;
 }

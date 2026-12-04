@@ -47,6 +47,8 @@ export type AnalyticsEventProperties = {
     is_past_record: boolean;
   };
   favorite_list_viewed: undefined;
+  /** 서버가 확인한 과거 기록 보유 상태와 확인한 한국 시간 날짜. 활성 행동 집계에서는 제외한다. */
+  record_eligibility_checked: { eligibility_date: string; has_past_record: boolean };
   report_viewed: { report_month: string; record_count: number };
   taste_card_viewed: { taste_type: AnalyticsTasteType };
   share_clicked: { content_type: 'report' | 'taste_card' | 'record' };

@@ -12,7 +12,11 @@ export const ANALYTICS_EVENTS = {
   recordSaveFailed: 'record_save_failed',
   mapStickerClicked: 'map_sticker_clicked',
   recordDetailViewed: 'record_detail_viewed',
+  recordEligibilityChecked: 'record_eligibility_checked',
   favoriteListViewed: 'favorite_list_viewed',
+  // TODO: 백엔드가 리포트 저장 성공 후 report_provided(userId 문자열, report_month, 제공 시각)를
+  // 미방문·미조회 사용자까지 전송하고 중복 방지·재시도·기존 이력 보충을 완료하면 월별 조회율을 구성한다.
+  // 제공 이력은 서버에서 수집하며 프론트 조회 이벤트로 대신 생성하지 않는다.
   reportViewed: 'report_viewed',
   tasteCardViewed: 'taste_card_viewed',
   shareClicked: 'share_clicked',

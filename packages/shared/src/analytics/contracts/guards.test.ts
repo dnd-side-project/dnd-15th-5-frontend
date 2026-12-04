@@ -3,6 +3,29 @@ import { isAnalyticsUserProperties, isNativeAnalyticsEvent } from './guards';
 const sessionId = 'a6ef01b2-c347-401a-9dbc-25d68dc77042';
 
 describe('분석 이벤트 허용 목록', () => {
+  it('과거 기록 보유 확인은 날짜와 boolean만 허용한다', () => {
+    const event = {
+      eventName: 'record_eligibility_checked',
+      properties: {
+        eligibility_date: '2026-11-30',
+        has_past_record: true,
+      },
+    };
+    expect(isNativeAnalyticsEvent(event)).toBe(true);
+    expect(
+      isNativeAnalyticsEvent({
+        ...event,
+        properties: { ...event.properties, has_past_record: false },
+      })
+    ).toBe(true);
+    for (const properties of [
+      { ...event.properties, eligibility_date: '2026-02-30' },
+      { ...event.properties, has_past_record: 'true' },
+      { ...event.properties, place_name: '사용자 장소' },
+      { eligibility_date: '2026-11-30' },
+    ])
+      expect(isNativeAnalyticsEvent({ ...event, properties })).toBe(false);
+  });
   it('운영 이벤트의 필수 속성과 허용값을 검사한다', () => {
     expect(
       isNativeAnalyticsEvent({

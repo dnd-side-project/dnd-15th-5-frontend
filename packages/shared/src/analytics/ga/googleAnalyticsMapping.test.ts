@@ -11,6 +11,14 @@ describe('GA 이벤트·브릿지 계약', () => {
       toGoogleAnalyticsEvent({ eventName: 'share_clicked', properties: { content_type: 'report' } })
     ).toEqual({ name: 'share', parameters: { content_type: 'report' } });
   });
+  it('Mixpanel 조회율 분모 이벤트를 GA로 보내지 않는다', () => {
+    expect(
+      toGoogleAnalyticsEvent({
+        eventName: 'record_eligibility_checked',
+        properties: { eligibility_date: '2026-11-30', has_past_record: true },
+      })
+    ).toBeNull();
+  });
   it('신뢰된 origin 이후에도 명령 속성을 별도로 검증한다', () => {
     expect(
       isBridgeEvent({
