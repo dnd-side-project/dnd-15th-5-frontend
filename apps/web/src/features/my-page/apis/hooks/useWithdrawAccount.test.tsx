@@ -34,6 +34,7 @@ describe('useWithdrawAccount', () => {
     jest.mocked(useNavigate).mockReturnValue(mockNavigate);
     jest.mocked(useToast).mockReturnValue({ showToast: mockShowToast, closeToast: jest.fn() });
     mockClearAuthenticationTokens.mockResolvedValue();
+    mockRedirectToAccountWithdrawal.mockResolvedValue('redirected');
   });
 
   it('즉시 탈퇴가 완료되면 인증과 캐시를 정리하고 로그인 화면으로 이동한다', async () => {
@@ -61,6 +62,52 @@ describe('useWithdrawAccount', () => {
     );
     expect(mockClearAuthenticationTokens).not.toHaveBeenCalled();
     expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('앱 재인증 성공 후 인증과 캐시를 정리한다', async () => {
+    mockRequestAccountWithdrawal.mockResolvedValue({
+      type: 'reauthentication-required',
+      location: 'https://accounts.google.com/reauthenticate',
+    });
+    mockRedirectToAccountWithdrawal.mockResolvedValue('completed');
+    const { result } = renderHook(() => useWithdrawAccount());
+
+    await act(() => result.current.withdraw());
+
+    expect(mockClearAuthenticationTokens).toHaveBeenCalledTimes(1);
+    expect(mockClearQueries).toHaveBeenCalledTimes(1);
+    expect(mockNavigate).toHaveBeenCalledWith('/', { replace: true });
+  });
+
+  it('앱 재인증을 취소하면 로그인 상태와 현재 화면을 유지한다', async () => {
+    mockRequestAccountWithdrawal.mockResolvedValue({
+      type: 'reauthentication-required',
+      location: 'https://accounts.google.com/reauthenticate',
+    });
+    mockRedirectToAccountWithdrawal.mockResolvedValue('cancelled');
+    const { result } = renderHook(() => useWithdrawAccount());
+
+    await act(() => result.current.withdraw());
+
+    expect(mockClearAuthenticationTokens).not.toHaveBeenCalled();
+    expect(mockClearQueries).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(mockShowToast).not.toHaveBeenCalled();
+  });
+
+  it('앱 재인증이 실패하면 인증을 유지하고 오류를 안내한다', async () => {
+    mockRequestAccountWithdrawal.mockResolvedValue({
+      type: 'reauthentication-required',
+      location: 'https://accounts.google.com/reauthenticate',
+    });
+    mockRedirectToAccountWithdrawal.mockRejectedValue(new Error('withdrawal_failed'));
+    const { result } = renderHook(() => useWithdrawAccount());
+
+    await act(() => result.current.withdraw());
+
+    expect(mockClearAuthenticationTokens).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(mockShowToast).toHaveBeenCalledWith(expect.objectContaining({ type: 'error' }));
   });
 
   it('탈퇴 요청에 실패하면 오류를 안내한다', async () => {

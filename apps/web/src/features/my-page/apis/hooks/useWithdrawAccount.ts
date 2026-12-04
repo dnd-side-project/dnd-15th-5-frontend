@@ -26,8 +26,9 @@ export const useWithdrawAccount = () => {
       const result = await requestAccountWithdrawal();
 
       if (result.type === 'reauthentication-required') {
-        redirectToAccountWithdrawal(result.location);
-        return;
+        const reauthenticationResult = await redirectToAccountWithdrawal(result.location);
+
+        if (reauthenticationResult !== 'completed') return;
       }
 
       await clearAuthenticationTokens();

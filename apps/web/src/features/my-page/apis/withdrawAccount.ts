@@ -1,4 +1,5 @@
 import { axiosInstance } from '@/shared/apis';
+import { isNativeApp, requestToNative } from '@/shared/lib/bridge';
 
 import type { ApiResponseVoid } from './dto';
 
@@ -25,6 +26,17 @@ export const requestAccountWithdrawal = async (): Promise<AccountWithdrawalResul
 };
 
 /** Google 회원 탈퇴에 필요한 재인증 페이지로 현재 창을 이동합니다. */
-export const redirectToAccountWithdrawal = (location: string) => {
+export const redirectToAccountWithdrawal = async (location: string) => {
+  if (isNativeApp()) {
+    const result = await requestToNative('startAccountWithdrawal', { location });
+
+    if (result.status === 'error') {
+      throw new Error(result.error);
+    }
+
+    return result.status === 'success' ? 'completed' : 'cancelled';
+  }
+
   window.location.assign(location);
+  return 'redirected';
 };

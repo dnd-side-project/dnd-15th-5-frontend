@@ -13,6 +13,7 @@ export const BRIDGE_REQUEST_TIMEOUT_MS = {
   cancelStickerBackground: 10_000,
   // NOTE: 사용자가 외부 OAuth 화면에서 인증을 마칠 때까지 기다린다.
   startSocialLogin: 5 * 60_000,
+  startAccountWithdrawal: 5 * 60_000,
   // NOTE: 현재 위치 조회는 실내나 GPS 신호가 약한 환경에서 지연될 수 있어 네이티브 응답을 최대 30초간 기다린다.
   getCurrentPosition: 30_000,
   ping: 10_000,

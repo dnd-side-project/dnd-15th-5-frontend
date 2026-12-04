@@ -18,6 +18,7 @@ const BRIDGE_MESSAGE_TYPES: BridgeMessageType[] = [
   'removeStickerBackground',
   'cancelStickerBackground',
   'startSocialLogin',
+  'startAccountWithdrawal',
   'getCurrentPosition',
   'ping',
   'saveImage',
@@ -110,6 +111,10 @@ export const isBridgeRequest = (value: unknown): value is BridgeRequest => {
 
   if (value.type === 'saveImage') {
     return typeof value.payload.base64 === 'string' && typeof value.payload.fileName === 'string';
+  }
+
+  if (value.type === 'startAccountWithdrawal') {
+    return typeof value.payload.location === 'string' && value.payload.location.length > 0;
   }
 
   if (value.type === 'startSocialLogin') {
@@ -215,6 +220,14 @@ export const isBridgeResponse = (value: unknown): value is BridgeResponse => {
     }
 
     return value.result.status === 'error' && typeof value.result.error === 'string';
+  }
+
+  if (value.type === 'startAccountWithdrawal') {
+    return (
+      value.result.status === 'success' ||
+      value.result.status === 'cancelled' ||
+      (value.result.status === 'error' && typeof value.result.error === 'string')
+    );
   }
 
   if (value.type === 'getRefreshToken') {
