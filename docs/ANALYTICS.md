@@ -3,24 +3,6 @@
 GA는 유입·성장·참여·사용 환경, Mixpanel은 기록 퍼널·상세 행동·UX를 담당한다.
 수집 대상은 운영 웹·iOS이며 Android는 제외한다. 유입 정보는 GA에만 전송한다.
 
-## 남은 작업
-
-2026-11-29 기준. 로컬 수신 확인과 운영 검증을 구분한다.
-
-- [x] GitHub variable `VITE_GA_MEASUREMENT_ID` 등록
-- [ ] 변경된 웹 배포·iOS Release 설치 및 이벤트 확인
-- [ ] 실제 저장·조회 이벤트 수신, 화면 중복·누락, 웹/앱 이중 집계 확인
-- [ ] 실기기 기록 시간·로그아웃/계정 변경·캠페인→가입/저장 연결 확인
-- [ ] GA `app_update`·기기 모델·앱 버전·지역 보고서 확인
-- [ ] iOS Replay 터치·스크롤·마스킹·계정 분리 검증 후 10% 활성화
-- [ ] Mixpanel 차트·핵심 퍼널 구성, GA 보고서 수치 검증
-- [ ] GA 테스트 기기 데이터·Mixpanel Replay 원본 삭제
-
-로컬에서 Firebase 자동 이벤트 3종(`first_open`, `session_start`, `user_engagement`)과
-Mixpanel 로그인·화면·기록 단계·선택·취소, Replay 재생·입력값 마스킹을 확인했다.
-운영 전체 흐름은 미검증이다. 임시 검증 서버와 디버그 실행은 종료했다.
-Mixpanel 테스트 이벤트 52개는 2026-11-29 삭제 요청을 등록했으며 7일 후 영구 삭제된다.
-
 ## 측정 기준
 
 | 항목 | 기준 |
@@ -31,12 +13,19 @@ Mixpanel 테스트 이벤트 52개는 2026-11-29 삭제 요청을 등록했으�
 | 기록 완료율 | 시작한 고유 `record_session_id` 중 같은 ID로 완료한 시도 수 / 전체 시작 시도 수 |
 | 기록 시간 | 촬영·검색·처리 포함, inactive/background·문서 숨김 제외 |
 | 과거 기록 | 한국 시간 기준 오늘보다 이전 날짜. 당일 기록·저장 직후 자동 노출 제외 |
+| 과거 기록 재조회율 | 주간 과거 기록 직접 조회자 / 주간 활성 사용자 중 과거 기록 보유자. 모두 고유 사용자 수 |
+| 리포트 조회율 | 해당 월 리포트 조회자 / 해당 월 리포트 제공자. 모두 고유 사용자 수 |
 | 리텐션 | 첫 사용일 D0 기준 정확히 D1·D7·D30일째 복귀 |
 | DAU·WAU·MAU | 해당 기간의 고유 활성 사용자. 일별 수 합산 금지 |
 | 콘텐츠 조회 | 로딩 후 실제 노출 시 진입당 1회 |
 | 화면 조회 | 독립 화면·바텀시트·기록 단계 전환. 입력 변경·오류·토스트·단순 앱 복귀 제외 |
 
-**보류:** 과거 기록 재조회율·리포트 조회율의 분모와 집계 대상.
+과거 기록 보유 여부는 식별 완료 후 `GET /v1/consumptions/has-past-records`로 확인한다.
+성공 응답의 `hasPastRecords`가 boolean일 때만 Mixpanel `record_eligibility_checked`로 전송한다.
+`eligibility_date`는 서버 응답에 없어 기기의 한국 시간 날짜를 사용한다. 기록·날짜 변경과
+화면 복귀 시 재확인하며 실패·누락을 false로 대체하지 않는다. 같은 날짜·상태의 반복 전송은 제외한다.
+분모는 주간 활성 사용자와 보유 확인 결과를 연결한다. 확인 이벤트 자체는 활성 행동으로 세지 않는다.
+월별 리포트 제공 이력의 서버 연동은 [TODO 주석](../packages/shared/src/analytics/contracts/constants.ts)으로 관리한다.
 
 ## 환경 설정과 전송 경로
 
@@ -80,6 +69,7 @@ Mixpanel 테스트 이벤트 52개는 2026-11-29 삭제 요청을 등록했으�
 | record_save_failed | record_session_id, error_type, duration_sec |
 | map_sticker_clicked | category |
 | record_detail_viewed | entry_source, is_past_record |
+| record_eligibility_checked | eligibility_date, has_past_record |
 | favorite_list_viewed | 없음 |
 | report_viewed | report_month, record_count |
 | taste_card_viewed | taste_type — 서버의 네 자리 코드만 허용 |
@@ -203,12 +193,9 @@ App Store 캠페인 링크는 다운로드 집계용이다. 실제 provider toke
 경로·계정 변경, 로그아웃, 문서 숨김·네이티브 화면 이동 시 녹화를 중단한다.
 네이티브 카메라·사진 라이브러리 자체는 웹 Replay에 포함되지 않는다.
 
-사진 선택·영수증 인식 메뉴와 촬영 후 처리 화면의 고정 아이콘·안내·버튼은 공개한다.
-원본 사진·생성한 사진 스티커·외부 오류 내용은 가린다.
-
 - 영수증·사용자 사진·상세 위치·검색어·메모·이메일·인증 토큰·원본 오류는 분석 이벤트에 전송하지 않는다.
-- 고정 문구·카테고리·기본 스티커·서비스 제공 캐릭터/장식/상태 이미지·버튼·프로필 닉네임/고정 아바타는 공개한다. 실제 입력값·소비 내역은 가린다.
-- 홈·리포트의 안내·빈 상태·오류·필터·단위 문구는 공개한다. DB의 기록 수·방문 수·가게/동네명·인사이트는 별도 요소로 분리해 가리고, 수치는 접근성 라벨에 직접 보간하지 않는다.
+- 고정 문구·아이콘·카테고리·기본 스티커·서비스 제공 이미지·버튼·프로필 닉네임/고정 아바타는 공개한다. 사진 선택·영수증 인식·촬영 후 처리 화면에도 동일하게 적용한다.
+- 실제 입력값·원본 사진·사진으로 만든 스티커·외부 오류·소비 내역은 가린다. 홈·리포트의 고정 안내·필터·단위 문구와 DB의 기록 수·방문 수·가게/동네명·인사이트를 분리하고, 수치는 접근성 라벨에 직접 보간하지 않는다.
 - 지도·사용자 이미지·민감한 HTML 속성은 전체 차단하고 카드·목록·차트의 배치는 보존한다.
 - 공개 표식은 하위에 상속될 수 있으므로 사용자 콘텐츠 컨테이너에 일괄 적용하지 않는다.
 - 콘솔·네트워크·Canvas 녹화는 비활성이다. 히트맵에는 고정 조작 ID·좌표·허용 경로만 남긴다.
@@ -219,9 +206,9 @@ App Store 캠페인 링크는 다운로드 집계용이다. 실제 provider toke
 | 보고서 | 상태 |
 | --- | --- |
 | [Mixpanel 운영 지표](https://mixpanel.com/project/4064340/view/4560790/app/boards#id=11676770) | 기준 안내 카드만 저장. 차트·퍼널 미구성 |
-| [GA 성장·화면·유입](https://analytics.google.com/analytics/web/#/analysis/a417600210p566074194/edit/EV_OUk0qS_C5CjYcPdPrpg) | 탐색 저장, 수치 검증 미완료. 참여 시간은 현재 세션당 평균 |
-| [GA 사용자당 평균 참여 시간](https://analytics.google.com/analytics/web/#/a417600210p566074194/reports/explorer?params=_u..nav%3Dmaui&r=16436122318) | 라이브러리에 저장. 활성 사용자당 평균 참여 시간·활성 사용자·조회수, 화면 이름 기준. 합계는 전체 기간 평균 |
-| [GA 리텐션](https://analytics.google.com/analytics/web/#/analysis/a417600210p566074194/edit/TbKCoj1dQlql7QIrGKl3Gw) | 일별 일반 코호트 저장. 조회 기간 갱신·수치 검증 필요 |
+| [GA 성장·화면·유입](https://analytics.google.com/analytics/web/#/analysis/a417600210p566074194/edit/EV_OUk0qS_C5CjYcPdPrpg) | 수치 검증 필요 |
+| [GA 사용자당 평균 참여 시간](https://analytics.google.com/analytics/web/#/a417600210p566074194/reports/explorer?params=_u..nav%3Dmaui&r=16436122318) | 화면별 활성 사용자당 평균 참여 시간. 수치 검증 필요 |
+| [GA 리텐션](https://analytics.google.com/analytics/web/#/analysis/a417600210p566074194/edit/TbKCoj1dQlql7QIrGKl3Gw) | 일별 코호트. 조회 기간 갱신·수치 검증 필요 |
 
 Mixpanel 퍼널:
 
