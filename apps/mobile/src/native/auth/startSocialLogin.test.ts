@@ -85,6 +85,32 @@ describe('startSocialLogin', () => {
     });
   });
 
+  it.each(['oauth_cancelled', 'access_denied', 'cancelled', 'canceled'])(
+    'callback의 %s는 일반 실패가 아닌 사용자 취소로 반환한다',
+    async (error) => {
+      mockOpenAuthSessionAsync.mockResolvedValue({
+        type: 'success',
+        url: `chapchap://oauth/callback?error=${error}`,
+      });
+
+      await expect(startSocialLogin('google', 'a'.repeat(43))).resolves.toEqual({
+        status: 'cancelled',
+      });
+    }
+  );
+
+  it('탈퇴한 계정의 callback 오류를 웹에 전달하도록 보존한다', async () => {
+    mockOpenAuthSessionAsync.mockResolvedValue({
+      type: 'success',
+      url: 'chapchap://oauth/callback?error=account_withdrawn',
+    });
+
+    await expect(startSocialLogin('google', 'a'.repeat(43))).resolves.toEqual({
+      status: 'error',
+      error: 'account_withdrawn',
+    });
+  });
+
   it('callback에 loginCode가 없으면 오류로 반환한다', async () => {
     mockOpenAuthSessionAsync.mockResolvedValue({
       type: 'success',

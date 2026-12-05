@@ -49,7 +49,10 @@ export const startSocialLogin = async (
         throw new AuthFlowError(AUTH_FLOW_ERROR_CODE.OAUTH_CANCELLED);
       }
 
-      throw new AuthFlowError(AUTH_FLOW_ERROR_CODE.OAUTH_FAILED);
+      clearOAuthSession();
+      const callbackSearchParams = new URLSearchParams({ error: result.error });
+
+      redirect(`${ROUTE_PATHS.authCallback}?${callbackSearchParams.toString()}`);
     } catch (error) {
       clearOAuthSession();
       throw error;

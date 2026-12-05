@@ -1,3 +1,5 @@
+import { isOAuthCancellationError } from '@chapchap/shared/bridge';
+
 import { AUTH_FLOW_ERROR_CODE, AuthFlowError } from '@/features/auth/errors';
 
 import { clearOAuthSession, consumeOAuthCallback } from './oauthSession';
@@ -20,7 +22,7 @@ export const resolveAuthCallback = (searchParams: URLSearchParams): AuthCallback
 
   const callbackError = searchParams.get('error');
 
-  if (callbackError === 'oauth_cancelled') {
+  if (callbackError && isOAuthCancellationError(callbackError)) {
     clearOAuthSession();
     return { type: 'oauthCancelled' };
   }
@@ -38,6 +40,11 @@ export const resolveAuthCallback = (searchParams: URLSearchParams): AuthCallback
   if (callbackError === 'withdrawal_failed') {
     clearOAuthSession();
     throw new AuthFlowError(AUTH_FLOW_ERROR_CODE.WITHDRAWAL_FAILED);
+  }
+
+  if (callbackError === 'missing_login_code') {
+    clearOAuthSession();
+    throw new AuthFlowError(AUTH_FLOW_ERROR_CODE.MISSING_LOGIN_CODE);
   }
 
   return {
