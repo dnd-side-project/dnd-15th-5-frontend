@@ -2,8 +2,11 @@ import { useNavigate } from 'react-router-dom';
 
 import { TermsAgreementForm, useTermsAgreement } from '@/features/auth';
 import PageHeader from '@/shared/layout/page-header';
+import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 
 export default function AgreementPage() {
+  useAnalyticsScreen(ANALYTICS_SCREEN_NAMES.agreement);
   const navigate = useNavigate();
   const { isLoading, submitTermsAgreement } = useTermsAgreement();
 

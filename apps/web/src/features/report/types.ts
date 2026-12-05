@@ -1,6 +1,7 @@
 import type { ConsumptionResponse } from '@/features/report/apis/dto';
 import type { YearMonth } from '@/shared/types/yearMonth';
 
+import type { AnalyticsTasteType } from '@chapchap/shared/analytics';
 import type { SpendingCategory } from '@chapchap/shared/common/types';
 
 /** 취향 카드에 적용할 시각 디자인 유형입니다. */
@@ -16,6 +17,7 @@ export type ReportPreferenceMetric = {
 
 /** 월간 리포트의 소비 성향 카드 내용입니다. */
 export type MonthlyReportPersona = {
+  analyticsTasteType?: AnalyticsTasteType;
   description: string;
   metrics: readonly ReportPreferenceMetric[];
   tags: readonly string[];
@@ -73,6 +75,7 @@ export type MonthlyReportWeekdaySpending = {
 
 /** 생성된 월간 리포트의 전체 화면 데이터입니다. */
 export type MonthlyReport = {
+  recordCount?: number;
   adjacentCards: readonly MonthlyReportAdjacentCard[];
   categories: readonly MonthlyReportCategory[];
   districts: readonly MonthlyReportDistrict[];

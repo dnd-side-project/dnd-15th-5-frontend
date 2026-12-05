@@ -67,7 +67,7 @@ export default function SelectedPlaceSheet({ placeId, recordShop }: SelectedPlac
   });
 
   return (
-    <section aria-labelledby={`selected-place-${place.placeId}`}>
+    <section data-analytics-private="" aria-labelledby={`selected-place-${place.placeId}`}>
       <div className="flex min-h-6.5 items-center gap-2.5">
         <h1
           id={`selected-place-${place.placeId}`}
@@ -103,7 +103,6 @@ export default function SelectedPlaceSheet({ placeId, recordShop }: SelectedPlac
         <LinkButton
           to={ROUTE_PATHS.shopDetail(String(place.placeId))}
           state={recordLocationState}
-          data-analytics-id="selected-place-detail"
           size="large"
           className="min-w-0 flex-1"
         >
@@ -112,7 +111,6 @@ export default function SelectedPlaceSheet({ placeId, recordShop }: SelectedPlac
         <LinkButton
           to={ROUTE_PATHS.record}
           state={recordLocationState}
-          data-analytics-id="selected-place-add-record"
           variant="icon-primary"
           size="large"
           aria-label="소비 기록 추가"

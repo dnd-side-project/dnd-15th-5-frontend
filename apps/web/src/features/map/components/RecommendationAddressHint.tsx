@@ -63,6 +63,7 @@ export default function RecommendationAddressHint() {
 
   return (
     <span
+      data-analytics-public=""
       role="status"
       className="pointer-events-none absolute bottom-full left-8 z-sticky-header mb-2 whitespace-nowrap rounded-08 bg-primary-400 px-3 py-2 text-label-01-medium text-neutral-00 after:absolute after:top-full after:left-5 after:border-x-4 after:border-t-4 after:border-x-transparent after:border-t-primary-400 after:content-['']"
     >

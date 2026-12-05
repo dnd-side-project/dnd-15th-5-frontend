@@ -45,6 +45,7 @@ export const useSocialLoginCallback = () => {
             accessToken: result.accessToken,
             refreshToken: response.data?.refreshToken,
           });
+          useAuthStore.getState().setAnalyticsAuthentication({ type: 'login' });
           setInitialized(true);
           navigate(ROUTE_PATHS.home, { replace: true });
         } catch {

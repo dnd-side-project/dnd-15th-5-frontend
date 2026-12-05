@@ -56,11 +56,15 @@ export default function FrequentShopItem({
           />
         </span>
         <span className="flex shrink-0 items-end gap-1 px-1 text-neutral-700">
-          <span className="sr-only">방문 횟수</span>
-          <strong className="text-heading-03-semibold tabular-nums" data-mp-mask="">
+          <span data-analytics-public="" className="sr-only">
+            방문 횟수
+          </span>
+          <strong className="text-heading-03-semibold tabular-nums" data-analytics-public="">
             {visibleVisitCount}
           </strong>
-          <span className="pb-0.5 text-body-01-semibold">회</span>
+          <span data-analytics-public="" className="pb-0.5 text-body-01-semibold">
+            회
+          </span>
         </span>
       </span>
     </>
@@ -76,7 +80,8 @@ export default function FrequentShopItem({
           className="grid w-full grid-cols-[31px_minmax(0,1fr)] items-center gap-2 rounded-08 text-left outline-none transition-colors hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-primary-300 focus-visible:ring-offset-1 active:bg-neutral-100"
         >
           <span id={shopActionLabelId} className="sr-only">
-            <span data-mp-mask="">{visiblePlaceName}</span> 지도에서 보기
+            <span data-mp-mask="">{visiblePlaceName}</span>
+            <span data-analytics-public=""> 지도에서 보기</span>
           </span>
           {content}
         </button>

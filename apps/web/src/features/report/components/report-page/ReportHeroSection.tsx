@@ -17,12 +17,13 @@ export default function ReportHeroSection({
       <div aria-hidden className="absolute inset-x-0 top-36 h-51 bg-report-hero" />
       <div className="absolute inset-x-0 top-12 z-report-hero-content flex items-end justify-between px-7.5">
         <div className="relative z-report-hero-content flex flex-col items-start gap-3.5">
-          <h1 className="text-heading-03-bold text-neutral-900">
+          <h1 data-analytics-public="" className="text-heading-03-bold text-neutral-900">
             {monthLabel} 취향 카드
             <br />
             만들어지는 중 ...
           </h1>
           <Link
+            data-analytics-public=""
             className="block w-full rounded-full border-2 border-primary-500 bg-primary-100 px-3.5 py-2.5 text-center text-body-02-semibold tracking-[-0.2px] whitespace-nowrap text-primary-500 focus-visible:ring-2 focus-visible:ring-primary-300 focus-visible:outline-none"
             to={monthlyReportPath}
           >

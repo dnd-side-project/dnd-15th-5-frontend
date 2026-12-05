@@ -3,6 +3,8 @@ import DefaultStickerIcon from '@chapchap/shared/assets/icons/ic-sticker-default
 import GalleryIcon from '@chapchap/shared/assets/icons/ic-sticker-gallery.svg?react';
 import { useId } from 'react';
 
+import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { Button } from '@/shared/ui/button';
 import { PickerSheet } from '@/shared/ui/picker-sheet';
 
@@ -20,6 +22,7 @@ export default function ImageChangeSheet({
   onImportImage,
   onSelectDefaultSticker,
 }: ImageChangeSheetProps) {
+  useAnalyticsScreen(ANALYTICS_SCREEN_NAMES.imageChange);
   const titleId = useId();
   const actions = [
     ...(onTakePhoto ? [{ label: '사진찍기', Icon: CameraIcon, onSelect: onTakePhoto }] : []),
@@ -43,12 +46,13 @@ export default function ImageChangeSheet({
           <h2
             id={titleId}
             data-image-change-title
+            data-analytics-public=""
             tabIndex={-1}
             className="text-title-01-bold text-neutral-700 outline-none"
           >
             이미지 변경
           </h2>
-          <div className="mt-6 flex flex-col gap-4">
+          <div data-analytics-public="" className="mt-6 flex flex-col gap-4">
             {actions.map(({ label, Icon, onSelect }) => (
               <button
                 key={label}
@@ -69,6 +73,7 @@ export default function ImageChangeSheet({
             ))}
           </div>
           <Button
+            data-analytics-public=""
             onClick={() => close()}
             className="mt-8 bg-neutral-400 text-neutral-00 hover:bg-neutral-500"
           >

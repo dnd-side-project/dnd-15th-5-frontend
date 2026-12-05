@@ -48,6 +48,7 @@ export default function PageHeader({
       )}
       {onClose && (
         <Button
+          data-analytics-public=""
           variant="icon"
           aria-label={closeButtonLabel}
           onClick={onClose}

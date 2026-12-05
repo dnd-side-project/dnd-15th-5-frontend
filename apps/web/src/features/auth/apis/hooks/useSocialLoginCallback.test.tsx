@@ -70,6 +70,7 @@ describe('useSocialLoginCallback', () => {
       closeToast: jest.fn(),
     });
     useAuthStore.setState({
+      analyticsAuthentication: null,
       accessToken: null,
       signupToken: null,
       isInitialized: false,
@@ -111,6 +112,7 @@ describe('useSocialLoginCallback', () => {
 
     expect(await screen.findByText('홈 화면')).toBeInTheDocument();
     expect(useAuthStore.getState()).toMatchObject({
+      analyticsAuthentication: { type: 'login' },
       accessToken: 'access-token',
       signupToken: null,
       isAuthenticated: true,

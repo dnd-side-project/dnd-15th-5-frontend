@@ -20,7 +20,7 @@ export default function StickerFlowHeader({
   return (
     <div className={`absolute inset-x-4 ${layout.headerTop}`}>
       <PageHeader
-        title={title}
+        title={title === undefined ? undefined : <span data-analytics-public="">{title}</span>}
         tone={tone}
         onClose={onClose}
         closeButtonLabel={closeButtonLabel}

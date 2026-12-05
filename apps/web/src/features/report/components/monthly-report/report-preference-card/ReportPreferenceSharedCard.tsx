@@ -35,6 +35,7 @@ export default function ReportPreferenceSharedCard({
 
   return (
     <article
+      data-analytics-private=""
       aria-label={`${title} 공유 카드`}
       className={cn(
         'relative w-61 overflow-hidden rounded-15',
@@ -43,6 +44,7 @@ export default function ReportPreferenceSharedCard({
       )}
     >
       <img
+        data-analytics-public=""
         alt=""
         aria-hidden
         className={cn(
@@ -64,15 +66,16 @@ export default function ReportPreferenceSharedCard({
           titleClassName
         )}
       >
-        <span aria-hidden className="text-base">
+        <span data-analytics-public="" aria-hidden className="text-base">
           ✦
         </span>
         <h2 className="text-center font-waguri text-card-title-03-regular">{title}</h2>
-        <span aria-hidden className="text-base">
+        <span data-analytics-public="" aria-hidden className="text-base">
           ✦
         </span>
       </div>
       <img
+        data-analytics-public=""
         alt={variantConfig.characterAlt}
         className={cn('absolute object-contain', variantConfig.saveCharacterClassName)}
         src={variantConfig.characterImage}

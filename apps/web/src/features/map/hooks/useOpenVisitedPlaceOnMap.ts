@@ -4,6 +4,8 @@ import { useVisitedPlaceStickersQuery } from '@/features/map/apis/hooks/useVisit
 import { useHomeBottomSheetStore } from '@/features/map/stores/homeBottomSheetStore';
 import { useMapFocusStore } from '@/features/map/stores/mapFocusStore';
 
+import type { AnalyticsEventProperties } from '@chapchap/shared/analytics';
+
 type MapFocusMode = 'preserveZoom' | 'selectedPlaceZoom';
 
 /** 방문 장소 마커를 최신 상태로 확인한 뒤 지도 포커스와 상세 바텀시트를 함께 엽니다. */
@@ -14,7 +16,11 @@ export const useOpenVisitedPlaceOnMap = () => {
   const setSelectedPlaceFocus = useMapFocusStore((state) => state.setSelectedPlaceFocus);
 
   const openVisitedPlaceOnMap = useCallback(
-    async (placeId: string, focusMode: MapFocusMode = 'selectedPlaceZoom') => {
+    async (
+      placeId: string,
+      focusMode: MapFocusMode = 'selectedPlaceZoom',
+      entrySource?: AnalyticsEventProperties['record_detail_viewed']['entry_source']
+    ) => {
       let sticker = stickers.find(({ id }) => id === placeId);
 
       if (!sticker) {
@@ -30,7 +36,7 @@ export const useOpenVisitedPlaceOnMap = () => {
         focus(sticker.position);
       }
 
-      showSelectedPlace(placeId);
+      showSelectedPlace(placeId, entrySource);
     },
     [refetchStickers, setFocusPosition, setSelectedPlaceFocus, showSelectedPlace, stickers]
   );

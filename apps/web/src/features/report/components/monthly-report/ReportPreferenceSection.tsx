@@ -202,6 +202,8 @@ export default function ReportPreferenceSection({
   return (
     <section className="report-preference-section mt-4.5 flex flex-col items-center">
       <div
+        data-analytics-public=""
+        data-analytics-private=""
         aria-label="월별 소비 성향 카드"
         className="report-preference-carousel"
         onKeyDown={handleCarouselKeyDown}
@@ -210,6 +212,8 @@ export default function ReportPreferenceSection({
         tabIndex={0}
       >
         <Swiper
+          data-analytics-public=""
+          data-analytics-private=""
           a11y={{
             containerMessage: '월별 소비 성향 카드',
           }}
@@ -239,6 +243,8 @@ export default function ReportPreferenceSection({
 
             return (
               <SwiperSlide
+                data-analytics-public=""
+                data-analytics-private=""
                 aria-current={isSelected ? 'true' : undefined}
                 aria-hidden={!isSelected}
                 className="report-preference-slide"
@@ -299,6 +305,8 @@ export default function ReportPreferenceSection({
         <button
           className="flex h-9.25 items-center gap-2 rounded-full bg-neutral-200 px-5 text-body-02-medium text-neutral-700 disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400"
           disabled={selectedCard.isUnavailable}
+          data-analytics-id="report.share.open"
+          data-analytics-public=""
           onClick={onShare}
           type="button"
         >
@@ -306,6 +314,7 @@ export default function ReportPreferenceSection({
           취향 카드 공유하기
         </button>
         <button
+          data-analytics-public=""
           aria-label="취향 카드 뒤집기"
           className="flex size-10 items-center justify-center rounded-full bg-neutral-200 text-lg text-neutral-600 disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400 disabled:[&_path]:fill-neutral-200 disabled:[&_path]:stroke-neutral-400"
           disabled={selectedCard.isUnavailable}
@@ -316,7 +325,10 @@ export default function ReportPreferenceSection({
         </button>
       </div>
       {selectedCard.isUnavailable && (
-        <p className="mt-30 text-center text-title-02-semibold text-neutral-400">
+        <p
+          data-analytics-public=""
+          className="mt-30 text-center text-title-02-semibold text-neutral-400"
+        >
           해당 월에 생성된 리포트가 없어요
         </p>
       )}

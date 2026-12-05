@@ -103,7 +103,7 @@ describe('FrequentShopList', () => {
     expect(screen.getByLabelText('1위')).toBeInTheDocument();
     expect(screen.getByLabelText('2위')).toBeInTheDocument();
     expect(screen.getByLabelText('3위')).toBeInTheDocument();
-    expect(screen.getByText('12')).toHaveAttribute('data-mp-mask');
+    expect(screen.getByText('12')).toBeInTheDocument();
     expect(screen.getByText('한강로동')).toBeInTheDocument();
     expect(container.querySelector('img')).toHaveAttribute(
       'src',
@@ -122,7 +122,7 @@ describe('FrequentShopList', () => {
       category: undefined,
       period: GetFrequentPlacesPeriod.ALL_TIME,
     });
-    expect(screen.getByText('28')).toHaveAttribute('data-mp-mask');
+    expect(screen.getByText('28')).toBeInTheDocument();
   });
 
   it('첫 조회 중에는 목록 스켈레톤을 보여준다', () => {
@@ -174,7 +174,7 @@ describe('FrequentShopList', () => {
       period: GetFrequentPlacesPeriod.ALL_TIME,
     });
     expect(screen.queryByRole('dialog', { name: '기간' })).not.toBeInTheDocument();
-    expect(screen.getByText('28')).toHaveAttribute('data-mp-mask');
+    expect(screen.getByText('28')).toBeInTheDocument();
   });
 
   it('기간 필터를 선택하면 변경된 기간을 전달한다', async () => {

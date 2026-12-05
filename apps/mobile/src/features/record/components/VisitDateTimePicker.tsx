@@ -1,3 +1,4 @@
+import { ANALYTICS_SCREEN_NAMES } from '@chapchap/shared/analytics';
 import {
   createMonthDate,
   formatVisitDateTimeConfirmLabel,
@@ -14,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useReducedMotion } from '@/features/record/hooks/useReducedMotion';
 import { getPressedStyle } from '@/features/record/utils/getPressedStyle';
+import { useNativeAnalyticsScreen } from '@/native/analytics/useNativeScreenTracking';
 import { ChevronLeftIcon } from '@/shared/assets/icons';
 
 import type { VisitDateTimeValue } from '@chapchap/shared/record';
@@ -63,6 +65,7 @@ export default function VisitDateTimePicker({
   onClose,
   onConfirm,
 }: VisitDateTimePickerProps) {
+  useNativeAnalyticsScreen(ANALYTICS_SCREEN_NAMES.visitDateTime);
   const insets = useSafeAreaInsets();
   const prefersReducedMotion = useReducedMotion();
   const { height: sheetOffset } = useWindowDimensions();

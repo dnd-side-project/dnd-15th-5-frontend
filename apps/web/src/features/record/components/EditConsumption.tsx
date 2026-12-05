@@ -66,6 +66,7 @@ function ConsumptionEditor({
     <>
       <div hidden={isShopSearchOpen} inert={isShopSearchOpen}>
         <StickerRecordFlow
+          isVisible={!isShopSearchOpen}
           initialValue={initialValue}
           onDirtyChange={setHasChanges}
           onClose={() => {
