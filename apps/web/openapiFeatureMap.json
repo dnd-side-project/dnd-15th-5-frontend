@@ -1,5 +1,6 @@
 {
   "specUrl": "https://chapchap.kr/dev/api/v3/api-docs",
+  "excludedOperationIds": ["updateMyAccount"],
   "expectedOperations": {
     "getPlaceDetail": {
       "method": "GET",
@@ -12,7 +13,7 @@
   },
   "features": {
     "auth": {
-      "tags": ["Authentication", "Social OAuth"],
+      "tags": ["Authentication", "Social OAuth", "Dev Authentication"],
       "operationIds": [
         "refreshApp",
         "refreshWeb",
@@ -21,7 +22,8 @@
         "logoutApp",
         "logoutWeb",
         "start",
-        "callback"
+        "callback",
+        "issueToken"
       ]
     },
     "map": {
@@ -41,7 +43,7 @@
     "myPage": {
       "directory": "my-page",
       "tags": ["Account"],
-      "operationIds": ["getMyAccount", "updateMyAccount", "updateMyProfile", "withdrawMyAccount"]
+      "operationIds": ["getMyAccount", "updateMyProfile", "withdrawMyAccount"]
     },
     "notification": {
       "tags": ["notification-controller", "Account"],
@@ -76,7 +78,11 @@
         "getConsumptions",
         "getFrequentPlaces",
         "issueShareLink",
-        "getSharedPersonaCard"
+        "getSharedPersonaCard",
+        "getSummaryHighlight",
+        "getStickerBoard",
+        "getCategoryDistribution",
+        "getCalendar"
       ]
     },
     "shop": {

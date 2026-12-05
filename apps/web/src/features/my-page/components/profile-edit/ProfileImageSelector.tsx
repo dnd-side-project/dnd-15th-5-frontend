@@ -1,8 +1,8 @@
 import {
   getProfileImageOption,
   PROFILE_IMAGE_OPTIONS,
-} from '@/features/my-page/constants/profileImageOptions';
-import type { ProfileImageCode } from '@/features/my-page/constants/profileImageOptions';
+} from '@/shared/constants/profileImageOptions';
+import type { ProfileImageCode } from '@/shared/constants/profileImageOptions';
 import { ProfileAvatar } from '@/shared/ui/profile-avatar';
 
 type ProfileImageSelectorProps = {
@@ -22,7 +22,7 @@ export default function ProfileImageSelector({
       <div className="flex justify-center pt-1">
         <ProfileAvatar className="size-25" backgroundColor={selectedOption.color} />
       </div>
-      <div className="mt-7 grid grid-cols-6 gap-2">
+      <div className="mt-7 grid grid-cols-6 gap-2 p-1">
         {PROFILE_IMAGE_OPTIONS.map((option) => (
           <button
             key={option.code}

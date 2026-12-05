@@ -68,10 +68,10 @@ export const getStartQueryOptions = <
     start(provider, params, requestOptions, signal);
 
   return {
-    queryKey,
     queryFn,
     enabled: provider !== null && provider !== undefined,
     ...queryOptions,
+    queryKey,
   } as UseQueryOptions<Awaited<ReturnType<typeof start>>, TError, TData> & {
     queryKey: DataTag<QueryKey, TData, TError>;
   };
@@ -179,7 +179,7 @@ export const getStartSuspenseQueryOptions = <
   const queryFn: QueryFunction<Awaited<ReturnType<typeof start>>> = ({ signal }) =>
     start(provider, params, requestOptions, signal);
 
-  return { queryKey, queryFn, ...queryOptions } as UseSuspenseQueryOptions<
+  return { queryFn, ...queryOptions, queryKey } as UseSuspenseQueryOptions<
     Awaited<ReturnType<typeof start>>,
     TError,
     TData
@@ -276,10 +276,10 @@ export const getCompleteSocialOAuthQueryOptions = <
     completeSocialOAuth(provider, params, requestOptions, signal);
 
   return {
-    queryKey,
     queryFn,
     enabled: provider !== null && provider !== undefined,
     ...queryOptions,
+    queryKey,
   } as UseQueryOptions<Awaited<ReturnType<typeof completeSocialOAuth>>, TError, TData> & {
     queryKey: DataTag<QueryKey, TData, TError>;
   };
@@ -399,7 +399,7 @@ export const getCompleteSocialOAuthSuspenseQueryOptions = <
   const queryFn: QueryFunction<Awaited<ReturnType<typeof completeSocialOAuth>>> = ({ signal }) =>
     completeSocialOAuth(provider, params, requestOptions, signal);
 
-  return { queryKey, queryFn, ...queryOptions } as UseSuspenseQueryOptions<
+  return { queryFn, ...queryOptions, queryKey } as UseSuspenseQueryOptions<
     Awaited<ReturnType<typeof completeSocialOAuth>>,
     TError,
     TData

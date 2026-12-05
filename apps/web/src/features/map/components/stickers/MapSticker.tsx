@@ -1,8 +1,12 @@
 import { AdvancedMarker } from '@vis.gl/react-google-maps';
 import { useId, useState } from 'react';
 
+import { useCreatedPlaceStamp } from '@/features/map/hooks/useCreatedPlaceStamp';
 import type { MapSticker as MapStickerData } from '@/features/map/types';
+import { useStickerImage } from '@/shared/hooks/useStickerImage';
 import { cn } from '@/shared/lib/cn';
+
+import '@/shared/styles/stickerStamp.css';
 
 const VISIT_BADGE_THRESHOLD = 2;
 const SELECTED_PIN_TIP_HEIGHT = 8;
@@ -23,7 +27,8 @@ type MapStickerProps = {
 
 /** 기록 이미지를 원형 핀에 표시하며 선택한 핀의 화살표 끝을 장소 좌표에 맞춥니다. */
 export default function MapSticker({ isSelected, onSelect, sticker }: MapStickerProps) {
-  const { image, label, position, visitCount } = sticker;
+  const { label, position, visitCount } = sticker;
+  const { src: image, onError } = useStickerImage(sticker.image);
   const clipId = useId();
   const [loadedImage, setLoadedImage] = useState<{
     source: string;
@@ -31,6 +36,7 @@ export default function MapSticker({ isSelected, onSelect, sticker }: MapSticker
     isSquare: boolean;
   } | null>(null);
   const isLandscape = loadedImage?.source === image && loadedImage.isLandscape;
+  const stamp = useCreatedPlaceStamp(sticker.id, loadedImage?.source === image);
   const isSquare = loadedImage?.source === image && loadedImage.isSquare;
   const isProtruding = isSelected && loadedImage?.source === image && !isSquare;
   const isVisitBadgeVisible = visitCount >= VISIT_BADGE_THRESHOLD;
@@ -57,7 +63,13 @@ export default function MapSticker({ isSelected, onSelect, sticker }: MapSticker
       onClick={onSelect}
     >
       <div
-        className={cn('relative', isSelected ? 'size-16.5' : 'size-11.5')}
+        key={stamp.animationKey}
+        onAnimationEnd={stamp.onAnimationEnd}
+        className={cn(
+          'relative',
+          isSelected ? 'size-16.5' : 'size-11.5',
+          stamp.isPlaying && 'map-place-stamp sticker-stamp-playing'
+        )}
         data-analytics-id="map-place-sticker"
         data-state={isSelected ? 'selected' : 'default'}
       >
@@ -118,6 +130,7 @@ export default function MapSticker({ isSelected, onSelect, sticker }: MapSticker
           />
           <image
             href={image}
+            onError={onError}
             x={imageX}
             y={imageY}
             width={imageWidth}
@@ -140,6 +153,7 @@ export default function MapSticker({ isSelected, onSelect, sticker }: MapSticker
           src={image}
           alt=""
           hidden
+          onError={onError}
           onLoad={(event) => {
             const { naturalWidth, naturalHeight } = event.currentTarget;
             const shortSide = Math.min(naturalWidth, naturalHeight);

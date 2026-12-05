@@ -1,12 +1,22 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  act,
+  fireEvent,
+  render as renderUI,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Link, MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 
+import { useLikedPlaceDetailQuery } from '@/features/map/apis/hooks/useLikedPlaceDetailQuery';
 import { useNearbyPlaceRecommendationsQuery } from '@/features/map/apis/hooks/useNearbyPlaceRecommendationsQuery';
-import { useRecommendationRecordShopQuery } from '@/features/map/apis/hooks/useRecommendationRecordShopQuery';
+import { useRecommendationNeighborhood } from '@/features/map/apis/hooks/useRecommendationNeighborhood';
 import { useTogglePlaceLikeMutation } from '@/features/map/apis/hooks/useTogglePlaceLikeMutation';
 import { useVisitedPlaceStickersQuery } from '@/features/map/apis/hooks/useVisitedPlaceStickersQuery';
 import { useHomeBottomSheetStore } from '@/features/map/stores/homeBottomSheetStore';
+import { useLocationSelectionStore } from '@/features/map/stores/locationSelectionStore';
 import { useShopRecommendationStore } from '@/features/map/stores/shopRecommendationStore';
 import { TEST_MAP_STICKERS, TEST_SHOP_RECOMMENDATIONS } from '@/features/map/testFixtures';
 import {
@@ -18,15 +28,33 @@ import HomeCategoryFilter from './home-overlay/HomeCategoryFilter';
 import HomeBottomSheet from './HomeBottomSheet';
 
 jest.mock('@/features/map/apis/hooks/useNearbyPlaceRecommendationsQuery');
-jest.mock('@/features/map/apis/hooks/useRecommendationRecordShopQuery');
+jest.mock('@/features/map/apis/hooks/useLikedPlaceDetailQuery');
 jest.mock('@/features/map/apis/hooks/useTogglePlaceLikeMutation');
 jest.mock('@/features/map/apis/hooks/useVisitedPlaceStickersQuery');
+jest.mock('@/features/map/apis/hooks/useRecommendationNeighborhood');
 
 const mockedUseNearbyPlaceRecommendationsQuery = jest.mocked(useNearbyPlaceRecommendationsQuery);
-const mockedUseRecommendationRecordShopQuery = jest.mocked(useRecommendationRecordShopQuery);
+const mockedUseLikedPlaceDetailQuery = jest.mocked(useLikedPlaceDetailQuery);
 const mockedUseTogglePlaceLikeMutation = jest.mocked(useTogglePlaceLikeMutation);
 const mockedUseVisitedPlaceStickersQuery = jest.mocked(useVisitedPlaceStickersQuery);
 const mutateLike = jest.fn();
+const fireSheetPointerEvent = (element: Element, type: string, clientY: number) => {
+  const event = new Event(type, { bubbles: true, cancelable: true });
+  Object.defineProperties(event, {
+    clientY: { value: clientY },
+    clientX: { value: 0 },
+    pointerId: { value: 1 },
+  });
+  fireEvent(element, event);
+};
+const render = (ui: Parameters<typeof renderUI>[0]) => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return renderUI(ui, {
+    wrapper: ({ children }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    ),
+  });
+};
 const recommendationRecordShop = {
   id: TEST_MAP_STICKERS[0]!.googlePlaceId!,
   name: TEST_MAP_STICKERS[0]!.place.name,
@@ -70,18 +98,62 @@ const mockExpandAnimation = (sheet: HTMLElement) => {
 };
 
 describe('HomeBottomSheet', () => {
+  it.each(['selectedPlace', 'likedRecommendation', 'recommendationPlace'] as const)(
+    '%s 상세 본문을 아래로 끌면 이전 시트로 돌아간다',
+    (type) => {
+      const store = useHomeBottomSheetStore.getState();
+      if (type === 'selectedPlace') store.showSelectedPlace(TEST_MAP_STICKERS[0]!.id);
+      else if (type === 'likedRecommendation')
+        store.showLikedRecommendation(TEST_SHOP_RECOMMENDATIONS[0]!.id);
+      else store.showRecommendationPlace(TEST_SHOP_RECOMMENDATIONS[0]!.id);
+      const { container } = render(
+        <MemoryRouter>
+          <HomeBottomSheet
+            renderFrequentShops={(header) => <div>{header}</div>}
+            renderSelectedPlace={renderSelectedPlace}
+            renderSpendingHistory={(header) => <div>{header}</div>}
+          />
+        </MemoryRouter>
+      );
+      const sheet = container.querySelector<HTMLElement>('.z-bottom-sheet')!;
+      jest
+        .spyOn(sheet, 'getBoundingClientRect')
+        .mockReturnValue({ ...sheet.getBoundingClientRect(), height: 300 });
+      const content = sheet.lastElementChild!;
+      fireSheetPointerEvent(content, 'pointerdown', 300);
+      fireSheetPointerEvent(document.body, 'pointermove', 380);
+      fireSheetPointerEvent(document.body, 'pointerup', 380);
+      expect(useHomeBottomSheetStore.getState().activeSheet.type).toBe(
+        type === 'recommendationPlace' ? 'recommendation' : 'home'
+      );
+    }
+  );
+
   beforeEach(() => {
     useHomeBottomSheetStore.setState({
       activeSheet: { type: 'home' },
       tab: 'frequentShops',
       scrollPositions: { frequentShops: 0, history: 0 },
       stepIndex: 0,
-      topActionBottomPx: 0,
       visibleHeightPx: 0,
     });
     useShopRecommendationStore.setState({
       activeRecommendationId: null,
+      selectedCategory: null,
+      listScrollTop: 0,
     });
+    useLocationSelectionStore.setState({
+      confirmedAddress: '서울시 중구',
+      confirmedPosition: { lat: 37.5, lng: 127 },
+      confirmedNeighborhoodId: 1,
+      draftSelection: null,
+    });
+    jest.mocked(useRecommendationNeighborhood).mockReturnValue({
+      hasNeighborhood: true,
+      isLoading: false,
+      isError: false,
+      refetch: jest.fn(),
+    } as unknown as ReturnType<typeof useRecommendationNeighborhood>);
     mutateLike.mockReset();
     mutateLike.mockImplementation((...args: unknown[]) => {
       const options = args[1] as { onSuccess?: () => void } | undefined;
@@ -93,20 +165,25 @@ describe('HomeBottomSheet', () => {
       isError: false,
       refetch: jest.fn(),
     } as unknown as ReturnType<typeof useNearbyPlaceRecommendationsQuery>);
-    mockedUseRecommendationRecordShopQuery.mockReturnValue({
-      query: {
-        data: recommendationRecordShop,
-        isPending: false,
+    mockedUseLikedPlaceDetailQuery.mockReturnValue({
+      detail: {
+        googlePlaceId: recommendationRecordShop.id,
+        name: recommendationRecordShop.name,
+        roadAddress: recommendationRecordShop.address,
+        latitude: recommendationRecordShop.latitude,
+        longitude: recommendationRecordShop.longitude,
+        category: TEST_SHOP_RECOMMENDATIONS[0]!.place.category,
       },
-      isLibraryLoading: false,
-      isLibraryError: false,
-    } as unknown as ReturnType<typeof useRecommendationRecordShopQuery>);
+      isError: false,
+      isLoading: false,
+      refetch: jest.fn(),
+    } as unknown as ReturnType<typeof useLikedPlaceDetailQuery>);
     mockedUseTogglePlaceLikeMutation.mockReturnValue({
       mutate: mutateLike,
       isPending: false,
     } as unknown as ReturnType<typeof useTogglePlaceLikeMutation>);
     mockedUseVisitedPlaceStickersQuery.mockReturnValue({
-      likedRecommendations: [],
+      likedRecommendations: [{ ...TEST_SHOP_RECOMMENDATIONS[0]!, isLiked: true }],
       isPending: false,
       isError: false,
       refetch: jest.fn(),
@@ -115,9 +192,39 @@ describe('HomeBottomSheet', () => {
     } as unknown as ReturnType<typeof useVisitedPlaceStickersQuery>);
   });
 
-  it('최대 높이에서 마이페이지 버튼 아래에 12px 간격을 유지한다', () => {
-    useHomeBottomSheetStore.setState({ stepIndex: 1, topActionBottomPx: 96 });
-    render(
+  it('최대 높이에서 상태바 아래 12px를 남기고 Safe Area 변경을 반영한다', () => {
+    useHomeBottomSheetStore.setState({ stepIndex: 1 });
+    const { container } = render(
+      <HomeBottomSheet
+        renderFrequentShops={(headerContent) => <div>{headerContent}</div>}
+        renderSelectedPlace={renderSelectedPlace}
+        renderSpendingHistory={(headerContent) => <div>{headerContent}</div>}
+      />
+    );
+    const topSafeArea = container.querySelector<HTMLElement>('[class*="safe-area-inset-top"]')!;
+    const rect = topSafeArea.getBoundingClientRect();
+    const boundingClientRectSpy = jest
+      .spyOn(topSafeArea, 'getBoundingClientRect')
+      .mockReturnValue({ ...rect, height: 59, bottom: 59 });
+    try {
+      const sheet = screen.getByRole('button', { name: '바텀시트 높이 조절' })
+        .parentElement as HTMLElement;
+
+      fireEvent.resize(window);
+      expect(sheet).toHaveStyle({ height: 'calc(100dvh - 71px)' });
+
+      boundingClientRectSpy.mockReturnValue({ ...rect, height: 44, bottom: 44 });
+      fireEvent.resize(window);
+
+      expect(sheet).toHaveStyle({ height: 'calc(100dvh - 56px)' });
+    } finally {
+      boundingClientRectSpy.mockRestore();
+    }
+  });
+
+  it('최대 높이였더라도 장소 요약 시트로 전환하면 딤을 해제한다', () => {
+    useHomeBottomSheetStore.setState({ stepIndex: 1 });
+    const { container } = render(
       <HomeBottomSheet
         renderFrequentShops={(headerContent) => <div>{headerContent}</div>}
         renderSelectedPlace={renderSelectedPlace}
@@ -125,10 +232,20 @@ describe('HomeBottomSheet', () => {
       />
     );
 
-    const sheet = screen.getByRole('button', { name: '바텀시트 높이 조절' })
-      .parentElement as HTMLElement;
+    expect(container.querySelector('[data-slot="overlay"]')).toBeInTheDocument();
 
-    expect(sheet).toHaveStyle({ height: 'calc(100dvh - 108px)' });
+    act(() => {
+      useHomeBottomSheetStore.getState().showSelectedPlace(TEST_MAP_STICKERS[0]!.id);
+    });
+
+    expect(screen.getByRole('dialog', { name: '선택한 가게 정보' })).toBeInTheDocument();
+    expect(container.querySelector('[data-slot="overlay"]')).not.toBeInTheDocument();
+
+    act(() => {
+      useHomeBottomSheetStore.getState().showHome();
+    });
+
+    expect(container.querySelector('[data-slot="overlay"]')).toBeInTheDocument();
   });
 
   it('자주 소비한 곳 탭에 페이지에서 전달한 요약을 표시한다', () => {
@@ -152,6 +269,50 @@ describe('HomeBottomSheet', () => {
     expect(
       screen.getByRole('button', { name: '자주 소비한 곳' }).parentElement?.parentElement
     ).toHaveClass('pb-2');
+  });
+
+  it('목록을 접었다 펼쳐도 입력 상태와 스크롤 위치를 유지한다', async () => {
+    const user = userEvent.setup();
+    render(
+      <HomeBottomSheet
+        renderFrequentShops={(headerContent) => <div>{headerContent}</div>}
+        renderSelectedPlace={renderSelectedPlace}
+        renderSpendingHistory={(headerContent) => (
+          <div>
+            {headerContent}
+            <input aria-label="선택한 월" defaultValue="7월" />
+          </div>
+        )}
+      />
+    );
+    await user.click(screen.getByRole('button', { name: '소비 기록' }));
+    const input = screen.getByRole('textbox', { name: '선택한 월' });
+    await user.clear(input);
+    await user.type(input, '6월');
+    const sheet = screen.getByRole('button', { name: '바텀시트 높이 조절' }).parentElement!;
+    const scrollContainer = sheet.lastElementChild as HTMLElement;
+    scrollContainer.scrollTop = 240;
+    fireEvent.scroll(scrollContainer);
+
+    act(() => useHomeBottomSheetStore.getState().setSnapPoint('hidden'));
+    scrollContainer.scrollTop = 0;
+    fireEvent.scroll(scrollContainer);
+    expect(useHomeBottomSheetStore.getState().scrollPositions.history).toBe(240);
+
+    act(() => useHomeBottomSheetStore.getState().advance());
+
+    expect(screen.getByRole('textbox', { name: '선택한 월' })).toBe(input);
+    expect(input).toHaveValue('6월');
+    expect(scrollContainer.scrollTop).toBe(240);
+    expect(sheet).toHaveStyle({ height: '45dvh' });
+
+    fireEvent.scroll(scrollContainer);
+    fireEvent.scroll(scrollContainer);
+    expect(sheet).toHaveStyle({ height: '45dvh' });
+
+    scrollContainer.scrollTop = 280;
+    fireEvent.scroll(scrollContainer);
+    expect(sheet).toHaveStyle({ height: 'calc(100dvh - 12px)' });
   });
 
   it('소비 기록 탭을 선택하면 페이지에서 전달한 소비내역을 표시한다', async () => {
@@ -207,6 +368,8 @@ describe('HomeBottomSheet', () => {
 
     expect(screen.getByRole('textbox', { name: '선택한 월' })).toHaveValue('6월');
     expect(scrollContainer.scrollTop).toBe(120);
+    fireEvent.scroll(scrollContainer);
+    expect(sheet).toHaveStyle({ height: '45dvh' });
   });
 
   it('기록 편집으로 언마운트된 뒤 돌아오면 소비 기록 탭과 탭별 스크롤을 복원한다', async () => {
@@ -332,7 +495,41 @@ describe('HomeBottomSheet', () => {
     scrollContainer.scrollTop = 33;
     fireEvent.scroll(scrollContainer);
 
-    expect(sheet).toHaveStyle({ height: '92dvh' });
+    expect(sheet).toHaveStyle({ height: 'calc(100dvh - 12px)' });
+  });
+
+  it('연속 휠 제스처로 최대 높이에서 중간 높이로 한 번만 축소하고 다음 제스처에서 접는다', () => {
+    jest.useFakeTimers();
+    try {
+      useHomeBottomSheetStore.setState({ stepIndex: 1 });
+      render(
+        <HomeBottomSheet
+          renderFrequentShops={(headerContent) => <div>{headerContent}</div>}
+          renderSelectedPlace={renderSelectedPlace}
+          renderSpendingHistory={(headerContent) => <div>{headerContent}</div>}
+        />
+      );
+      const sheet = screen.getByRole('button', { name: '바텀시트 높이 조절' }).parentElement!;
+      const scrollContainer = sheet.lastElementChild as HTMLElement;
+
+      fireEvent.wheel(scrollContainer, { deltaY: -32 });
+      expect(sheet).toHaveStyle({ height: 'calc(100dvh - 12px)' });
+      fireEvent.wheel(scrollContainer, { deltaY: -33 });
+      expect(sheet).toHaveStyle({ height: '45dvh' });
+
+      act(() => jest.advanceTimersByTime(149));
+      fireEvent.wheel(scrollContainer, { deltaY: -100 });
+      act(() => jest.advanceTimersByTime(149));
+      fireEvent.wheel(scrollContainer, { deltaY: -100 });
+      expect(sheet).toHaveStyle({ height: '45dvh' });
+
+      act(() => jest.advanceTimersByTime(150));
+      fireEvent.wheel(scrollContainer, { deltaY: -65 });
+      expect(sheet).toHaveStyle({ height: '0px' });
+      expect(useHomeBottomSheetStore.getState().stepIndex).toBe(3);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('최대 높이의 콘텐츠 최상단에서 아래로 당기면 중간 높이로 축소한다', () => {
@@ -348,7 +545,7 @@ describe('HomeBottomSheet', () => {
       .parentElement as HTMLElement;
     const scrollContainer = sheet.lastElementChild as HTMLElement;
 
-    expect(sheet).toHaveStyle({ height: '92dvh' });
+    expect(sheet).toHaveStyle({ height: 'calc(100dvh - 12px)' });
     scrollContainer.scrollTop = 0;
     fireEvent.touchStart(scrollContainer, { touches: [{ clientY: 100 }] });
     fireEvent.touchMove(scrollContainer, { touches: [{ clientY: 165 }] });
@@ -390,7 +587,7 @@ describe('HomeBottomSheet', () => {
     );
 
     expect(screen.getByRole('heading', { name: selectedSticker.place.name })).toBeInTheDocument();
-    expect(screen.getByText(selectedSticker.place.address)).toBeInTheDocument();
+    expect(screen.getByText(selectedSticker.place.address!)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '상세보기' })).toHaveAttribute(
       'href',
       `/home/shop/${selectedSticker.place.id}`
@@ -412,10 +609,10 @@ describe('HomeBottomSheet', () => {
     );
     const content = screen.getByRole('dialog', { name: '선택한 가게 정보' }).parentElement!;
 
-    fireEvent.touchStart(content, { touches: [{ clientY: 300 }] });
-    fireEvent.touchMove(content, { touches: [{ clientY: 200 }] });
+    fireSheetPointerEvent(content, 'pointerdown', 300);
+    fireSheetPointerEvent(document.body, 'pointermove', 200);
     expect(onSelectedPlaceExpand).not.toHaveBeenCalled();
-    fireEvent.touchEnd(content);
+    fireSheetPointerEvent(document.body, 'pointerup', 200);
 
     expect(onSelectedPlaceExpand).toHaveBeenCalledTimes(1);
     expect(onSelectedPlaceExpand).toHaveBeenCalledWith(selectedSticker.id);
@@ -438,9 +635,9 @@ describe('HomeBottomSheet', () => {
     const { animation, animate } = mockExpandAnimation(sheet);
 
     for (let gesture = 0; gesture < 2; gesture += 1) {
-      fireEvent.touchStart(content, { touches: [{ clientY: 300 }] });
-      fireEvent.touchMove(content, { touches: [{ clientY: 200 }] });
-      fireEvent.touchEnd(content);
+      fireSheetPointerEvent(content, 'pointerdown', 300);
+      fireSheetPointerEvent(document.body, 'pointermove', 200);
+      fireSheetPointerEvent(document.body, 'pointerup', 200);
     }
 
     expect(animate).toHaveBeenCalledTimes(1);
@@ -650,16 +847,73 @@ describe('HomeBottomSheet', () => {
     ).toBeInTheDocument();
   });
 
-  it('추천 가게를 기록용 장소로 조회하지 못하면 기록 화면 이동을 막는다', () => {
+  it('상세 조회 중에는 스켈레톤을 표시한다', () => {
     const recommendation = TEST_SHOP_RECOMMENDATIONS[0]!;
-    mockedUseRecommendationRecordShopQuery.mockReturnValue({
-      query: {
-        data: undefined,
-        isPending: false,
-      },
-      isLibraryLoading: false,
-      isLibraryError: true,
-    } as unknown as ReturnType<typeof useRecommendationRecordShopQuery>);
+    mockedUseLikedPlaceDetailQuery.mockReturnValue({
+      detail: undefined,
+      isError: false,
+      isLoading: true,
+      refetch: jest.fn(),
+    } as unknown as ReturnType<typeof useLikedPlaceDetailQuery>);
+    useHomeBottomSheetStore.getState().showLikedRecommendation(recommendation.id);
+
+    render(
+      <MemoryRouter>
+        <HomeBottomSheet
+          renderFrequentShops={(headerContent) => <div>{headerContent}</div>}
+          renderSelectedPlace={renderSelectedPlace}
+          renderSpendingHistory={(headerContent) => <div>{headerContent}</div>}
+        />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('status', { name: '좋아요한 가게 불러오는 중' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: recommendation.place.name })
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: '기록하기' })).not.toBeInTheDocument();
+  });
+
+  it('상세 조회 실패를 표시하고 다시 조회한다', async () => {
+    const user = userEvent.setup();
+    const refetchPlaceDetail = jest.fn();
+    mockedUseLikedPlaceDetailQuery.mockReturnValue({
+      detail: undefined,
+      isError: true,
+      isLoading: false,
+      refetch: refetchPlaceDetail,
+    } as unknown as ReturnType<typeof useLikedPlaceDetailQuery>);
+    useHomeBottomSheetStore.getState().showLikedRecommendation('101');
+
+    render(
+      <MemoryRouter>
+        <HomeBottomSheet
+          renderFrequentShops={(headerContent) => <div>{headerContent}</div>}
+          renderSelectedPlace={renderSelectedPlace}
+          renderSpendingHistory={(headerContent) => <div>{headerContent}</div>}
+        />
+      </MemoryRouter>
+    );
+    expect(
+      screen.getByRole('heading', { name: '가게 정보를 불러오지 못했어요' })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: '기록하기' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '다시 불러오기' }));
+    expect(refetchPlaceDetail).toHaveBeenCalledTimes(1);
+    expect(useHomeBottomSheetStore.getState().activeSheet).toEqual({
+      type: 'likedRecommendation',
+      recommendationId: '101',
+    });
+  });
+
+  it('상세 응답에 기록할 장소 정보가 없으면 기록 화면 이동을 막는다', () => {
+    const recommendation = TEST_SHOP_RECOMMENDATIONS[0]!;
+    mockedUseLikedPlaceDetailQuery.mockReturnValue({
+      detail: { name: recommendation.place.name },
+      isError: false,
+      isLoading: false,
+      refetch: jest.fn(),
+    } as unknown as ReturnType<typeof useLikedPlaceDetailQuery>);
     useHomeBottomSheetStore.setState({
       activeSheet: { type: 'likedRecommendation', recommendationId: recommendation.id },
     });
@@ -678,169 +932,147 @@ describe('HomeBottomSheet', () => {
     expect(screen.queryByRole('link', { name: '기록하기' })).not.toBeInTheDocument();
   });
 
-  it('조회에 성공했지만 선택한 추천이 없으면 재요청 대신 지도 홈으로 돌아간다', async () => {
+  it('추천 목록의 관심 버튼은 상세 이동 없이 좋아요를 변경하고 홈 복귀 시 기존 탭을 복원한다', async () => {
     const user = userEvent.setup();
-    useHomeBottomSheetStore.setState({
-      activeSheet: { type: 'likedRecommendation', recommendationId: 'missing-recommendation' },
+    render(
+      <>
+        <HomeCategoryFilter />
+        <HomeBottomSheet
+          renderFrequentShops={(header) => <div>{header}기존 홈 시트</div>}
+          renderSelectedPlace={renderSelectedPlace}
+          renderSpendingHistory={(header) => <div>{header}</div>}
+        />
+      </>
+    );
+    await user.click(screen.getByRole('button', { name: '가게 추천' }));
+    const list = screen.getByRole('list', { name: '추천 가게 목록' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(TEST_SHOP_RECOMMENDATIONS.length);
+    expect(screen.getByRole('button', { name: '추천 동네 변경' })).toHaveTextContent('서울시 중구');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByText('기존 홈 시트')).not.toBeInTheDocument();
+    const first = TEST_SHOP_RECOMMENDATIONS[0]!;
+    await user.click(screen.getByRole('button', { name: first.place.name + ' 관심 가게' }));
+    expect(mutateLike).toHaveBeenCalledWith({
+      placeId: Number(first.id),
+      currentLiked: first.isLiked,
     });
+    expect(useHomeBottomSheetStore.getState().activeSheet).toEqual({ type: 'recommendation' });
+    expect(screen.getByRole('list', { name: '추천 가게 목록' })).toBe(list);
+    act(() => useHomeBottomSheetStore.getState().showHome());
+    expect(screen.getByText('기존 홈 시트')).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: '추천 가게 목록' })).not.toBeInTheDocument();
+  });
 
+  it('추천 카드를 선택하면 새 상세 상태를 열고 목록 복귀 시 필터와 스크롤을 복원한다', async () => {
+    const user = userEvent.setup();
+    useHomeBottomSheetStore.getState().showRecommendation();
     render(
       <MemoryRouter>
         <HomeBottomSheet
-          renderFrequentShops={(headerContent) => (
-            <div>
-              {headerContent}
-              기존 홈 시트
-            </div>
-          )}
+          renderFrequentShops={(header) => <div>{header}</div>}
           renderSelectedPlace={renderSelectedPlace}
-          renderSpendingHistory={(headerContent) => <div>{headerContent}</div>}
+          renderSpendingHistory={(header) => <div>{header}</div>}
         />
       </MemoryRouter>
     );
-
-    expect(
-      screen.getByRole('heading', { level: 1, name: '선택한 가게를 찾을 수 없어요' })
-    ).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '다시 불러오기' })).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: '지도 홈으로' }));
-
-    expect(screen.getByText('기존 홈 시트')).toBeInTheDocument();
-    expect(useHomeBottomSheetStore.getState().activeSheet).toEqual({ type: 'home' });
+    const category = TEST_SHOP_RECOMMENDATIONS[0]!.place.category;
+    await user.click(
+      within(screen.getByRole('navigation', { name: '추천 가게 카테고리' })).getByRole('button', {
+        name: category,
+      })
+    );
+    const filtered = TEST_SHOP_RECOMMENDATIONS.filter(({ place }) => place.category === category);
+    const list = screen.getByRole('list', { name: '추천 가게 목록' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(filtered.length);
+    list.parentElement!.scrollTop = 160;
+    fireEvent.scroll(list.parentElement!);
+    await user.click(screen.getByRole('button', { name: filtered[0]!.place.name + ' 상세 보기' }));
+    expect(useHomeBottomSheetStore.getState().activeSheet).toEqual({
+      type: 'recommendationPlace',
+      recommendationId: filtered[0]!.id,
+    });
+    expect(mockedUseLikedPlaceDetailQuery).toHaveBeenLastCalledWith(filtered[0]!.id);
+    expect(screen.getByRole('link', { name: '기록하기' })).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: '추천 가게 목록' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '바텀시트 높이 조절' })).not.toBeInTheDocument();
+    act(() => useHomeBottomSheetStore.getState().showRecommendation());
+    expect(useHomeBottomSheetStore.getState().activeSheet).toEqual({ type: 'recommendation' });
+    expect(useShopRecommendationStore.getState().selectedCategory).toBe(category);
+    expect(screen.getByRole('list', { name: '추천 가게 목록' }).parentElement!.scrollTop).toBe(160);
   });
 
-  it('가게 추천 칩을 다시 누르면 추천 시트를 닫고 기존 홈 시트를 복원한다', async () => {
+  it('추천 목록 갱신 후에도 선택한 카테고리와 일치하는 가게만 표시한다', async () => {
     const user = userEvent.setup();
-    render(
-      <>
-        <HomeCategoryFilter />
-        <HomeBottomSheet
-          renderFrequentShops={(headerContent) => (
-            <div>
-              {headerContent}
-              기존 홈 시트
-            </div>
-          )}
-          renderSelectedPlace={renderSelectedPlace}
-          renderSpendingHistory={(headerContent) => <div>{headerContent}</div>}
-        />
-      </>
+    useHomeBottomSheetStore.getState().showRecommendation();
+    const renderContent = () => (
+      <HomeBottomSheet
+        renderFrequentShops={(header) => <div>{header}</div>}
+        renderSelectedPlace={renderSelectedPlace}
+        renderSpendingHistory={(header) => <div>{header}</div>}
+      />
     );
-
-    await user.click(screen.getByRole('button', { name: '가게 추천' }));
-
-    expect(screen.getByRole('heading', { level: 1, name: '가게 추천' })).toBeInTheDocument();
-    expect(screen.getByRole('list', { name: '추천 가게 목록' })).toBeInTheDocument();
-    expect(screen.getAllByText('카테고리별 인기 가게')).toHaveLength(4);
-    expect(screen.queryByText('기존 홈 시트')).not.toBeInTheDocument();
-    const firstRecommendation = TEST_SHOP_RECOMMENDATIONS[0]!;
-    const likeButton = screen.getByRole('button', {
-      name: `${firstRecommendation.place.name} 관심 가게`,
-    });
-    await user.click(likeButton);
-    expect(mutateLike).toHaveBeenCalledWith({
-      placeId: Number(firstRecommendation.id),
-      currentLiked: firstRecommendation.isLiked,
-    });
-
-    const googleMapsLink = screen.getByRole('link', {
-      name: `${firstRecommendation.place.name} 지도앱에서 확인하기`,
-    });
-    expect(googleMapsLink).toHaveAttribute('href', firstRecommendation.googleMapsUri);
-
-    const carousel = screen.getByRole('list', { name: '추천 가게 목록' });
-    Object.defineProperty(carousel.firstElementChild, 'offsetWidth', {
-      configurable: true,
-      value: 320,
-    });
-    carousel.scrollLeft = 332;
-    fireEvent.scroll(carousel);
-    expect(useShopRecommendationStore.getState().activeRecommendationId).toBe(
-      TEST_SHOP_RECOMMENDATIONS[1]!.id
+    const { rerender } = render(renderContent());
+    const category = TEST_SHOP_RECOMMENDATIONS[0]!.place.category;
+    await user.click(
+      within(screen.getByRole('navigation', { name: '추천 가게 카테고리' })).getByRole('button', {
+        name: category,
+      })
     );
-
-    await user.click(screen.getByRole('button', { name: '가게 추천' }));
-
-    expect(screen.getByRole('button', { name: '가게 추천' })).toHaveAttribute(
-      'aria-pressed',
-      'false'
-    );
-    expect(screen.getByText('기존 홈 시트')).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 1, name: '가게 추천' })).not.toBeInTheDocument();
-  });
-
-  it('지도에서 먼 추천 마커를 선택해 캐러셀을 이동할 때 중간 카드로 선택을 덮어쓰지 않는다', async () => {
-    const user = userEvent.setup();
-    render(
-      <>
-        <HomeCategoryFilter />
-        <HomeBottomSheet
-          renderFrequentShops={(headerContent) => <div>{headerContent}</div>}
-          renderSelectedPlace={renderSelectedPlace}
-          renderSpendingHistory={(headerContent) => <div>{headerContent}</div>}
-        />
-      </>
-    );
-
-    await user.click(screen.getByRole('button', { name: '가게 추천' }));
-    const carousel = screen.getByRole('list', { name: '추천 가게 목록' });
-    Object.defineProperty(carousel.firstElementChild, 'offsetWidth', {
-      configurable: true,
-      value: 320,
-    });
-    const scrollTo = jest.fn();
-    carousel.scrollTo = scrollTo;
-    const lastRecommendation = TEST_SHOP_RECOMMENDATIONS.at(-1);
-    expect(lastRecommendation).toBeDefined();
-
-    act(() => {
-      useShopRecommendationStore.getState().setActiveRecommendation(lastRecommendation?.id ?? '');
-    });
-
-    expect(scrollTo).toHaveBeenCalledWith({ left: 996, behavior: 'smooth' });
-    carousel.scrollLeft = 332;
-    fireEvent.scroll(carousel);
-
-    expect(useShopRecommendationStore.getState().activeRecommendationId).toBe(
-      lastRecommendation?.id
-    );
-  });
-
-  it('지도 이동으로 추천 목록이 바뀌어도 활성 카드를 자동 교체하지 않는다', async () => {
-    const user = userEvent.setup();
-    const renderBottomSheet = () => (
-      <>
-        <HomeCategoryFilter />
-        <HomeBottomSheet
-          renderFrequentShops={(headerContent) => <div>{headerContent}</div>}
-          renderSelectedPlace={renderSelectedPlace}
-          renderSpendingHistory={(headerContent) => <div>{headerContent}</div>}
-        />
-      </>
-    );
-    const { rerender } = render(renderBottomSheet());
-
-    await user.click(screen.getByRole('button', { name: '가게 추천' }));
-    expect(useShopRecommendationStore.getState().activeRecommendationId).toBe(
-      TEST_SHOP_RECOMMENDATIONS[0]!.id
-    );
-
     mockedUseNearbyPlaceRecommendationsQuery.mockReturnValue({
       recommendations: TEST_SHOP_RECOMMENDATIONS.slice(1),
       isPending: false,
       isError: false,
       refetch: jest.fn(),
     } as unknown as ReturnType<typeof useNearbyPlaceRecommendationsQuery>);
-    rerender(renderBottomSheet());
+    rerender(renderContent());
+    expect(useShopRecommendationStore.getState().selectedCategory).toBe(category);
+    expect(
+      screen.queryByRole('button', {
+        name: TEST_SHOP_RECOMMENDATIONS[0]!.place.name + ' 상세 보기',
+      })
+    ).not.toBeInTheDocument();
+    for (const recommendation of TEST_SHOP_RECOMMENDATIONS.slice(1)) {
+      const card = screen.queryByRole('button', { name: recommendation.place.name + ' 상세 보기' });
+      if (recommendation.place.category === category) expect(card).toBeInTheDocument();
+      else expect(card).not.toBeInTheDocument();
+    }
+  });
 
-    expect(useShopRecommendationStore.getState().activeRecommendationId).toBe(
-      TEST_SHOP_RECOMMENDATIONS[0]!.id
+  it('동네 설정 전에는 고정 카드를 표시하고 설정 후 추천 바텀시트로 전환한다', async () => {
+    useHomeBottomSheetStore.getState().showRecommendation();
+    jest.mocked(useRecommendationNeighborhood).mockReturnValue({
+      hasNeighborhood: false,
+      isLoading: false,
+      isError: false,
+    } as ReturnType<typeof useRecommendationNeighborhood>);
+    const onOpenRecommendationSearch = jest.fn();
+    const view = () => (
+      <HomeBottomSheet
+        onOpenRecommendationSearch={onOpenRecommendationSearch}
+        renderFrequentShops={(header) => <div>{header}</div>}
+        renderSelectedPlace={renderSelectedPlace}
+        renderSpendingHistory={(header) => <div>{header}</div>}
+      />
     );
+    const { rerender } = render(view());
+    expect(screen.getByRole('region', { name: '추천 동네 설정 안내' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '바텀시트 높이 조절' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: '추천 가게 목록' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: '동네 설정하기' }));
+    expect(onOpenRecommendationSearch).toHaveBeenCalledTimes(1);
+    jest.mocked(useRecommendationNeighborhood).mockReturnValue({
+      hasNeighborhood: true,
+      isLoading: false,
+      isError: false,
+    } as ReturnType<typeof useRecommendationNeighborhood>);
+    rerender(view());
+    expect(screen.queryByRole('region', { name: '추천 동네 설정 안내' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '바텀시트 높이 조절' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: '추천 가게 목록' })).toBeInTheDocument();
   });
 
   it('홈 시트에서 핸들을 클릭하면 단계가 순환한다', () => {
-    render(
+    const { container } = render(
       <HomeBottomSheet
         renderFrequentShops={(headerContent) => <div>{headerContent}</div>}
         renderSelectedPlace={renderSelectedPlace}
@@ -851,42 +1083,61 @@ describe('HomeBottomSheet', () => {
     const sheet = handle.parentElement as HTMLElement;
 
     expect(sheet).toHaveStyle({ height: '45dvh' });
+    expect(container.querySelector('[data-slot="overlay"]')).not.toBeInTheDocument();
 
     fireEvent.click(handle);
 
-    expect(sheet).toHaveStyle({ height: '92dvh' });
-  });
-
-  it('모달형 시트에서 핸들을 클릭하면 홈 시트로 돌아간다', async () => {
-    const user = userEvent.setup();
-    render(
-      <>
-        <HomeCategoryFilter />
-        <HomeBottomSheet
-          renderFrequentShops={(headerContent) => (
-            <div>
-              {headerContent}
-              기존 홈 시트
-            </div>
-          )}
-          renderSelectedPlace={renderSelectedPlace}
-          renderSpendingHistory={(headerContent) => <div>{headerContent}</div>}
-        />
-      </>
+    expect(sheet).toHaveStyle({ height: 'calc(100dvh - 12px)' });
+    expect(container.querySelector('[data-slot="overlay"]')).toHaveClass(
+      'bg-neutral-900/20',
+      'z-modal-backdrop'
     );
 
-    await user.click(screen.getByRole('button', { name: '가게 추천' }));
-    expect(screen.getByRole('dialog', { name: '가게 추천' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1, name: '가게 추천' })).toBeInTheDocument();
+    fireEvent.click(handle);
 
-    await user.click(screen.getByRole('button', { name: '바텀시트 높이 조절' }));
+    expect(sheet).toHaveStyle({ height: '45dvh' });
+    expect(container.querySelector('[data-slot="overlay"]')).not.toBeInTheDocument();
 
-    expect(screen.getByText('기존 홈 시트')).toBeInTheDocument();
-    expect(useHomeBottomSheetStore.getState().activeSheet).toEqual({ type: 'home' });
+    fireEvent.click(handle);
+
+    expect(sheet).toHaveStyle({ height: '0px' });
+    expect(sheet).toHaveAttribute('inert');
+    // 닫히는 동안 목록을 먼저 제거하지 않고 시트와 함께 이동시킨다.
+    expect(sheet.querySelector('[hidden=""]')).toBeInTheDocument();
+    expect(sheet.querySelectorAll('[hidden=""]')).toHaveLength(1);
+    expect(container.querySelector('[data-slot="overlay"]')).not.toBeInTheDocument();
   });
+
+  it.each([
+    { topActionBottomPx: 0, boundaryPx: 72 },
+    { topActionBottomPx: 40, boundaryPx: 72 },
+    { topActionBottomPx: 96, boundaryPx: 108 },
+  ])(
+    '추천 목록은 닫기 버튼을 가리지 않는 상단 경계 $boundaryPx px까지 확장하고 다시 축소한다 (버튼 하단 $topActionBottomPx px)',
+    ({ topActionBottomPx, boundaryPx }) => {
+      useHomeBottomSheetStore.setState({ topActionBottomPx });
+      useHomeBottomSheetStore.getState().showRecommendation();
+      render(
+        <HomeBottomSheet
+          renderFrequentShops={(header) => <div>{header}</div>}
+          renderSelectedPlace={renderSelectedPlace}
+          renderSpendingHistory={(header) => <div>{header}</div>}
+        />
+      );
+      const handle = screen.getByRole('button', { name: '바텀시트 높이 조절' });
+      const sheet = handle.parentElement!;
+      expect(sheet).toHaveStyle({ height: '45dvh' });
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      fireEvent.click(handle);
+      expect(sheet).toHaveStyle({ height: `calc(100dvh - ${boundaryPx}px)` });
+      expect(useHomeBottomSheetStore.getState().activeSheet).toEqual({ type: 'recommendation' });
+      fireEvent.click(handle);
+      expect(sheet).toHaveStyle({ height: '45dvh' });
+      expect(screen.getByRole('list', { name: '추천 가게 목록' })).toBeInTheDocument();
+    }
+  );
 
   it('모달형 시트가 열려 있을 때 Escape를 누르면 홈 시트로 돌아간다', async () => {
-    const user = userEvent.setup();
     render(
       <>
         <HomeCategoryFilter />
@@ -903,16 +1154,36 @@ describe('HomeBottomSheet', () => {
       </>
     );
 
-    await user.click(screen.getByRole('button', { name: '가게 추천' }));
-    expect(screen.getByRole('heading', { level: 1, name: '가게 추천' })).toBeInTheDocument();
+    act(() => useHomeBottomSheetStore.getState().showSelectedPlace(TEST_MAP_STICKERS[0]!.id));
+    expect(screen.getByRole('dialog', { name: '선택한 가게 정보' })).toBeInTheDocument();
 
     fireEvent.keyDown(window, { key: 'Escape' });
 
     expect(screen.getByText('기존 홈 시트')).toBeInTheDocument();
   });
 
+  it('추천 상세에서 Escape를 누르면 목록으로, 목록에서 누르면 홈으로 돌아간다', () => {
+    const recommendationId = TEST_SHOP_RECOMMENDATIONS[0]!.id;
+    useHomeBottomSheetStore.getState().showRecommendation();
+    render(
+      <MemoryRouter>
+        <HomeBottomSheet
+          renderFrequentShops={(header) => <div>{header}</div>}
+          renderSelectedPlace={renderSelectedPlace}
+          renderSpendingHistory={(header) => <div>{header}</div>}
+        />
+      </MemoryRouter>
+    );
+    act(() => useHomeBottomSheetStore.getState().showRecommendationPlace(recommendationId));
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(useHomeBottomSheetStore.getState().activeSheet).toEqual({ type: 'recommendation' });
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(useHomeBottomSheetStore.getState().activeSheet).toEqual({ type: 'home' });
+  });
+
   it('시트 전체를 재마운트하지 않고 콘텐츠만 fade로 전환한다', async () => {
-    const user = userEvent.setup();
     const originalRequestAnimationFrame = window.requestAnimationFrame;
     const originalCancelAnimationFrame = window.cancelAnimationFrame;
     let animationFrameCallback: FrameRequestCallback | undefined;
@@ -935,7 +1206,7 @@ describe('HomeBottomSheet', () => {
       );
       const bottomSheet = screen.getByRole('button', { name: '바텀시트 높이 조절' }).parentElement;
 
-      await user.click(screen.getByRole('button', { name: '가게 추천' }));
+      act(() => useHomeBottomSheetStore.getState().showSelectedPlace(TEST_MAP_STICKERS[0]!.id));
 
       const dialog = screen.getByRole('dialog');
       expect(dialog).toHaveClass('opacity-0');

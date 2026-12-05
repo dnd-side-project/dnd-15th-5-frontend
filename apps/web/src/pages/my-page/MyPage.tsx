@@ -22,7 +22,7 @@ export default function MyPage() {
   // TODO: 계정 정보 조회 중에는 프로필 영역에 스켈레톤 UI를 표시한다.
   if (accountQuery.isError || (!accountQuery.isPending && !account)) {
     return (
-      <main className="-mx-4 min-h-dvh bg-neutral-00 px-4">
+      <main className="min-h-screen-safe-bottom -mx-4 bg-neutral-00 px-4">
         <StateView
           variant="error"
           headingAs="h1"
@@ -37,16 +37,15 @@ export default function MyPage() {
   }
 
   return (
-    <main className="-mx-4 min-h-dvh bg-primary-100">
+    <main className="min-h-screen-safe-bottom -mx-4 flex flex-col bg-primary-100">
       <MyPageProfileSection
         nickname={account?.nickname}
-        profileImageUrl={account?.profileImageUrl}
         profileImageCode={account?.profileImageCode}
         onBack={() => navigate(-1)}
         onEdit={() => navigate(ROUTE_PATHS.myPageProfile)}
       />
 
-      <section className="min-h-[calc(100dvh-211px)] rounded-t-30 bg-neutral-00 shadow-my-page-sheet">
+      <section className="flex-1 rounded-t-30 bg-neutral-00 shadow-my-page-sheet">
         <h2 className="sr-only">마이페이지 메뉴</h2>
 
         <MyPageShortcutMenu

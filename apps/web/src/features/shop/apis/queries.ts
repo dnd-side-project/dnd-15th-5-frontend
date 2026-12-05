@@ -72,7 +72,7 @@ export const getSearchVisitedPlacesQueryOptions = <
   const queryFn: QueryFunction<Awaited<ReturnType<typeof searchVisitedPlaces>>> = ({ signal }) =>
     searchVisitedPlaces(params, requestOptions, signal);
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+  return { queryFn, ...queryOptions, queryKey } as UseQueryOptions<
     Awaited<ReturnType<typeof searchVisitedPlaces>>,
     TError,
     TData
@@ -188,7 +188,7 @@ export const getSearchVisitedPlacesSuspenseQueryOptions = <
   const queryFn: QueryFunction<Awaited<ReturnType<typeof searchVisitedPlaces>>> = ({ signal }) =>
     searchVisitedPlaces(params, requestOptions, signal);
 
-  return { queryKey, queryFn, ...queryOptions } as UseSuspenseQueryOptions<
+  return { queryFn, ...queryOptions, queryKey } as UseSuspenseQueryOptions<
     Awaited<ReturnType<typeof searchVisitedPlaces>>,
     TError,
     TData
@@ -288,10 +288,10 @@ export const getGetPlaceDetailQueryOptions = <
     getPlaceDetail(placeId, requestOptions, signal);
 
   return {
-    queryKey,
     queryFn,
     enabled: placeId !== null && placeId !== undefined,
     ...queryOptions,
+    queryKey,
   } as UseQueryOptions<Awaited<ReturnType<typeof getPlaceDetail>>, TError, TData> & {
     queryKey: DataTag<QueryKey, TData, TError>;
   };
@@ -396,7 +396,7 @@ export const getGetPlaceDetailSuspenseQueryOptions = <
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlaceDetail>>> = ({ signal }) =>
     getPlaceDetail(placeId, requestOptions, signal);
 
-  return { queryKey, queryFn, ...queryOptions } as UseSuspenseQueryOptions<
+  return { queryFn, ...queryOptions, queryKey } as UseSuspenseQueryOptions<
     Awaited<ReturnType<typeof getPlaceDetail>>,
     TError,
     TData
@@ -497,10 +497,10 @@ export const getGetPlaceVisitsQueryOptions = <
     getPlaceVisits(placeId, params, requestOptions, signal);
 
   return {
-    queryKey,
     queryFn,
     enabled: placeId !== null && placeId !== undefined,
     ...queryOptions,
+    queryKey,
   } as UseQueryOptions<Awaited<ReturnType<typeof getPlaceVisits>>, TError, TData> & {
     queryKey: DataTag<QueryKey, TData, TError>;
   };
@@ -610,7 +610,7 @@ export const getGetPlaceVisitsSuspenseQueryOptions = <
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getPlaceVisits>>> = ({ signal }) =>
     getPlaceVisits(placeId, params, requestOptions, signal);
 
-  return { queryKey, queryFn, ...queryOptions } as UseSuspenseQueryOptions<
+  return { queryFn, ...queryOptions, queryKey } as UseSuspenseQueryOptions<
     Awaited<ReturnType<typeof getPlaceVisits>>,
     TError,
     TData

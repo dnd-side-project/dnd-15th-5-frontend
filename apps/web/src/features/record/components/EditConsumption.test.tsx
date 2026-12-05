@@ -48,6 +48,7 @@ jest.mock('@/features/record/sticker/image/stickerImage', () => ({
   composeSticker: jest.fn(),
 }));
 jest.mock('@/shared/lib/bridge', () => ({ isNativeApp: () => false }));
+jest.mock('@/shared/ui/toast', () => ({ useToast: () => ({ showToast: jest.fn() }) }));
 
 function Editor() {
   const navigate = useNavigate();
@@ -140,23 +141,23 @@ it('백그라운드 재조회가 실패해도 작성 중인 입력과 변경 확
   act(() => failRefetch());
   expect(screen.getByRole('textbox', { name: '메모' })).toBe(memo);
   expect(memo).toHaveValue('유실되면 안 되는 메모');
-  fireEvent.click(screen.getByRole('button', { name: '기록 닫고 홈으로 이동' }));
+  fireEvent.click(screen.getByRole('button', { name: '기록 수정 종료' }));
   expect(await screen.findByRole('dialog', { name: '수정을 그만할까요?' })).toBeInTheDocument();
 });
 
 it('변경 후 닫으면 확인창에서 계속 수정하거나 변경을 버리고 나간다', async () => {
   setup();
   fireEvent.change(screen.getByRole('textbox', { name: '메모' }), { target: { value: '수정 중' } });
-  fireEvent.click(screen.getByRole('button', { name: '기록 닫고 홈으로 이동' }));
+  fireEvent.click(screen.getByRole('button', { name: '기록 수정 종료' }));
   expect(await screen.findByRole('dialog', { name: '수정을 그만할까요?' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: '계속 수정하기' }));
   expect(screen.getByRole('textbox', { name: '메모' })).toHaveValue('수정 중');
-  fireEvent.click(screen.getByRole('button', { name: '기록 닫고 홈으로 이동' }));
+  fireEvent.click(screen.getByRole('button', { name: '기록 수정 종료' }));
   fireEvent.click(await screen.findByRole('button', { name: '그만하기' }));
   await waitFor(() => expect(screen.getByText('기록 목록')).toBeInTheDocument());
 });
 
-it('사진 생성 후 사용을 확정하기 전에 닫아도 변경 확인을 표시하고 미리보기를 유지한다', async () => {
+it('사진 생성 모션 후 새 스티커를 적용하고 종료 확인에서 계속 수정하면 입력을 유지한다', async () => {
   let sequence = 0;
   URL.createObjectURL = jest.fn(() => `blob:edit-photo-${sequence++}`);
   URL.revokeObjectURL = jest.fn();
@@ -166,6 +167,10 @@ it('사진 생성 후 사용을 확정하기 전에 닫아도 변경 확인을 �
   jest.mocked(composeSticker).mockResolvedValue(new Blob());
   jest.mocked(removeStickerBackground).mockResolvedValue(new Blob());
   setup();
+  const originalSticker = screen.getByAltText('기록에 적용한 스티커').getAttribute('src');
+  fireEvent.change(screen.getByRole('textbox', { name: '메모' }), {
+    target: { value: '작성 중인 메모' },
+  });
   fireEvent.change(screen.getByLabelText('사진 가져오기'), { target: { files: [photo] } });
   const cropImage = screen.getByAltText('자를 사진');
   Object.defineProperties(cropImage, {
@@ -173,13 +178,19 @@ it('사진 생성 후 사용을 확정하기 전에 닫아도 변경 확인을 �
     naturalHeight: { value: 400 },
   });
   fireEvent.load(cropImage);
-  fireEvent.click(screen.getByRole('button', { name: '자르기 완료' }));
-  const preview = await screen.findByAltText('흰색 테두리가 적용된 스티커');
-  fireEvent.click(screen.getByRole('button', { name: '닫기' }));
+  fireEvent.click(screen.getByRole('button', { name: '스티커로 만들기' }));
+  await screen.findByAltText('흰색 테두리가 적용된 스티커');
+  expect(screen.queryByRole('button', { name: '변경 취소' })).not.toBeInTheDocument();
+  fireEvent.load(screen.getByAltText('흰색 테두리가 적용된 스티커'));
+  const chosenSticker = await screen.findByAltText('기록에 적용한 스티커');
+  expect(chosenSticker).not.toHaveAttribute('src', originalSticker);
+  const chosenUrl = chosenSticker.getAttribute('src');
+  expect(screen.getByRole('textbox', { name: '메모' })).toHaveValue('작성 중인 메모');
+  fireEvent.click(screen.getByRole('button', { name: '기록 수정 종료' }));
   expect(await screen.findByRole('dialog', { name: '수정을 그만할까요?' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: '계속 수정하기' }));
-  expect(screen.getByAltText('흰색 테두리가 적용된 스티커')).toBe(preview);
-  fireEvent.click(screen.getByRole('button', { name: '닫기' }));
+  expect(screen.getByAltText('기록에 적용한 스티커')).toHaveAttribute('src', chosenUrl);
+  fireEvent.click(screen.getByRole('button', { name: '기록 수정 종료' }));
   fireEvent.click(await screen.findByRole('button', { name: '그만하기' }));
   expect(await screen.findByText('기록 목록')).toBeInTheDocument();
   expect(mockSubmit).not.toHaveBeenCalled();
@@ -201,6 +212,46 @@ it('가게 검색을 오가도 이미지와 입력값을 유지한다', () => {
     expect.objectContaining({ shop: expect.objectContaining({ id: 'new-shop' }) })
   );
 });
+
+it.each(['select', 'back'] as const)(
+  '가게 검색은 맨 위에서 시작하고 %s 복귀 시 수정 폼의 스크롤과 입력을 복원한다',
+  (returnMethod) => {
+    const scrollPosition = jest.replaceProperty(window, 'scrollY', 0);
+    const scrollTo = jest.spyOn(window, 'scrollTo').mockImplementation((_left, top) => {
+      scrollPosition.replaceValue(top);
+    });
+
+    try {
+      setup();
+      const memo = screen.getByRole('textbox', { name: '메모' });
+      fireEvent.change(memo, { target: { value: '스크롤을 복원해도 유지할 메모' } });
+      scrollPosition.replaceValue(420);
+
+      fireEvent.click(screen.getByRole('button', { name: '가게 정보 검색' }));
+      expect(scrollTo).toHaveBeenLastCalledWith(0, 0);
+      expect(window.scrollY).toBe(0);
+
+      scrollPosition.replaceValue(180);
+      fireEvent.click(
+        screen.getByRole('button', { name: returnMethod === 'select' ? '가게 선택' : '뒤로 가기' })
+      );
+
+      expect(scrollTo).toHaveBeenLastCalledWith(0, 420);
+      expect(window.scrollY).toBe(420);
+      expect(screen.getByRole('textbox', { name: '메모' })).toBe(memo);
+      expect(memo).toHaveValue('스크롤을 복원해도 유지할 메모');
+
+      scrollPosition.replaceValue(640);
+      fireEvent.click(screen.getByRole('button', { name: '가게 정보 검색' }));
+      expect(scrollTo).toHaveBeenLastCalledWith(0, 0);
+      fireEvent.click(screen.getByRole('button', { name: '뒤로 가기' }));
+      expect(scrollTo).toHaveBeenLastCalledWith(0, 640);
+    } finally {
+      scrollTo.mockRestore();
+      scrollPosition.restore();
+    }
+  }
+);
 
 it('브라우저 뒤로 가기로 나갈 때도 변경 사항을 확인한다', async () => {
   const router = setup();

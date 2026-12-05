@@ -24,7 +24,8 @@ type FrequentShopListProps = {
   period?: FrequentShopPeriod;
 };
 
-const CATEGORY_FILTERS = ['모두', ...RECORD_CATEGORIES] as const;
+const ALL_CATEGORY = '전체';
+const CATEGORY_FILTERS = [ALL_CATEGORY, ...RECORD_CATEGORIES] as const;
 type CategoryFilter = (typeof CATEGORY_FILTERS)[number];
 
 const PERIOD_PARAM_BY_FILTER = {
@@ -38,12 +39,12 @@ export default function FrequentShopList({
   onPeriodChange,
   period,
 }: FrequentShopListProps) {
-  const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('모두');
+  const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>(ALL_CATEGORY);
   const [internalPeriod, setInternalPeriod] = useState<FrequentShopPeriod>('currentMonth');
   const [isPeriodFilterOpen, setIsPeriodFilterOpen] = useState(false);
   const selectedPeriod = period ?? internalPeriod;
   const category = useMemo(
-    () => (selectedCategory === '모두' ? undefined : [selectedCategory]),
+    () => (selectedCategory === ALL_CATEGORY ? undefined : [selectedCategory]),
     [selectedCategory]
   );
   const frequentPlacesQuery = useFrequentPlacesInfiniteQuery({
@@ -104,7 +105,7 @@ export default function FrequentShopList({
         </div>
       </header>
 
-      <div className="min-h-0 flex flex-1 flex-col overflow-y-auto">
+      <div className="min-h-0 flex flex-1 flex-col overflow-x-hidden overflow-y-auto">
         <h1 className="sr-only">단골 리스트</h1>
         <div className="flex flex-1 flex-col">
           {frequentPlacesQuery.isPending && <FrequentShopListSkeleton />}
@@ -125,7 +126,7 @@ export default function FrequentShopList({
 
           {!frequentPlacesQuery.isPending && frequentPlaces.length > 0 && (
             <>
-              <ol className="-mx-4 flex flex-col gap-6 pt-4 pb-page-bottom">
+              <ol className="flex flex-col gap-6 pt-4 pb-page-bottom">
                 {frequentPlaces.map((place, index) => (
                   <FrequentShopItem
                     key={place.placeId ?? `${place.placeName ?? 'place'}-${index}`}

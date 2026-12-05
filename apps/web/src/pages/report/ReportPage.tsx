@@ -12,7 +12,8 @@ import {
   ReportSpendingRecordLinkImage,
 } from '@/shared/assets/images/report-page';
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
-import PageHeader from '@/shared/layout/PageHeader';
+import { BOTTOM_TAB_BAR_HEIGHT_CSS } from '@/shared/layout/bottom-tab-bar';
+import PageHeader from '@/shared/layout/page-header';
 import { StateView } from '@/shared/ui/state-view';
 
 export default function ReportPage() {
@@ -20,7 +21,7 @@ export default function ReportPage() {
 
   if (hasReportError) {
     return (
-      <main className="flex min-h-dvh flex-col bg-primary-50 px-4">
+      <main className="min-h-screen-safe-bottom flex flex-col bg-primary-50 px-4">
         <PageHeader className="pb-3" title="리포트" />
         <div className="flex flex-1 items-center">
           <StateView
@@ -47,7 +48,10 @@ export default function ReportPage() {
         </span>
       )}
 
-      <div className="flex flex-col gap-5 pb-[calc(var(--spacing-page-bottom)+6.5rem)]">
+      <div
+        className="flex flex-col gap-5"
+        style={{ paddingBottom: `calc(var(--spacing-page-bottom) + ${BOTTOM_TAB_BAR_HEIGHT_CSS})` }}
+      >
         <ReportHeroSection to={ROUTE_PATHS.monthlyReport} monthLabel={monthLabel} />
         <ReportLoyaltySummary />
 

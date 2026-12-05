@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import RecordExitConfirmDialog from '@/features/record/components/RecordExitConfirmDialog';
+import { releaseTemporaryImage, trackTemporaryImage } from '@/native/image/temporaryImageFiles';
 import { finishStickerCapture, isStickerCaptureActive } from '@/native/sticker/captureStickerPhoto';
 import { prepareStickerPhoto } from '@/native/sticker/prepareStickerPhoto';
 import { CloseIcon } from '@/shared/assets/icons';
@@ -12,9 +14,21 @@ import { useCameraPinchZoom } from '@/shared/hooks/useCameraPinchZoom';
 
 import type { BridgeResult } from '@chapchap/shared/bridge';
 
+const STICKER_HEADER_HEIGHT = 56;
+const STICKER_HEADER_TOP_OFFSET = 16;
+
 /** REC_Take picture의 393×852 시안을 기준으로 구성한 스티커 전용 카메라입니다. */
 export default function StickerCameraScreen() {
-  const { captureId = '' } = useLocalSearchParams<{ captureId: string }>();
+  const {
+    captureId = '',
+    hasActiveRecord,
+    isChangingImage,
+  } = useLocalSearchParams<{
+    captureId: string;
+    hasActiveRecord?: string;
+    isChangingImage?: string;
+  }>();
+  const [isExitConfirmOpen, setIsExitConfirmOpen] = useState(false);
   const insets = useSafeAreaInsets();
   const camera = useRef<CameraView>(null);
   const mounted = useRef(false);
@@ -40,8 +54,12 @@ export default function StickerCameraScreen() {
   }, [captureId]);
 
   const handleClose = () => {
-    finishStickerCapture(captureId, { status: 'cancelled' });
+    finishStickerCapture(captureId, { status: 'closed' });
     router.back();
+  };
+  const handleRequestClose = () => {
+    if (hasActiveRecord === 'true') setIsExitConfirmOpen(true);
+    else handleClose();
   };
   const handleCapture = async () => {
     if (!camera.current || !isReady || processing.current) return;
@@ -53,8 +71,12 @@ export default function StickerCameraScreen() {
     setIsProcessing(true);
     setError('');
     let failureStage = '촬영';
+    let photoUri: string | undefined;
     try {
       const photo = await camera.current.takePictureAsync();
+      photoUri = photo.uri;
+      trackTemporaryImage(photoUri);
+      if (!mounted.current) return;
       failureStage = '사진 변환';
       const result = await prepareStickerPhoto(photo);
       if (!mounted.current) return;
@@ -70,6 +92,7 @@ export default function StickerCameraScreen() {
         setError(`${failureStage}에 실패했어요. ${detail}`);
       }
     } finally {
+      releaseTemporaryImage(photoUri);
       processing.current = false;
       if (mounted.current) setIsProcessing(false);
     }
@@ -77,20 +100,21 @@ export default function StickerCameraScreen() {
 
   return (
     <View className="flex-1 bg-neutral-900">
-      <View style={{ height: Math.max(134, insets.top + 86) }}>
+      <View style={{ height: insets.top + STICKER_HEADER_HEIGHT }}>
         <Text
           className="absolute inset-x-14 text-center font-pretendard-semibold text-title-02-semibold text-neutral-00"
-          style={{ top: Math.max(77, insets.top + 29) }}
+          style={{ top: insets.top + STICKER_HEADER_TOP_OFFSET }}
         >
           촬영하기
         </Text>
         <Pressable
-          onPress={handleClose}
+          onPress={handleRequestClose}
+          disabled={isProcessing}
           accessibilityRole="button"
           accessibilityLabel="촬영 닫기"
           hitSlop={12}
           className="absolute right-4 size-6 items-center justify-center"
-          style={{ top: Math.max(77, insets.top + 29) }}
+          style={{ top: insets.top + STICKER_HEADER_TOP_OFFSET }}
         >
           <CloseIcon width={16} height={16} color="#ffffff" />
         </Pressable>
@@ -148,6 +172,13 @@ export default function StickerCameraScreen() {
           <FlipIcon width={32} height={32} color="#ffffff" />
         </Pressable>
       </View>
+      {isExitConfirmOpen && (
+        <RecordExitConfirmDialog
+          mode={isChangingImage === 'true' ? 'imageChange' : 'record'}
+          onExit={handleClose}
+          onContinue={() => setIsExitConfirmOpen(false)}
+        />
+      )}
     </View>
   );
 }

@@ -7,7 +7,7 @@ import {
   TERMS_OF_SERVICE_CONTENT,
 } from '@/features/auth';
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
-import PageHeader from '@/shared/layout/PageHeader';
+import PageHeader from '@/shared/layout/page-header';
 import { SegmentedToggle } from '@/shared/ui/segmented-toggle';
 
 type PolicyType = 'terms' | 'privacy';
@@ -39,7 +39,7 @@ export default function PoliciesPage() {
   };
 
   return (
-    <main className="flex min-h-dvh flex-col">
+    <main className="min-h-screen-safe-bottom flex flex-col">
       <PageHeader title="이용약관 및 개인정보처리방침" onBack={handleBack} />
 
       <SegmentedToggle

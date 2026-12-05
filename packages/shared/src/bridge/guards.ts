@@ -13,6 +13,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
 
 const BRIDGE_MESSAGE_TYPES: BridgeMessageType[] = [
+  'pickStickerImage',
   'prepareStickerBackground',
   'removeStickerBackground',
   'cancelStickerBackground',
@@ -87,6 +88,15 @@ export const isBridgeRequest = (value: unknown): value is BridgeRequest => {
 
   if (value.type === 'ping') {
     return isFiniteNumber(value.payload.sentAt);
+  }
+
+  if (value.type === 'captureStickerPhoto') {
+    return (
+      (value.payload.hasActiveRecord === undefined ||
+        typeof value.payload.hasActiveRecord === 'boolean') &&
+      (value.payload.isChangingImage === undefined ||
+        typeof value.payload.isChangingImage === 'boolean')
+    );
   }
 
   if (value.type === 'removeStickerBackground') {
@@ -168,8 +178,12 @@ export const isBridgeResponse = (value: unknown): value is BridgeResponse => {
     return value.result.saved === true;
   }
 
-  if (value.type === 'captureStickerPhoto') {
-    if (value.result.status === 'cancelled' || value.result.status === 'permissionDenied')
+  if (value.type === 'captureStickerPhoto' || value.type === 'pickStickerImage') {
+    if (
+      (value.type === 'captureStickerPhoto' && value.result.status === 'closed') ||
+      value.result.status === 'cancelled' ||
+      (value.type === 'captureStickerPhoto' && value.result.status === 'permissionDenied')
+    )
       return true;
     return (
       value.result.status === 'success' &&
@@ -266,7 +280,11 @@ export const isBridgeEvent = (value: unknown): value is BridgeEvent => {
   }
 
   if (value.type === 'routeChanged') {
-    return typeof value.payload.pathname === 'string';
+    return (
+      typeof value.payload.pathname === 'string' &&
+      (value.payload.canGoBackInPage === undefined ||
+        typeof value.payload.canGoBackInPage === 'boolean')
+    );
   }
 
   if (
