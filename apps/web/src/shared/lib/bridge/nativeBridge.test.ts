@@ -214,6 +214,37 @@ describe('nativeBridge', () => {
     }
   });
 
+  it.each([
+    { status: 'success', loginCode: 'late-code' },
+    { status: 'cancelled' },
+    { status: 'error', error: 'oauth_failed' },
+    { status: 'error', error: 'account_withdrawn' },
+  ] as const)('5분을 넘긴 로그인 인증의 $status 결과도 한 번만 전달한다', async (result) => {
+    jest.useFakeTimers();
+    try {
+      const settled = jest.fn();
+      const promise = requestToNative('startSocialLogin', {
+        provider: 'google',
+        codeChallenge: 'a'.repeat(43),
+      });
+      const completion = promise.then(settled, settled);
+      const request = getSentRequest();
+
+      await jest.advanceTimersByTimeAsync(6 * 60_000);
+      expect(settled).not.toHaveBeenCalled();
+
+      const response = { kind: 'response', id: request.id, type: request.type, ok: true, result };
+      respondFromNative(response);
+      await completion;
+      respondFromNative(response);
+      expect(settled).toHaveBeenCalledTimes(1);
+      expect(settled).toHaveBeenCalledWith(result);
+      expect(jest.getTimerCount()).toBe(0);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('WebView 환경이 아니면 요청하지 않고 거부한다', async () => {
     setNativeWebView(false);
 
