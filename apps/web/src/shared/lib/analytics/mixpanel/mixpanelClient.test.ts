@@ -156,12 +156,17 @@ describe('공통 Analytics와 Mixpanel 어댑터', () => {
     expect(sdk.init).toHaveBeenNthCalledWith(
       1,
       'test-project-token',
-      expect.objectContaining({ autocapture: false, record_sessions_percent: 0 })
+      expect.objectContaining({
+        autocapture: false,
+        record_sessions_percent: 0,
+        persistence_name: 'chapchap_analytics_v1_test_test-project-token',
+      })
     );
     expect(sdk.init).toHaveBeenNthCalledWith(
       2,
       'test-project-token',
       expect.objectContaining({
+        persistence_name: 'chapchap_analytics_v1_test_test-project-token_replay',
         disable_persistence: true,
         record_sessions_percent: 0,
         record_heatmap_data: false,

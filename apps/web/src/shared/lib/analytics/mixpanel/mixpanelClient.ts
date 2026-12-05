@@ -143,6 +143,8 @@ export const initializeAnalytics = () => {
         MIXPANEL_PROJECT_TOKEN,
         {
           ...config,
+          // NOTE: SDK는 persistence 비활성화 시 해당 키를 삭제하므로 일반 이벤트 키와 분리한다.
+          persistence_name: `${config.persistence_name}_replay`,
           disable_persistence: true,
         },
         'chapchapReplay'
