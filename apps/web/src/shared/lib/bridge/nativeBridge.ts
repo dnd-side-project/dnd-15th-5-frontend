@@ -29,7 +29,7 @@ const getNativeWebView = () =>
 type PendingRequest = {
   resolve: (result: unknown) => void;
   reject: (error: Error) => void;
-  timeoutId: ReturnType<typeof setTimeout>;
+  timeoutId: ReturnType<typeof setTimeout> | null;
 };
 
 export class NativeBridgeRequestError extends Error {
@@ -42,7 +42,7 @@ export class NativeBridgeRequestError extends Error {
   }
 }
 
-/** 응답을 기다리는 요청들. 응답이 도착하거나 제한 시간이 지나면 제거된다. */
+/** 응답을 기다리는 요청들. 응답이 도착하거나 설정된 제한 시간이 지나면 제거된다. */
 const pendingRequests = new Map<string, PendingRequest>();
 
 /** 응답 수신 리스너는 첫 요청 때 한 번만 등록한다. */
@@ -109,7 +109,7 @@ const handleNativeMessage = (event: MessageEvent) => {
     return;
   }
 
-  clearTimeout(pendingRequest.timeoutId);
+  if (pendingRequest.timeoutId !== null) clearTimeout(pendingRequest.timeoutId);
   pendingRequests.delete(message.id);
 
   if (message.ok) {
@@ -136,7 +136,8 @@ const startListening = () => {
  * 네이티브에 요청을 보내고 응답을 기다린다.
  *
  * - 요청마다 식별자를 붙여 응답과 짝지으므로, 여러 요청이 동시에 진행돼도 섞이지 않는다.
- * - WebView 환경이 아니거나 응답이 제한 시간 안에 오지 않으면 reject된다.
+ * - WebView 환경이 아니거나 설정된 제한 시간 안에 응답이 오지 않으면 reject된다.
+ * - 제한 시간이 null인 요청은 네이티브 세션이 최종 결과를 반환할 때까지 기다린다.
  * - 호출 전에 `isNativeApp()`으로 환경을 확인하는 것을 권장한다.
  */
 export const requestToNative = <TType extends BridgeMessageType>(
@@ -162,15 +163,19 @@ export const requestToNative = <TType extends BridgeMessageType>(
   };
 
   return new Promise<BridgeResult<TType>>((resolve, reject) => {
-    const timeoutId = setTimeout(() => {
-      pendingRequests.delete(id);
-      reject(
-        new NativeBridgeRequestError(
-          'timeout',
-          `네이티브 응답이 오지 않아 요청이 만료되었습니다: ${type}`
-        )
-      );
-    }, BRIDGE_REQUEST_TIMEOUT_MS[type]);
+    const timeoutMs = BRIDGE_REQUEST_TIMEOUT_MS[type];
+    const timeoutId =
+      timeoutMs === null
+        ? null
+        : setTimeout(() => {
+            pendingRequests.delete(id);
+            reject(
+              new NativeBridgeRequestError(
+                'timeout',
+                `네이티브 응답이 오지 않아 요청이 만료되었습니다: ${type}`
+              )
+            );
+          }, timeoutMs);
 
     pendingRequests.set(id, {
       resolve: resolve as (result: unknown) => void,
@@ -182,7 +187,7 @@ export const requestToNative = <TType extends BridgeMessageType>(
       nativeWebView.postMessage(JSON.stringify(request));
     } catch (error) {
       // INFO: 전송에 실패하면 응답이 올 수 없으므로 대기 요청과 타이머를 즉시 정리한다
-      clearTimeout(timeoutId);
+      if (timeoutId !== null) clearTimeout(timeoutId);
       pendingRequests.delete(id);
       reject(error instanceof Error ? error : new Error('네이티브로 요청을 보내지 못했습니다'));
     }

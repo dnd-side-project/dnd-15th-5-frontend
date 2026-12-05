@@ -178,6 +178,42 @@ describe('nativeBridge', () => {
     jest.useRealTimers();
   });
 
+  it.each([
+    { status: 'success' },
+    { status: 'cancelled' },
+    { status: 'error', error: 'withdrawal_failed' },
+  ] as const)('5분을 넘긴 탈퇴 재인증의 $status 결과도 전달한다', async (result) => {
+    jest.useFakeTimers();
+    try {
+      const settled = jest.fn();
+      const promise = requestToNative('startAccountWithdrawal', {
+        location: 'https://accounts.google.com/auth',
+      });
+      const completion = promise.then(settled, settled);
+      const request = getSentRequest();
+
+      await jest.advanceTimersByTimeAsync(6 * 60_000);
+      expect(settled).not.toHaveBeenCalled();
+
+      const response = {
+        kind: BRIDGE_MESSAGE_KIND.RESPONSE,
+        id: request.id,
+        type: request.type,
+        ok: true,
+        result,
+      };
+      respondFromNative(response);
+      await completion;
+      expect(settled).toHaveBeenCalledWith(result);
+
+      respondFromNative(response);
+      expect(settled).toHaveBeenCalledTimes(1);
+      expect(jest.getTimerCount()).toBe(0);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('WebView 환경이 아니면 요청하지 않고 거부한다', async () => {
     setNativeWebView(false);
 
