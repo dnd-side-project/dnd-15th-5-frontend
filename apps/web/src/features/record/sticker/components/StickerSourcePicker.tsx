@@ -19,7 +19,7 @@ export default function StickerSourcePicker({
   onSelectDefaultSticker,
 }: StickerSourcePickerProps) {
   return (
-    <section className="px-4 pt-2 pb-8">
+    <section data-analytics-public="" className="px-4 pt-2 pb-8">
       <h1 className="text-heading-01-bold">오늘의 방문을 사진으로 남겨요</h1>
       <div className={cn('mt-8.25 grid gap-3', onCapture ? 'grid-cols-2' : 'grid-cols-1')}>
         {onCapture && (
@@ -27,6 +27,8 @@ export default function StickerSourcePicker({
             type="button"
             className="flex h-40 flex-col items-center justify-center gap-4 rounded-16 bg-primary-500 text-body-01-medium text-neutral-00"
             disabled={isCapturing}
+            data-analytics-id="record.source.camera"
+            data-analytics-public=""
             onClick={onCapture}
           >
             <CameraIcon className="h-8 w-9" aria-hidden="true" />
@@ -37,6 +39,8 @@ export default function StickerSourcePicker({
           type="button"
           className="flex h-40 flex-col items-center justify-center gap-4 rounded-16 bg-primary-50 text-body-01-medium text-primary-500"
           disabled={isCapturing}
+          data-analytics-id="record.source.gallery"
+          data-analytics-public=""
           onClick={onImportImage}
         >
           <GalleryIcon className="h-8 w-9" aria-hidden="true" />
@@ -50,6 +54,8 @@ export default function StickerSourcePicker({
         type="button"
         className="flex h-18.25 w-full items-center justify-center gap-2.5 rounded-16 bg-primary-50 text-body-01-medium text-primary-500"
         disabled={isCapturing}
+        data-analytics-id="record.source.basic"
+        data-analytics-public=""
         onClick={onSelectDefaultSticker}
       >
         <DefaultStickerIcon className="size-6" aria-hidden="true" />

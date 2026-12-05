@@ -37,6 +37,10 @@ export const useTermsAgreement = () => {
         accessToken: result.accessToken,
         refreshToken: response.data?.refreshToken,
       });
+      useAuthStore.getState().setAnalyticsAuthentication({
+        type: 'signup',
+        signupDate: new Date().toISOString().slice(0, 10),
+      });
       navigate(ROUTE_PATHS.onboarding, { replace: true });
     } catch {
       await clearAuthenticationTokens();

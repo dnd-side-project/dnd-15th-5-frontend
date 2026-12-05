@@ -28,6 +28,8 @@ export default function CurrentLocationMarker({ position }: CurrentLocationMarke
       />
       <AdvancedMarker position={position} anchorLeft="-50%" anchorTop="-50%">
         <div
+          // NOTE: 지도 차단과 별개로 현재 위치 점 자체도 Replay에서 수집하지 않는다.
+          data-analytics-block=""
           className="h-5 w-5 rounded-full border-[3px] border-neutral-00 shadow-current-location"
           style={{ backgroundColor: CURRENT_LOCATION_COLOR }}
         />

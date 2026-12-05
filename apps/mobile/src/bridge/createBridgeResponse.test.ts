@@ -6,6 +6,7 @@ import {
   getRefreshToken,
   setRefreshToken,
   startSocialLogin,
+  startAccountWithdrawal,
 } from '@/native/auth';
 import { getCurrentPosition } from '@/native/location';
 import { clearPushNotifications, getPushToken } from '@/native/notifications';
@@ -43,6 +44,7 @@ jest.mock('@/native/auth', () => ({
   getRefreshToken: jest.fn(),
   setRefreshToken: jest.fn(),
   startSocialLogin: jest.fn(),
+  startAccountWithdrawal: jest.fn(),
 }));
 
 const mockClearRefreshToken = jest.mocked(clearRefreshToken);
@@ -82,6 +84,25 @@ describe('createBridgeResponse', () => {
       pushToken: 'ExponentPushToken[test-token]',
     });
     mockClearPushNotifications.mockResolvedValue();
+  });
+
+  it('회원 탈퇴 재인증 결과를 같은 요청으로 반환한다', async () => {
+    jest.mocked(startAccountWithdrawal).mockResolvedValue({ status: 'success' });
+    const request: BridgeRequest<'startAccountWithdrawal'> = {
+      kind: 'request',
+      id: 'withdrawal-01',
+      type: 'startAccountWithdrawal',
+      payload: { location: 'https://accounts.google.com/auth' },
+    };
+
+    await expect(createBridgeResponse(request)).resolves.toEqual({
+      kind: 'response',
+      id: request.id,
+      type: request.type,
+      ok: true,
+      result: { status: 'success' },
+    });
+    expect(startAccountWithdrawal).toHaveBeenCalledWith(request.payload.location);
   });
 
   it('요청을 처리하고 같은 식별자로 응답한다', async () => {

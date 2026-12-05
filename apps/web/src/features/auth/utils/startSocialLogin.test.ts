@@ -66,16 +66,55 @@ describe('startSocialLogin', () => {
     expect(mockClearOAuthSession).toHaveBeenCalledTimes(1);
   });
 
-  it('앱 OAuth 제공자 오류를 인증 흐름 실패로 분류한다', async () => {
+  it.each(['google', 'kakao'] as const)(
+    '앱의 %s 탈퇴 계정 오류는 웹과 같은 callback 안내 화면으로 전달한다',
+    async (provider) => {
+      const redirect = jest.fn();
+      mockPrepareOAuthLogin.mockResolvedValue({
+        client: StartClient.APP,
+        codeChallenge: 'code-challenge',
+      });
+      mockRequestToNative.mockResolvedValue({ status: 'error', error: 'account_withdrawn' });
+
+      await startSocialLogin(provider, redirect);
+
+      expect(redirect).toHaveBeenCalledWith('/auth/callback?error=account_withdrawn');
+      expect(redirect).toHaveBeenCalledTimes(1);
+      expect(mockClearOAuthSession).toHaveBeenCalledTimes(1);
+    }
+  );
+
+  it.each([
+    'oauth_failed',
+    'invalid_state',
+    'invalid_callback_url',
+    'missing_login_code',
+    'oauth_session_expired',
+  ])('앱의 %s 오류를 공통 callback 처리로 전달한다', async (error) => {
+    const redirect = jest.fn();
     mockPrepareOAuthLogin.mockResolvedValue({
       client: StartClient.APP,
       codeChallenge: 'code-challenge',
     });
-    mockRequestToNative.mockResolvedValue({ status: 'error', error: 'invalid_state' });
+    mockRequestToNative.mockResolvedValue({ status: 'error', error });
 
-    await expect(startSocialLogin('google')).rejects.toMatchObject({
-      code: AUTH_FLOW_ERROR_CODE.OAUTH_FAILED,
-    });
+    await startSocialLogin('google', redirect);
+
+    expect(redirect).toHaveBeenCalledWith(`/auth/callback?error=${error}`);
+    expect(redirect).toHaveBeenCalledTimes(1);
     expect(mockClearOAuthSession).toHaveBeenCalledTimes(1);
+  });
+
+  it('네이티브 요청 자체가 실패하면 임시 인증 정보를 지우고 다시 시도할 수 있게 오류를 반환한다', async () => {
+    const redirect = jest.fn();
+    mockPrepareOAuthLogin.mockResolvedValue({
+      client: StartClient.APP,
+      codeChallenge: 'code-challenge',
+    });
+    mockRequestToNative.mockRejectedValue(new Error('Browser unavailable'));
+
+    await expect(startSocialLogin('google', redirect)).rejects.toThrow('Browser unavailable');
+    expect(mockClearOAuthSession).toHaveBeenCalledTimes(1);
+    expect(redirect).not.toHaveBeenCalled();
   });
 });

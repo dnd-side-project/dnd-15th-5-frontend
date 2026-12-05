@@ -11,6 +11,7 @@ type RecentDiscoveryPanelProps = {
 export default function RecentDiscoveryPanel({ messages }: RecentDiscoveryPanelProps) {
   return (
     <div
+      data-analytics-private=""
       className={cn(
         REPORT_PANEL_CLASS_NAME,
         'flex h-18 py-4 items-center justify-center text-center text-body-02-semibold text-neutral-600'

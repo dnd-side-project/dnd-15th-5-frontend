@@ -41,7 +41,7 @@ export default function RecordNavigationHeader({
   return (
     <>
       <PageHeader
-        title={title}
+        title={title === undefined ? undefined : <span data-analytics-public="">{title}</span>}
         onBack={onBack}
         onClose={handleCloseClick}
         closeButtonLabel={closeButtonLabel}

@@ -11,6 +11,8 @@ import {
 import type { HomeBottomSheetContent } from '@/features/map/stores/homeBottomSheetStore';
 import { useFocusTrap } from '@/shared/hooks/useFocusTrap';
 import { usePrefersReducedMotion } from '@/shared/hooks/usePrefersReducedMotion';
+import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { cn } from '@/shared/lib/cn';
 import { BottomSheet } from '@/shared/ui/bottom-sheet';
 import type { BottomSheetSnapPoint } from '@/shared/ui/bottom-sheet';
@@ -61,6 +63,8 @@ function ModalSheetContent({ ariaLabel, children, className, onClose }: ModalShe
   return (
     <div
       ref={containerRef}
+      data-analytics-public=""
+      data-analytics-private=""
       role="dialog"
       aria-label={ariaLabel}
       aria-modal="true"
@@ -157,6 +161,29 @@ export default function HomeBottomSheet({
   const topActionBottomPx = useHomeBottomSheetStore((state) => state.topActionBottomPx);
   const setVisibleHeight = useHomeBottomSheetStore((state) => state.setVisibleHeight);
   const snapPoint = getHomeBottomSheetSnapPoint(stepIndex);
+  const analyticsTab = useHomeBottomSheetStore((state) => state.tab);
+  const analyticsScreen =
+    activeSheet.type === 'recommendation'
+      ? ANALYTICS_SCREEN_NAMES.storeRecommend
+      : activeSheet.type === 'recommendationPlace' || activeSheet.type === 'likedRecommendation'
+        ? ANALYTICS_SCREEN_NAMES.storeRecommendDetail
+        : activeSheet.type === 'selectedPlace'
+          ? ANALYTICS_SCREEN_NAMES.placeSummary
+          : analyticsTab === 'history'
+            ? ANALYTICS_SCREEN_NAMES.spendingHistory
+            : ANALYTICS_SCREEN_NAMES.frequentPlaces01;
+  const analyticsEntry =
+    activeSheet.type === 'selectedPlace'
+      ? activeSheet.stickerId
+      : activeSheet.type === 'recommendationPlace' || activeSheet.type === 'likedRecommendation'
+        ? activeSheet.recommendationId
+        : '';
+  useAnalyticsScreen(
+    analyticsScreen,
+    activeSheet.type !== 'home' || snapPoint !== 'hidden',
+    analyticsEntry
+  );
+
   const [recommendationSnapPoint, setRecommendationSnapPoint] =
     useState<BottomSheetSnapPoint>('medium');
   const isRecommendationList = activeSheet.type === 'recommendation';
@@ -235,7 +262,7 @@ export default function HomeBottomSheet({
     };
   }, [isRecommendationCard, handleVisibleHeightChange]);
   const renderSegmentedToggle = () => (
-    <div className="pb-2">
+    <div data-analytics-public="" className="pb-2">
       <SegmentedToggle
         options={[
           { label: '자주 소비한 곳', value: 'frequentShops' },
@@ -368,6 +395,8 @@ export default function HomeBottomSheet({
         <div className="mobile-frame pointer-events-none fixed inset-x-0 bottom-0 z-bottom-sheet">
           <section
             ref={recommendationCardRef}
+            data-analytics-public=""
+            data-analytics-private=""
             aria-label="추천 동네 설정 안내"
             className="pointer-events-auto max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-t-30 bg-neutral-00 px-4 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))]"
           >

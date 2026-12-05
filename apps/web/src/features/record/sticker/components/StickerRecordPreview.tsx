@@ -38,6 +38,8 @@ type StickerRecordPreviewProps = {
   onDirtyChange?: (dirty: boolean) => void;
   sticker: string;
   isDefaultSticker: boolean;
+  /** 기본 이모지의 원본 자산 URL입니다. 표시에는 원본을, 다운로드에는 sticker를 사용합니다. */
+  defaultStickerImage?: string;
   defaultStickerCategory?: RecordCategory;
   onChangeImage: () => void;
   onBack?: () => void;
@@ -62,7 +64,7 @@ type RecordFieldProps = { label: string; required?: boolean; children: ReactNode
 function RecordField({ label, required = false, children }: RecordFieldProps) {
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-2 text-body-02-semibold text-neutral-700">
+      <legend data-analytics-public="" className="mb-2 text-body-02-semibold text-neutral-700">
         {required && (
           <span aria-hidden="true" className="mr-1 text-red">
             *
@@ -83,6 +85,7 @@ export default function StickerRecordPreview({
   onDirtyChange,
   sticker,
   isDefaultSticker,
+  defaultStickerImage,
   defaultStickerCategory,
   onChangeImage,
   onBack,
@@ -201,18 +204,21 @@ export default function StickerRecordPreview({
 
         <div className="flex flex-col items-center gap-4 pt-8 pb-10">
           <a
+            data-analytics-public={isDefaultSticker ? '' : undefined}
             href={sticker}
             download="chapchap-sticker.png"
             aria-label="스티커 PNG 다운로드"
             className="grid size-40 place-items-center"
           >
             <img
-              src={sticker}
+              data-analytics-public={isDefaultSticker ? '' : undefined}
+              src={isDefaultSticker ? (defaultStickerImage ?? sticker) : sticker}
               alt="기록에 적용한 스티커"
               className={cn('object-contain', isDefaultSticker ? 'size-32' : 'size-40')}
             />
           </a>
           <button
+            data-analytics-public=""
             type="button"
             onClick={onChangeImage}
             disabled={isCapturing}
@@ -237,7 +243,9 @@ export default function StickerRecordPreview({
         </div>
 
         <div className="flex flex-1 flex-col rounded-t-32 bg-neutral-00 px-4 pt-8 pb-[max(32px,env(safe-area-inset-bottom))]">
-          <h2 className="text-title-01-bold">소비정보를 입력해주세요</h2>
+          <h2 data-analytics-public="" className="text-title-01-bold">
+            소비정보를 입력해주세요
+          </h2>
           {isApp && (
             <ReceiptScanPanel
               hasReceipt={receiptImageId !== undefined}
@@ -252,6 +260,7 @@ export default function StickerRecordPreview({
             onSubmit={handleSubmit}
             aria-busy={isSubmitting}
             aria-label="소비정보"
+            data-analytics-public=""
           >
             <div className="flex flex-col gap-8">
               <RecordField label="가게 정보" required>
@@ -268,6 +277,7 @@ export default function StickerRecordPreview({
                     <button
                       type="button"
                       aria-label="가게 정보 검색"
+                      data-analytics-public=""
                       onClick={onSearchShop}
                       className="ml-4 min-h-10 shrink-0 rounded-05 p-2 text-body-02-regular text-primary-500 outline-none hover:bg-primary-50 focus-visible:ring-2 focus-visible:ring-primary-300"
                     >
@@ -278,6 +288,7 @@ export default function StickerRecordPreview({
                   <button
                     type="button"
                     aria-label="가게 정보 검색"
+                    data-analytics-public=""
                     onClick={onSearchShop}
                     className="flex h-14 w-full items-center justify-between gap-3 rounded-08 border border-neutral-300 px-4 text-left text-body-01-regular"
                   >
@@ -290,6 +301,7 @@ export default function StickerRecordPreview({
               <RecordField label="방문 일시" required>
                 <button
                   type="button"
+                  data-analytics-private=""
                   aria-label={`방문 일시 변경, ${formatVisitDateTime(visitDateTime)}`}
                   onClick={() => setIsDateSheetOpen(true)}
                   className="flex h-13.5 w-full items-center justify-between rounded-08 border border-neutral-300 px-4 text-body-01-regular"
@@ -300,7 +312,7 @@ export default function StickerRecordPreview({
               </RecordField>
 
               <RecordField label="카테고리" required>
-                <div className="flex flex-wrap gap-2">
+                <div data-analytics-public="" className="flex flex-wrap gap-2">
                   {RECORD_CATEGORIES.map((item) => (
                     <CategoryChip
                       key={item}
@@ -317,10 +329,19 @@ export default function StickerRecordPreview({
               <RecordField label="금액">
                 <label
                   className={cn(
-                    'flex h-13 items-center rounded-08 border px-4 focus-within:ring-2 focus-within:ring-primary-300',
+                    'relative flex h-13 items-center rounded-08 border px-4 focus-within:ring-2 focus-within:ring-primary-300',
                     isAmountTooLarge ? 'border-red' : 'border-neutral-300'
                   )}
                 >
+                  {!amount && (
+                    <span
+                      data-analytics-public=""
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-4 text-body-01-regular text-neutral-400"
+                    >
+                      금액을 입력해주세요
+                    </span>
+                  )}
                   <input
                     aria-label="금액"
                     inputMode="numeric"
@@ -330,9 +351,11 @@ export default function StickerRecordPreview({
                     placeholder="금액을 입력해주세요"
                     aria-invalid={isAmountTooLarge}
                     aria-describedby={isAmountTooLarge ? 'sticker-amount-error' : undefined}
-                    className="min-w-0 flex-1 bg-transparent text-body-01-regular outline-none placeholder:text-neutral-400"
+                    className="min-w-0 flex-1 bg-transparent text-body-01-regular outline-none placeholder:text-transparent"
                   />
-                  <span className="ml-2 text-body-01-semibold">원</span>
+                  <span data-analytics-public="" className="ml-2 text-body-01-semibold">
+                    원
+                  </span>
                 </label>
                 {isAmountTooLarge && (
                   <p
@@ -346,14 +369,25 @@ export default function StickerRecordPreview({
               </RecordField>
 
               <RecordField label="메모">
-                <textarea
-                  aria-label="메모"
-                  placeholder="기록을 남겨주세요"
-                  value={memo}
-                  maxLength={1000}
-                  onChange={(event) => setMemo(event.target.value)}
-                  className="block h-32 w-full resize-none rounded-08 border border-neutral-300 p-4 text-body-01-regular outline-none placeholder:text-neutral-400 focus-visible:ring-2 focus-visible:ring-primary-300"
-                />
+                <div className="relative">
+                  {!memo && (
+                    <span
+                      data-analytics-public=""
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-4 left-4 text-body-01-regular text-neutral-400"
+                    >
+                      기록을 남겨주세요
+                    </span>
+                  )}
+                  <textarea
+                    aria-label="메모"
+                    placeholder="기록을 남겨주세요"
+                    value={memo}
+                    maxLength={1000}
+                    onChange={(event) => setMemo(event.target.value)}
+                    className="block h-32 w-full resize-none rounded-08 border border-neutral-300 p-4 text-body-01-regular outline-none placeholder:text-transparent focus-visible:ring-2 focus-visible:ring-primary-300"
+                  />
+                </div>
               </RecordField>
             </div>
             <div className="mt-18 px-0.5">
@@ -363,6 +397,8 @@ export default function StickerRecordPreview({
                 </p>
               )}
               <Button
+                data-analytics-id="record.save"
+                data-analytics-public=""
                 type="submit"
                 isLoading={isSubmitting}
                 disabled={!canSubmit}

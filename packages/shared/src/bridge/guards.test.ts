@@ -373,3 +373,25 @@ describe('스티커 촬영 응답', () => {
     ).toBe(false);
   });
 });
+
+it('탈퇴 재인증 요청과 성공·취소·오류 결과를 검증한다', () => {
+  const request = {
+    kind: 'request',
+    id: 'withdrawal',
+    type: 'startAccountWithdrawal',
+    payload: { location: 'https://accounts.google.com/auth' },
+  };
+  expect(isBridgeRequest(request)).toBe(true);
+  expect(isBridgeRequest({ ...request, payload: {} })).toBe(false);
+  expect(isBridgeRequest({ ...request, payload: { location: '' } })).toBe(false);
+  const response = { kind: 'response', id: request.id, type: request.type, ok: true };
+  for (const result of [
+    { status: 'success' },
+    { status: 'cancelled' },
+    { status: 'error', error: 'withdrawal_failed' },
+  ]) {
+    expect(isBridgeResponse({ ...response, result })).toBe(true);
+  }
+  expect(isBridgeResponse({ ...response, result: { status: 'error' } })).toBe(false);
+  expect(isBridgeResponse({ ...response, result: { status: 'unknown' } })).toBe(false);
+});

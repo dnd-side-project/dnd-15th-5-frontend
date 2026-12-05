@@ -76,7 +76,7 @@ export default function GoogleMapView({
 
   return (
     <Map
-      className="h-full w-full"
+      className="mp-block h-full w-full"
       mapId={GOOGLE_MAPS_MAP_ID}
       defaultCenter={mapCenter}
       defaultZoom={isSelectingLocation ? LOCATION_SELECTION_MAP_ZOOM : MAP_DEFAULT_ZOOM}

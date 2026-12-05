@@ -25,11 +25,17 @@ import type { ErrorType } from '@/shared/apis/orvalMutator';
 
 import type { ApiResponse, SecondParameter } from '@/features/record/apis/dto';
 
-import { findStickers, getConsumption, getReadUrl } from '@/features/record/apis/clients';
+import {
+  findStickers,
+  getConsumption,
+  getPastRecordsStatus,
+  getReadUrl,
+} from '@/features/record/apis/clients';
 
 import {
   getFindStickersQueryKey,
   getGetConsumptionQueryKey,
+  getGetPastRecordsStatusQueryKey,
   getGetReadUrlQueryKey,
 } from '@/features/record/apis/queryKeys';
 
@@ -630,6 +636,207 @@ export function useGetReadUrlSuspense<
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getGetReadUrlSuspenseQueryOptions(imageId, options);
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetPastRecordsStatusQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPastRecordsStatus>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPastRecordsStatus>>, TError, TData>>;
+  request?: SecondParameter<typeof apiClient>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetPastRecordsStatusQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPastRecordsStatus>>> = ({ signal }) =>
+    getPastRecordsStatus(requestOptions, signal);
+
+  return { queryFn, ...queryOptions, queryKey } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPastRecordsStatus>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetPastRecordsStatusQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPastRecordsStatus>>
+>;
+
+export type GetPastRecordsStatusQueryError = ErrorType<unknown>;
+
+export function useGetPastRecordsStatus<
+  TData = Awaited<ReturnType<typeof getPastRecordsStatus>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPastRecordsStatus>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPastRecordsStatus>>,
+          TError,
+          Awaited<ReturnType<typeof getPastRecordsStatus>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiClient>;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+export function useGetPastRecordsStatus<
+  TData = Awaited<ReturnType<typeof getPastRecordsStatus>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPastRecordsStatus>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPastRecordsStatus>>,
+          TError,
+          Awaited<ReturnType<typeof getPastRecordsStatus>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiClient>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+export function useGetPastRecordsStatus<
+  TData = Awaited<ReturnType<typeof getPastRecordsStatus>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPastRecordsStatus>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiClient>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+/**
+ * @summary 과거 소비기록 보유 여부 조회
+ */
+
+export function useGetPastRecordsStatus<
+  TData = Awaited<ReturnType<typeof getPastRecordsStatus>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPastRecordsStatus>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiClient>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetPastRecordsStatusQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetPastRecordsStatusSuspenseQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPastRecordsStatus>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<
+    UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPastRecordsStatus>>, TError, TData>
+  >;
+  request?: SecondParameter<typeof apiClient>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetPastRecordsStatusQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPastRecordsStatus>>> = ({ signal }) =>
+    getPastRecordsStatus(requestOptions, signal);
+
+  return { queryFn, ...queryOptions, queryKey } as UseSuspenseQueryOptions<
+    Awaited<ReturnType<typeof getPastRecordsStatus>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetPastRecordsStatusSuspenseQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPastRecordsStatus>>
+>;
+
+export type GetPastRecordsStatusSuspenseQueryError = ErrorType<unknown>;
+
+export function useGetPastRecordsStatusSuspense<
+  TData = Awaited<ReturnType<typeof getPastRecordsStatus>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPastRecordsStatus>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiClient>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+export function useGetPastRecordsStatusSuspense<
+  TData = Awaited<ReturnType<typeof getPastRecordsStatus>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPastRecordsStatus>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiClient>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+export function useGetPastRecordsStatusSuspense<
+  TData = Awaited<ReturnType<typeof getPastRecordsStatus>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPastRecordsStatus>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiClient>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+/**
+ * @summary 과거 소비기록 보유 여부 조회
+ */
+
+export function useGetPastRecordsStatusSuspense<
+  TData = Awaited<ReturnType<typeof getPastRecordsStatus>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPastRecordsStatus>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiClient>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetPastRecordsStatusSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,

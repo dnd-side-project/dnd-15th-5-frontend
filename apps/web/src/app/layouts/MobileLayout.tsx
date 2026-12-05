@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 
 import AnalyticsIdentity from '@/app/providers/AnalyticsIdentity';
+import AnalyticsReplay from '@/app/providers/AnalyticsReplay';
 import AnalyticsTracker from '@/app/providers/AnalyticsTracker';
 import MapSessionBoundary from '@/app/providers/MapSessionBoundary';
 import ScrollToTop from '@/app/routes/ScrollToTop';
@@ -59,6 +60,7 @@ export default function MobileLayout({ children }: MobileLayoutProps) {
     <RouteHistoryProvider>
       <AnalyticsIdentity />
       <AnalyticsTracker />
+      <AnalyticsReplay />
       <ScrollToTop />
       <SearchEngineMetadata />
 

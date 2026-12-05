@@ -70,6 +70,7 @@ describe('useSocialLoginCallback', () => {
       closeToast: jest.fn(),
     });
     useAuthStore.setState({
+      analyticsAuthentication: null,
       accessToken: null,
       signupToken: null,
       isInitialized: false,
@@ -111,6 +112,7 @@ describe('useSocialLoginCallback', () => {
 
     expect(await screen.findByText('홈 화면')).toBeInTheDocument();
     expect(useAuthStore.getState()).toMatchObject({
+      analyticsAuthentication: { type: 'login' },
       accessToken: 'access-token',
       signupToken: null,
       isAuthenticated: true,
@@ -202,6 +204,24 @@ describe('useSocialLoginCallback', () => {
 
     expect(await screen.findByText('로그인 화면')).toBeInTheDocument();
     expect(mockMutate).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['account_withdrawn', '탈퇴한 계정은 로그인할 수 없습니다.'],
+    ['oauth_failed', '소셜 로그인을 완료하지 못했습니다. 다시 시도해 주세요.'],
+    ['invalid_callback_url', '소셜 로그인을 완료하지 못했습니다. 다시 시도해 주세요.'],
+    ['missing_login_code', '로그인 코드를 확인할 수 없습니다.'],
+    ['oauth_session_expired', '인증 시간이 오래 지났습니다. 다시 로그인해 주세요.'],
+  ])('앱에서 전달한 %s 오류는 토큰 교환 없이 안내한다', async (error, message) => {
+    mockIsNativeApp.mockReturnValue(true);
+    saveCodeVerifier('code-verifier');
+
+    renderCallback(`/auth/callback?error=${error}`);
+
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    expect(mockMutate).not.toHaveBeenCalled();
+    expect(sessionStorage.length).toBe(0);
+    expect(mockSetNativeRefreshToken).not.toHaveBeenCalled();
   });
 
   it('회원 탈퇴 취소 query가 전달되면 인증을 복원할 수 있도록 마이페이지를 다시 연다', async () => {

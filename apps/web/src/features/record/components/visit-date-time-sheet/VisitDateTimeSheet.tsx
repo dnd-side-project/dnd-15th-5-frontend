@@ -1,6 +1,8 @@
 import { formatVisitDateTimeConfirmLabel, getCalendarWeekCount } from '@chapchap/shared/record';
 import { useState } from 'react';
 
+import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { Button } from '@/shared/ui/button';
 import { PickerSheet } from '@/shared/ui/picker-sheet';
 
@@ -22,6 +24,7 @@ const normalizeDate = (date: Date) => new Date(date.getFullYear(), date.getMonth
 
 /** 소비 기록의 방문 날짜와 시간대를 선택하는 바텀시트입니다. */
 export default function VisitDateTimeSheet({ onClose, onConfirm, value }: VisitDateTimeSheetProps) {
+  useAnalyticsScreen(ANALYTICS_SCREEN_NAMES.visitDateTime);
   const [selectedDate, setSelectedDate] = useState(() => normalizeDate(value.date));
   const [selectedPeriod, setSelectedPeriod] = useState(value.period);
   const [visibleMonth, setVisibleMonth] = useState(

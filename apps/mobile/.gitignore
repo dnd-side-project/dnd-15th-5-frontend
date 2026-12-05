@@ -39,3 +39,7 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Firebase 앱 설정 파일은 EAS File 환경변수로 주입합니다.
+GoogleService-Info.plist
+google-services.json

@@ -70,6 +70,7 @@ export default function CurrentLocationButton({
           </p>
         )}
         <button
+          data-analytics-public=""
           type="button"
           aria-label="현재 위치로 이동"
           title="현재 위치로 이동"

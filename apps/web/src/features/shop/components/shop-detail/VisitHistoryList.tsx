@@ -1,7 +1,12 @@
+import { isPastAnalyticsRecord } from '@chapchap/shared/analytics';
+import { useRef } from 'react';
+
 import type { PlaceVisitResponse } from '@/features/shop/apis/dto';
 import { formatVisitAmount, formatVisitDate } from '@/features/shop/utils/formatVisit';
 import { getStickerImage, StickerEyesImage } from '@/shared/assets/images/stickers';
 import { useInfiniteScroll } from '@/shared/hooks/useInfiniteScroll';
+import { ANALYTICS_EVENTS, trackEvent } from '@/shared/lib/analytics';
+import { useAnalyticsImpression } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import type { ConsumptionActions } from '@/shared/types/consumptionActions';
 import { Button } from '@/shared/ui/button';
 import { CardTitle } from '@/shared/ui/card';
@@ -13,9 +18,11 @@ import { isPositiveSafeInteger } from '@/shared/utils/isPositiveSafeInteger';
 
 import VisitHistoryListSkeleton from './VisitHistoryListSkeleton';
 
+import type { AnalyticsEventProperties } from '@chapchap/shared/analytics';
 import type { ReactNode, RefObject } from 'react';
 
 type VisitHistoryListProps = ConsumptionActions & {
+  analyticsEntrySource?: AnalyticsEventProperties['record_detail_viewed']['entry_source'];
   placeName?: string;
   renderVisitSticker?: (consumptionId: number) => ReactNode;
   hasNextPage: boolean;
@@ -29,6 +36,36 @@ type VisitHistoryListProps = ConsumptionActions & {
   visits: readonly PlaceVisitResponse[];
 };
 
+function AnalyticsVisit({
+  visit,
+  entrySource,
+  children,
+  viewed,
+}: {
+  visit: PlaceVisitResponse;
+  entrySource?: AnalyticsEventProperties['record_detail_viewed']['entry_source'];
+  children: ReactNode;
+  viewed: RefObject<Set<number>>;
+}) {
+  const ref = useAnalyticsImpression(
+    () => {
+      if (
+        entrySource &&
+        visit.consumptionId !== undefined &&
+        !viewed.current.has(visit.consumptionId)
+      ) {
+        viewed.current.add(visit.consumptionId);
+        trackEvent(ANALYTICS_EVENTS.recordDetailViewed, {
+          entry_source: entrySource,
+          is_past_record: entrySource !== 'after_save' && isPastAnalyticsRecord(visit.visitedAt),
+        });
+      }
+    },
+    Boolean(entrySource && isPositiveSafeInteger(visit.consumptionId) && visit.visitedAt)
+  );
+  return <div ref={ref}>{children}</div>;
+}
+
 /**
  * 방문별 사진·기본 스티커와 소비 정보를 표시하고 무한 스크롤 및 수정·삭제 동작을 연결합니다.
  * 목록에 이미지 정보가 없으면 전달받은 렌더러로 기록별 스티커를 조회합니다.
@@ -37,6 +74,7 @@ export default function VisitHistoryList({
   onEditRecord,
   onDeleteRecord,
   placeName,
+  analyticsEntrySource,
   renderVisitSticker,
   hasNextPage,
   isError,
@@ -48,6 +86,7 @@ export default function VisitHistoryList({
   scrollRootRef,
   visits,
 }: VisitHistoryListProps) {
+  const viewedRecords = useRef(new Set<number>());
   const loadMoreRef = useInfiniteScroll({
     hasNextPage,
     isFetchingNextPage,
@@ -123,24 +162,30 @@ export default function VisitHistoryList({
                 data-visit-id={id}
                 data-visit-date={visit.visitedAt?.slice(0, 10)}
               >
-                {isPositiveSafeInteger(id) && onEditRecord && onDeleteRecord ? (
-                  <SwipeActions
-                    label={[
-                      placeName,
-                      formatVisitDate(visit.visitedAt),
-                      visit.visitedTime,
-                      `#${id}`,
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                    onEdit={() => onEditRecord(id, visit.visitedAt?.slice(0, 10))}
-                    onDelete={() => onDeleteRecord(id)}
-                  >
-                    {content}
-                  </SwipeActions>
-                ) : (
-                  content
-                )}
+                <AnalyticsVisit
+                  visit={visit}
+                  entrySource={analyticsEntrySource}
+                  viewed={viewedRecords}
+                >
+                  {isPositiveSafeInteger(id) && onEditRecord && onDeleteRecord ? (
+                    <SwipeActions
+                      label={[
+                        placeName,
+                        formatVisitDate(visit.visitedAt),
+                        visit.visitedTime,
+                        `#${id}`,
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                      onEdit={() => onEditRecord(id, visit.visitedAt?.slice(0, 10))}
+                      onDelete={() => onDeleteRecord(id)}
+                    >
+                      {content}
+                    </SwipeActions>
+                  ) : (
+                    content
+                  )}
+                </AnalyticsVisit>
               </li>
             );
           })}

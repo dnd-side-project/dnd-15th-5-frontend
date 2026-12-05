@@ -10,6 +10,11 @@ export default function WithdrawAccountButton() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { isLoading, withdraw } = useWithdrawAccount();
 
+  const handleWithdraw = async () => {
+    await withdraw();
+    setIsDialogOpen(false);
+  };
+
   return (
     <>
       <MyPageMenuItem
@@ -22,7 +27,7 @@ export default function WithdrawAccountButton() {
         <WithdrawAccountDialog
           isLoading={isLoading}
           onCancel={() => setIsDialogOpen(false)}
-          onConfirm={() => void withdraw()}
+          onConfirm={() => void handleWithdraw()}
         />
       )}
     </>

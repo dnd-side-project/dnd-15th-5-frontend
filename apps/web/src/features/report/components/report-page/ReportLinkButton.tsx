@@ -16,6 +16,7 @@ type ReportLinkButtonProps = {
 export default function ReportLinkButton({ children, to }: ReportLinkButtonProps) {
   return (
     <Link
+      data-analytics-public=""
       className={cn(
         REPORT_PANEL_CLASS_NAME,
         'flex h-31 w-full items-end justify-between py-2.5 pr-2.5 pl-4 text-title-02-semibold text-neutral-900 transition-colors hover:bg-primary-100 focus-visible:ring-2 focus-visible:ring-primary-300 focus-visible:outline-none'

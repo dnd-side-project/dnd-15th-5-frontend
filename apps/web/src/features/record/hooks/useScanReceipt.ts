@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { recordAnalytics } from '@/shared/lib/analytics/record/recordAnalytics';
 import { requestToNative } from '@/shared/lib/bridge';
 
 import type { ReceiptScanData } from '@chapchap/shared/bridge';
@@ -19,6 +20,7 @@ export const useScanReceipt = () => {
   const scanReceipt = async (): Promise<ReceiptScanData | null> => {
     if (pending.current) return null;
     pending.current = true;
+    recordAnalytics({ operation: 'method', method: 'receipt' });
     setIsOpeningReceipt(true);
     setReceiptError('');
     try {

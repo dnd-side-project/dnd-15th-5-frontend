@@ -3,9 +3,15 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 
 import { useMonthlyReport } from '@/features/report';
+import { trackEvent } from '@/shared/lib/analytics';
 import type { YearMonth } from '@/shared/types/yearMonth';
 
 import MonthlyReportPage from './MonthlyReportPage';
+
+jest.mock('@/shared/lib/analytics', () => ({
+  ...jest.requireActual('@/shared/lib/analytics'),
+  trackEvent: jest.fn(),
+}));
 
 jest.mock('@/features/my-page', () => ({
   useGetMyAccount: () => ({ data: undefined }),
@@ -34,11 +40,16 @@ jest.mock('@/features/report', () => ({
   ReportPreferenceSection: ({
     onCardPreview,
     onCardSelect,
+    onShare,
   }: {
     onCardPreview: (index: number) => void;
     onCardSelect: (index: number) => void;
+    onShare: () => void;
   }) => (
     <>
+      <button onClick={onShare} type="button">
+        취향 공유
+      </button>
       <button onClick={() => onCardPreview(1)} type="button">
         6월 미리보기
       </button>
@@ -140,5 +151,48 @@ describe('<MonthlyReportPage />', () => {
     );
 
     expect(screen.getByTestId('displayed-month')).toHaveTextContent('2026-5');
+  });
+  it('로딩 후 실제 리포트·취향 카드 조회를 한 번 수집하고 공유 버튼 클릭을 구분한다', async () => {
+    const state = createMonthlyReportState();
+    Object.assign(state, {
+      report: { month: { year: 2026, month: 5 }, recordCount: 7 },
+      reportCards: [
+        {
+          id: '2026-05',
+          isUnavailable: false,
+          month: { year: 2026, month: 5 },
+          analyticsTasteType: 'RHDP',
+        },
+      ],
+      isReportContentLoading: true,
+    });
+    mockedUseMonthlyReport.mockReturnValue(state);
+    const { rerender } = render(
+      <MemoryRouter>
+        <MonthlyReportPage />
+      </MemoryRouter>
+    );
+    expect(trackEvent).not.toHaveBeenCalled();
+    state.isReportContentLoading = false;
+    rerender(
+      <MemoryRouter>
+        <MonthlyReportPage />
+      </MemoryRouter>
+    );
+    rerender(
+      <MemoryRouter>
+        <MonthlyReportPage />
+      </MemoryRouter>
+    );
+    expect(trackEvent).toHaveBeenCalledWith('report_viewed', {
+      report_month: '2026-05',
+      record_count: 7,
+    });
+    expect(trackEvent).toHaveBeenCalledWith('taste_card_viewed', { taste_type: 'RHDP' });
+    expect(
+      jest.mocked(trackEvent).mock.calls.filter(([event]) => event === 'report_viewed')
+    ).toHaveLength(1);
+    await userEvent.click(screen.getByRole('button', { name: '취향 공유' }));
+    expect(trackEvent).toHaveBeenCalledWith('share_clicked', { content_type: 'taste_card' });
   });
 });

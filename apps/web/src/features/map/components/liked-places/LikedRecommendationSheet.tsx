@@ -103,6 +103,7 @@ export default function LikedRecommendationSheet({
         />
         {recordLocationState ? (
           <LinkButton
+            data-analytics-public=""
             to={ROUTE_PATHS.record}
             state={recordLocationState}
             size="large"
@@ -111,7 +112,7 @@ export default function LikedRecommendationSheet({
             기록하기
           </LinkButton>
         ) : (
-          <Button disabled size="large" className="w-auto min-w-0 flex-1">
+          <Button data-analytics-public="" disabled size="large" className="w-auto min-w-0 flex-1">
             기록하기
           </Button>
         )}

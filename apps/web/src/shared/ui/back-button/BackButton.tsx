@@ -31,6 +31,7 @@ export function BackButton({
 }: BackButtonProps) {
   return (
     <Button
+      data-analytics-public=""
       variant="icon"
       onClick={onClick}
       aria-label={ariaLabel}
