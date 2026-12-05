@@ -2,10 +2,9 @@ import {
   ReportCategoryDistribution,
   createFrequentShopListPath,
   ReportHeroSection,
-  ReportLoyaltySummary,
+  ReportSummaryHighlight,
   ReportLinkButton,
   ReportStickerCalendar,
-  useCurrentReportQuery,
 } from '@/features/report';
 import {
   ReportFavoriteShopsLinkImage,
@@ -14,46 +13,20 @@ import {
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
 import { BOTTOM_TAB_BAR_HEIGHT_CSS } from '@/shared/layout/bottom-tab-bar';
 import PageHeader from '@/shared/layout/page-header';
-import { StateView } from '@/shared/ui/state-view';
 
 export default function ReportPage() {
-  const { data: report, hasReportError, isPending, refetch } = useCurrentReportQuery();
-
-  if (hasReportError) {
-    return (
-      <main className="min-h-screen-safe-bottom flex flex-col bg-primary-50 px-4">
-        <PageHeader className="pb-3" title="리포트" />
-        <div className="flex flex-1 items-center">
-          <StateView
-            actionLabel="다시 불러오기"
-            description="잠시 후 다시 시도해주세요."
-            headingAs="h2"
-            onAction={() => void refetch()}
-            title="리포트를 불러오지 못했어요"
-            variant="error"
-          />
-        </div>
-      </main>
-    );
-  }
-
-  const { monthLabel } = report;
+  const monthLabel = `${new Date().getMonth() + 1}월`;
 
   return (
-    <main aria-busy={isPending} className="overflow-hidden bg-primary-50 px-4">
+    <main className="overflow-hidden bg-primary-50 px-4">
       <PageHeader className="pb-3" title="리포트" />
-      {isPending && (
-        <span className="sr-only" role="status">
-          리포트를 불러오는 중입니다.
-        </span>
-      )}
 
       <div
         className="flex flex-col gap-5"
         style={{ paddingBottom: `calc(var(--spacing-page-bottom) + ${BOTTOM_TAB_BAR_HEIGHT_CSS})` }}
       >
         <ReportHeroSection to={ROUTE_PATHS.monthlyReport} monthLabel={monthLabel} />
-        <ReportLoyaltySummary />
+        <ReportSummaryHighlight />
 
         <ReportStickerCalendar />
 

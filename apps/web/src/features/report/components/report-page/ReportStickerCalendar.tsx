@@ -2,28 +2,30 @@ import { Children, createContext, isValidElement, useContext, useRef, useState }
 import { DayButton, DayPicker, Week } from 'react-day-picker';
 import { ko } from 'react-day-picker/locale';
 
+import { useReportCalendarQuery } from '@/features/report/apis/hooks/useReportCalendarQuery';
 import { useReportCalendarNavigation } from '@/features/report/hooks/useReportCalendarNavigation';
-import {
-  getSampleDailyRecords,
-  getSampleRecord,
-} from '@/features/report/utils/reportCalendarSampleRecords';
+import type { ReportCalendarRecord } from '@/features/report/types';
+import { formatCalendarDate } from '@/features/report/utils/reportCalendar';
 import { ChevronRightIcon } from '@/shared/assets/icons';
 import { cn } from '@/shared/lib/cn';
 import { SegmentedToggle } from '@/shared/ui/segmented-toggle';
 
 import ReportDailyRecordsSheet from './ReportDailyRecordsSheet';
+import ReportSectionFeedback from './ReportSectionFeedback';
 
 import type { DayButtonProps, DayProps, WeekProps } from 'react-day-picker';
 
 const CalendarContext = createContext<{
   cursor: Date;
-  sampleMonth: Date;
+  days: Map<string, ReportCalendarRecord[]>;
   view: 'week' | 'month';
 } | null>(null);
 
 function StickerDayButton({ day, modifiers, children, className, ...props }: DayButtonProps) {
   const context = useContext(CalendarContext)!;
-  const record = getSampleRecord(day.date, context.sampleMonth);
+  const records = context.days.get(formatCalendarDate(day.date)) ?? [];
+  const image = records.find((record) => record.image)?.image;
+  const hasRecords = records.length > 0;
   return (
     <DayButton
       {...props}
@@ -36,11 +38,11 @@ function StickerDayButton({ day, modifiers, children, className, ...props }: Day
             : -1
           : props.tabIndex
       }
-      aria-label={`${props['aria-label']}, 기록 ${record?.count ?? 0}개`}
+      aria-label={`${props['aria-label']}, 기록 ${records.length}개`}
       className={cn(
         className,
         'relative flex h-20 w-full flex-col items-center overflow-hidden rounded-10 border border-transparent py-1 text-caption-01-medium text-neutral-600 outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
-        record && 'bg-primary-50',
+        hasRecords && 'bg-primary-50',
         modifiers.selected && 'border-primary-500 bg-primary-100'
       )}
     >
@@ -52,10 +54,10 @@ function StickerDayButton({ day, modifiers, children, className, ...props }: Day
       >
         {children}
       </span>
-      {record && <img alt="" className="mt-auto h-12 w-9 object-contain" src={record.image} />}
-      {record && record.count > 1 && (
+      {image && <img alt="" className="mt-auto h-12 w-9 object-contain" src={image} />}
+      {records.length > 1 && (
         <span className="absolute right-0 bottom-0 flex h-4 items-center rounded-tl-10 bg-neutral-600 px-1 py-0.5 text-caption-01-medium text-neutral-00">
-          +{record.count - 1}
+          +{records.length - 1}
         </span>
       )}
     </DayButton>
@@ -77,10 +79,11 @@ function CalendarWeekRow(props: WeekProps) {
   return <Week {...props} />;
 }
 
-/** 월·주 단위로 스티커 기록을 확인하는 달력입니다. 현재 월에 시안 예시 기록을 표시합니다. */
+/** 월·주 단위로 스티커 기록을 확인하는 달력입니다. 서버의 날짜별 소비 기록을 표시합니다. */
 export default function ReportStickerCalendar() {
-  const { today, cursor, view, setView, year, month, endMonth, getNavigationDate, updateCursor } =
+  const { cursor, view, setView, year, month, endMonth, getNavigationDate, updateCursor } =
     useReportCalendarNavigation();
+  const { data: days, isPending, isError, refetch } = useReportCalendarQuery(cursor, view);
   const [selectedDate, setSelectedDate] = useState<Date>();
   const [sheetDate, setSheetDate] = useState<Date>();
   const sheetTrigger = useRef<HTMLButtonElement>(null);
@@ -126,7 +129,12 @@ export default function ReportStickerCalendar() {
           className="w-18 shrink-0"
         />
       </div>
-      <CalendarContext.Provider value={{ cursor, sampleMonth: today, view }}>
+      <ReportSectionFeedback
+        isPending={isPending}
+        isError={isError && !days}
+        onRetry={() => void refetch()}
+      />
+      <CalendarContext.Provider value={{ cursor, days: days ?? new Map(), view }}>
         <DayPicker
           mode="single"
           locale={ko}
@@ -141,7 +149,7 @@ export default function ReportStickerCalendar() {
             if (event.currentTarget instanceof HTMLButtonElement) {
               sheetTrigger.current = event.currentTarget;
             }
-            setSheetDate(date);
+            if (days) setSheetDate(date);
           }}
           onDayFocus={updateCursor}
           showOutsideDays={view === 'week'}
@@ -166,10 +174,10 @@ export default function ReportStickerCalendar() {
           }
         />
       </CalendarContext.Provider>
-      {sheetDate && (
+      {sheetDate && days && (
         <ReportDailyRecordsSheet
           date={sheetDate}
-          records={getSampleDailyRecords(sheetDate, today)}
+          records={days.get(formatCalendarDate(sheetDate)) ?? []}
           onClose={closeSheet}
         />
       )}

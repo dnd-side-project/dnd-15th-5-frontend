@@ -42,7 +42,7 @@ it('기존 사진을 재업로드하지 않고 ID·방문 시각을 유지하며
     '/v1/consumptions/visited-places',
     '/v1/consumptions/places/10',
     '/v1/places/visited/search',
-    '/v1/reports/current',
+    '/v2/reports/calendar',
   ];
   related.forEach((key) => client.setQueryData([key], {}));
   const detailKey = getGetConsumptionQueryKey(196);

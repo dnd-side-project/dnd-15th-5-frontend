@@ -27,7 +27,7 @@ describe('QueryProvider', () => {
     expect(
       predicate?.({ queryKey: ['/v1/consumptions', 'infinite'], isStale: () => true } as never)
     ).toBe(true);
-    expect(predicate?.({ queryKey: ['/v1/reports/current'], isStale: () => true } as never)).toBe(
+    expect(predicate?.({ queryKey: ['/v2/reports/calendar'], isStale: () => true } as never)).toBe(
       true
     );
     expect(

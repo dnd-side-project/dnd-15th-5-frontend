@@ -12,7 +12,7 @@ export { default as ReportShareSheet } from './components/monthly-report/ReportS
 export { default as ReportTopShops } from './components/monthly-report/ReportTopShops';
 export { default as WeekdaySpendingChart } from './components/monthly-report/WeekdaySpendingChart';
 export { useKakaoReportShare } from './hooks/useKakaoReportShare';
-export { default as ReportLoyaltySummary } from './components/report-page/ReportLoyaltySummary';
+export { default as ReportSummaryHighlight } from './components/report-page/ReportSummaryHighlight';
 export { default as ReportCategoryDistribution } from './components/report-page/ReportCategoryDistribution';
 export { default as ReportStickerCalendar } from './components/report-page/ReportStickerCalendar';
 export { default as ReportHeroSection } from './components/report-page/ReportHeroSection';
@@ -22,7 +22,6 @@ export { default as FrequentShopSummary } from './components/frequent-shop-list/
 export { default as SpendingHistory } from './components/spending-history/SpendingHistory';
 export { default as MonthlyStickerRecordList } from './components/monthly-record-list/MonthlyStickerRecordList';
 export { useMonthlyReport } from './hooks/useMonthlyReport';
-export { useCurrentReportQuery } from './apis/hooks/useCurrentReportQuery';
 export {
   createFrequentShopListPath,
   getFrequentShopPeriod,
