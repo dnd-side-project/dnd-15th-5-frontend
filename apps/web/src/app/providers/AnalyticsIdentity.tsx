@@ -114,11 +114,12 @@ export default function AnalyticsIdentity() {
     userId,
     validUserId,
   ]);
-  return isAuthenticated &&
-    !accountQuery.isFetching &&
-    !accountQuery.isError &&
-    validUserId &&
-    identifiedUserId === userId ? (
-    <AnalyticsRecordEligibility key={userId} userId={userId} />
+  // NOTE: 같은 계정의 재조회·일시 오류 중에는 sent ref를 보존하고 조회·전송만 중지한다.
+  return isAuthenticated && validUserId && identifiedUserId === userId ? (
+    <AnalyticsRecordEligibility
+      key={userId}
+      userId={userId}
+      enabled={!accountQuery.isFetching && !accountQuery.isError}
+    />
   ) : null;
 }

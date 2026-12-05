@@ -39,6 +39,32 @@ beforeEach(() => {
 
 afterEach(() => jest.useRealTimers());
 
+it('계정 확인 중 보류한 상태 변경은 확인 완료 후 전송한다', async () => {
+  const { client, rerender } = renderEligibility();
+  await waitFor(() => expect(trackEvent).toHaveBeenCalledTimes(1));
+  rerender(
+    <QueryClientProvider client={client}>
+      <AnalyticsRecordEligibility key={123} userId={123} enabled={false} />
+    </QueryClientProvider>
+  );
+  request.mockResolvedValue({ data: { hasPastRecords: true } });
+  await act(async () => {
+    await client.invalidateQueries({ predicate: isConsumptionRelatedQuery });
+  });
+  expect(request).toHaveBeenCalledTimes(1);
+  expect(trackEvent).toHaveBeenCalledTimes(1);
+  rerender(
+    <QueryClientProvider client={client}>
+      <AnalyticsRecordEligibility key={123} userId={123} enabled />
+    </QueryClientProvider>
+  );
+  await waitFor(() => expect(trackEvent).toHaveBeenCalledTimes(2));
+  expect(trackEvent).toHaveBeenLastCalledWith(
+    'record_eligibility_checked',
+    expect.objectContaining({ has_past_record: true })
+  );
+});
+
 it('false도 전송하고 같은 날짜·상태는 중복 전송하지 않으며 기록 변경 시 다시 확인한다', async () => {
   const { client } = renderEligibility();
   await waitFor(() => expect(trackEvent).toHaveBeenCalledTimes(1));

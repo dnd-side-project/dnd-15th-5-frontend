@@ -11,16 +11,19 @@ const KOREA_OFFSET_MS = 9 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const getKoreanDate = () => new Date(Date.now() + KOREA_OFFSET_MS).toISOString().slice(0, 10);
 
-type AnalyticsRecordEligibilityProps = { userId: number };
+type AnalyticsRecordEligibilityProps = { userId: number; enabled?: boolean };
 
 /** 식별 완료된 방문자의 과거 기록 보유 여부를 확인한다. 이 이벤트 자체는 활성 행동으로 세지 않는다. */
-export default function AnalyticsRecordEligibility({ userId }: AnalyticsRecordEligibilityProps) {
+export default function AnalyticsRecordEligibility({
+  userId,
+  enabled: accountReady = true,
+}: AnalyticsRecordEligibilityProps) {
   const [date, setDate] = useState(getKoreanDate);
   const [visible, setVisible] = useState(() => document.visibilityState !== 'hidden');
   const sent = useRef<string | null>(null);
   const nativeVisible = useRef(true);
   const token = useAuthStore((state) => state.accessToken);
-  const enabled = isAnalyticsCollectionEnabled() && visible;
+  const enabled = accountReady && isAnalyticsCollectionEnabled() && visible;
   const query = useGetPastRecordsStatus({
     query: {
       queryKey: [...getGetPastRecordsStatusQueryKey(), userId, date],

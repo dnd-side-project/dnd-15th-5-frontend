@@ -3,6 +3,7 @@ import { act, render, waitFor } from '@testing-library/react';
 
 import { useGetMyAccount } from '@/features/my-page/apis/queries';
 import { getGetMyAccountQueryKey } from '@/features/my-page/apis/queryKeys';
+import { getPastRecordsStatus } from '@/features/record/apis/clients';
 import { getGetPastRecordsStatusQueryKey } from '@/features/record/apis/queryKeys';
 import { getGetMonthlyReportQueryKey } from '@/features/report/apis/queryKeys';
 import {
@@ -12,11 +13,14 @@ import {
   setUserProperties,
   trackEvent,
 } from '@/shared/lib/analytics';
+import { isAnalyticsCollectionEnabled } from '@/shared/lib/analytics/core/collectionPolicy';
 import { useAuthStore } from '@/shared/stores/authStore';
 
 import AnalyticsIdentity from './AnalyticsIdentity';
 
 jest.mock('@/features/my-page/apis/queries', () => ({ useGetMyAccount: jest.fn() }));
+jest.mock('@/features/record/apis/clients', () => ({ getPastRecordsStatus: jest.fn() }));
+jest.mock('@/shared/lib/analytics/core/collectionPolicy');
 jest.mock('@/shared/lib/analytics', () => ({
   ...jest.requireActual('@/shared/lib/analytics'),
   trackEvent: jest.fn(),
@@ -32,6 +36,8 @@ const mockResetAnalyticsUser = jest.mocked(resetUser);
 describe('<AnalyticsIdentity />', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.mocked(isAnalyticsCollectionEnabled).mockReturnValue(false);
+    jest.mocked(getPastRecordsStatus).mockResolvedValue({ data: { hasPastRecords: true } });
     useAuthStore.setState({
       analyticsAuthentication: null,
       accessToken: 'access-token',
@@ -42,6 +48,44 @@ describe('<AnalyticsIdentity />', () => {
       data: { data: { userId: 123 } },
       isFetching: false,
     } as ReturnType<typeof useGetMyAccount>);
+  });
+
+  it('같은 계정 재조회와 일시 오류 후에도 보유 확인 이벤트를 중복 전송하지 않는다', async () => {
+    jest.mocked(isAnalyticsCollectionEnabled).mockReturnValue(true);
+    const client = new QueryClient({ defaultOptions: { queries: { gcTime: 0 } } });
+    const tree = () => (
+      <QueryClientProvider client={client}>
+        <AnalyticsIdentity />
+      </QueryClientProvider>
+    );
+    const { rerender } = render(tree());
+    await waitFor(() => expect(trackEvent).toHaveBeenCalledTimes(1));
+    const account = (isFetching: boolean, isError = false) =>
+      ({
+        data: { data: { userId: 123 } },
+        isFetching,
+        isError,
+      }) as ReturnType<typeof useGetMyAccount>;
+
+    for (const state of [account(true), account(false, true), account(false)]) {
+      mockUseGetMyAccount.mockReturnValue(state);
+      rerender(tree());
+    }
+    await waitFor(() => expect(client.isFetching()).toBe(0));
+    expect(trackEvent).toHaveBeenCalledTimes(1);
+    expect(trackEvent).toHaveBeenCalledWith(
+      ANALYTICS_EVENTS.recordEligibilityChecked,
+      expect.objectContaining({ has_past_record: true })
+    );
+
+    // NOTE: 중복 방지 값은 계정이 달라졌을 때는 초기화되어야 한다.
+    mockUseGetMyAccount.mockReturnValue({
+      ...account(false),
+      data: { data: { userId: 456 } },
+    } as ReturnType<typeof useGetMyAccount>);
+    rerender(tree());
+    await waitFor(() => expect(trackEvent).toHaveBeenCalledTimes(2));
+    expect(identifyUser).toHaveBeenLastCalledWith(456);
   });
 
   it('복원된 세션에는 로그인 이벤트를 보내지 않고 확인된 리포트 속성만 보낸다', () => {
