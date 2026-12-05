@@ -23,7 +23,7 @@ const meta = {
 } satisfies Meta<typeof ReportHeroSection>;
 
 export default meta;
-type Story = StoryObj<{ variant?: 'current' | 'previous'; monthLabel?: string; to: string }>;
+type Story = StoryObj<typeof meta>;
 
 /** 180px 높이의 월간 기록 리포트 배너입니다. */
 export const CurrentReport: Story = {
@@ -33,7 +33,7 @@ export const CurrentReport: Story = {
 
 /** 120px 높이의 지난달 리포트 링크 배너입니다. */
 export const PreviousReport: Story = {
-  render: () => <ReportHeroSection variant="previous" to="/report/monthly" />,
+  render: () => <ReportHeroSection variant="previous" monthLabel="9월" to="/report/monthly" />,
   args: {
     variant: 'previous',
     to: '/report/monthly',

@@ -2,13 +2,13 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 
-import { useMonthlyReport } from '@/features/report';
+import { useMonthlyReport, useRecordMonthlyReportView } from '@/features/report';
 import type { YearMonth } from '@/shared/types/yearMonth';
 
 import MonthlyReportPage from './MonthlyReportPage';
 
 jest.mock('@/features/my-page', () => ({
-  useGetMyAccount: () => ({ data: undefined }),
+  useGetMyAccount: () => ({ data: { data: { userId: 1 } } }),
 }));
 
 jest.mock('@/features/report', () => ({
@@ -57,6 +57,7 @@ jest.mock('@/features/report', () => ({
     shareToKakao: jest.fn(),
   }),
   useMonthlyReport: jest.fn(),
+  useRecordMonthlyReportView: jest.fn(),
 }));
 
 const mockedUseMonthlyReport = jest.mocked(useMonthlyReport);
@@ -114,6 +115,30 @@ describe('<MonthlyReportPage />', () => {
       mockSelectedMonth = month;
     });
   });
+
+  it.each([
+    [false, false, true],
+    [true, false, false],
+    [false, true, false],
+  ])(
+    '로딩=%s 오류=%s일 때 정상 표시되는 리포트만 열람 처리한다',
+    (isPending, hasReportError, shouldMark) => {
+      const state = createMonthlyReportState();
+      const month = { year: 2026, month: 5 };
+      mockedUseMonthlyReport.mockReturnValue({
+        ...state,
+        isPending,
+        hasReportError,
+        report: { month } as NonNullable<typeof state.report>,
+      });
+      render(
+        <MemoryRouter>
+          <MonthlyReportPage />
+        </MemoryRouter>
+      );
+      expect(useRecordMonthlyReportView).toHaveBeenCalledWith(1, shouldMark ? month : undefined);
+    }
+  );
 
   it('카드 확정 후 이전 기준 월로 돌아와도 종료된 미리보기 월을 표시하지 않는다', async () => {
     const user = userEvent.setup();

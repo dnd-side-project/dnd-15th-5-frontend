@@ -2,16 +2,11 @@ import { Link } from 'react-router-dom';
 
 import { ReportCardStackImage } from '@/shared/assets/images/report-page';
 
-type ReportHeroSectionProps =
-  | {
-      variant: 'previous';
-      to: string;
-    }
-  | {
-      variant?: 'current';
-      to: string;
-      monthLabel: string;
-    };
+type ReportHeroSectionProps = {
+  variant?: 'current' | 'previous';
+  to: string;
+  monthLabel: string;
+};
 
 const REPORT_HERO_SECTION_CLASS_NAME =
   '[background:var(--background-report-page-banner)] relative overflow-hidden rounded-16';
@@ -26,7 +21,7 @@ export default function ReportHeroSection(props: ReportHeroSectionProps) {
           to={props.to}
         >
           <span className="relative z-report-content flex flex-col items-start gap-1">
-            <span className="text-heading-03-semibold">지난달 기록을 돌아보세요</span>
+            <span className="text-heading-03-semibold">{props.monthLabel}의 기록을 돌아보세요</span>
             <span className="text-body-01-semibold">
               지난달 리포트 보기 <span aria-hidden>→</span>
             </span>

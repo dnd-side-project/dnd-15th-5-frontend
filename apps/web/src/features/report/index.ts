@@ -27,3 +27,5 @@ export {
   getFrequentShopPeriod,
   updateFrequentShopPeriodSearchParams,
 } from './utils/frequentShopNavigation';
+export { useMonthlyReportBanner } from './apis/hooks/useMonthlyReportBanner';
+export { useRecordMonthlyReportView } from './hooks/useRecordMonthlyReportView';

@@ -15,6 +15,7 @@ import {
   WeekdaySpendingChart,
   useKakaoReportShare,
   useMonthlyReport,
+  useRecordMonthlyReportView,
 } from '@/features/report';
 import type { ReportPreferenceSectionNavigation } from '@/features/report';
 import type { YearMonth } from '@/shared/types/yearMonth';
@@ -63,6 +64,10 @@ export default function MonthlyReportPage() {
     selectedCardIndex,
     selectedMonth,
   } = useMonthlyReport();
+  useRecordMonthlyReportView(
+    accountQuery.data?.data?.userId,
+    !isPending && !hasReportError ? report?.month : undefined
+  );
   const nickname = accountQuery.data?.data?.nickname?.trim() || '찹찹 사용자';
   const { isKakaoShareReady, isPreparingKakaoShare, isSharing, shareToKakao } = useKakaoReportShare(
     {

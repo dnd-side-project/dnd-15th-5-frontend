@@ -1,3 +1,4 @@
+import { useGetMyAccount } from '@/features/my-page';
 import {
   ReportCategoryDistribution,
   createFrequentShopListPath,
@@ -5,6 +6,7 @@ import {
   ReportSummaryHighlight,
   ReportLinkButton,
   ReportStickerCalendar,
+  useMonthlyReportBanner,
 } from '@/features/report';
 import {
   ReportFavoriteShopsLinkImage,
@@ -15,7 +17,8 @@ import { BOTTOM_TAB_BAR_HEIGHT_CSS } from '@/shared/layout/bottom-tab-bar';
 import PageHeader from '@/shared/layout/page-header';
 
 export default function ReportPage() {
-  const monthLabel = `${new Date().getMonth() + 1}월`;
+  const accountQuery = useGetMyAccount();
+  const banner = useMonthlyReportBanner(accountQuery.data?.data?.userId);
 
   return (
     <main className="overflow-hidden bg-primary-50 px-4">
@@ -25,7 +28,9 @@ export default function ReportPage() {
         className="flex flex-col gap-5"
         style={{ paddingBottom: `calc(var(--spacing-page-bottom) + ${BOTTOM_TAB_BAR_HEIGHT_CSS})` }}
       >
-        <ReportHeroSection to={ROUTE_PATHS.monthlyReport} monthLabel={monthLabel} />
+        {banner?.placement === 'top' && (
+          <ReportHeroSection to={banner.to} monthLabel={banner.monthLabel} />
+        )}
         <ReportSummaryHighlight />
 
         <ReportStickerCalendar />
@@ -47,6 +52,9 @@ export default function ReportPage() {
             보러가기
           </ReportLinkButton>
         </div>
+        {banner?.placement === 'bottom' && (
+          <ReportHeroSection to={banner.to} monthLabel={banner.monthLabel} variant="previous" />
+        )}
       </div>
     </main>
   );
