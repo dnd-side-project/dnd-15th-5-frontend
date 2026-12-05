@@ -39,6 +39,7 @@ describe('resolveAuthCallback', () => {
     ['invalid_state', AUTH_FLOW_ERROR_CODE.OAUTH_FAILED],
     ['invalid_callback_url', AUTH_FLOW_ERROR_CODE.OAUTH_FAILED],
     ['missing_login_code', AUTH_FLOW_ERROR_CODE.MISSING_LOGIN_CODE],
+    ['oauth_session_expired', AUTH_FLOW_ERROR_CODE.OAUTH_SESSION_EXPIRED],
     ['withdrawal_failed', AUTH_FLOW_ERROR_CODE.WITHDRAWAL_FAILED],
   ] as const)('%s를 사용자 안내 오류로 변환한다', (error, code) => {
     expect(() => resolveAuthCallback(new URLSearchParams({ error }))).toThrow(

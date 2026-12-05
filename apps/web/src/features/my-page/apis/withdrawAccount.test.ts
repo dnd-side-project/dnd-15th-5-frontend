@@ -73,4 +73,14 @@ describe('앱 탈퇴 재인증', () => {
       'withdrawal_failed'
     );
   });
+
+  it('오래 열린 인증을 닫은 결과는 별도 만료 안내로 전달한다', async () => {
+    jest
+      .mocked(requestToNative)
+      .mockResolvedValue({ status: 'error', error: 'oauth_session_expired' });
+
+    await expect(redirectToAccountWithdrawal('https://accounts.google.com/auth')).resolves.toBe(
+      'expired'
+    );
+  });
 });

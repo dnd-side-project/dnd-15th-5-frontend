@@ -1,4 +1,4 @@
-import { isOAuthCancellationError } from '@chapchap/shared/bridge';
+import { isOAuthCancellationError, OAUTH_SESSION_EXPIRED_ERROR } from '@chapchap/shared/bridge';
 
 import { AUTH_FLOW_ERROR_CODE, AuthFlowError } from '@/features/auth/errors';
 
@@ -21,6 +21,11 @@ export const resolveAuthCallback = (searchParams: URLSearchParams): AuthCallback
   }
 
   const callbackError = searchParams.get('error');
+
+  if (callbackError === OAUTH_SESSION_EXPIRED_ERROR) {
+    clearOAuthSession();
+    throw new AuthFlowError(AUTH_FLOW_ERROR_CODE.OAUTH_SESSION_EXPIRED);
+  }
 
   if (callbackError && isOAuthCancellationError(callbackError)) {
     clearOAuthSession();

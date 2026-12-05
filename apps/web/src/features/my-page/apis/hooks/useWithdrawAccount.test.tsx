@@ -123,4 +123,41 @@ describe('useWithdrawAccount', () => {
     expect(mockClearAuthenticationTokens).not.toHaveBeenCalled();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
+
+  it('인증 시간이 지났으면 안내 후 로딩을 해제하고 새 요청으로 재인증할 수 있다', async () => {
+    mockRequestAccountWithdrawal
+      .mockResolvedValueOnce({
+        type: 'reauthentication-required',
+        location: 'https://accounts.google.com/auth?state=old',
+      })
+      .mockResolvedValueOnce({
+        type: 'reauthentication-required',
+        location: 'https://accounts.google.com/auth?state=new',
+      });
+    mockRedirectToAccountWithdrawal
+      .mockResolvedValueOnce('expired')
+      .mockResolvedValueOnce('completed');
+    const { result } = renderHook(() => useWithdrawAccount());
+
+    await act(() => result.current.withdraw());
+
+    expect(result.current.isLoading).toBe(false);
+    expect(mockShowToast).toHaveBeenCalledWith({
+      type: 'error',
+      message: '인증 시간이 오래 지났습니다. 회원탈퇴를 다시 시도해 주세요.',
+    });
+    expect(mockClearAuthenticationTokens).not.toHaveBeenCalled();
+    expect(mockClearQueries).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+
+    await act(() => result.current.withdraw());
+
+    expect(mockRequestAccountWithdrawal).toHaveBeenCalledTimes(2);
+    expect(mockRedirectToAccountWithdrawal).toHaveBeenLastCalledWith(
+      'https://accounts.google.com/auth?state=new'
+    );
+    expect(mockClearAuthenticationTokens).toHaveBeenCalledTimes(1);
+    expect(mockClearQueries).toHaveBeenCalledTimes(1);
+    expect(mockNavigate).toHaveBeenCalledWith('/', { replace: true });
+  });
 });

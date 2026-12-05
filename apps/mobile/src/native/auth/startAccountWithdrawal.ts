@@ -2,6 +2,7 @@ import { isOAuthCancellationError } from '@chapchap/shared/bridge';
 import * as WebBrowser from 'expo-web-browser';
 
 import { createOAuthCallbackUrl, isOAuthCallbackUrl } from './oauthCallbackUrl';
+import { resolveOAuthSessionClose } from './resolveOAuthSessionClose';
 
 import type { BridgeResult } from '@chapchap/shared/bridge';
 
@@ -19,10 +20,11 @@ export const startAccountWithdrawal = async (
   }
 
   const redirectUrl = createOAuthCallbackUrl();
+  const startedAt = Date.now();
   const result = await WebBrowser.openAuthSessionAsync(url.toString(), redirectUrl);
 
   if (result.type === 'cancel' || result.type === 'dismiss') {
-    return { status: 'cancelled' };
+    return resolveOAuthSessionClose(startedAt);
   }
 
   if (result.type !== 'success') {

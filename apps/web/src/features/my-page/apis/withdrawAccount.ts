@@ -1,3 +1,5 @@
+import { OAUTH_SESSION_EXPIRED_ERROR } from '@chapchap/shared/bridge';
+
 import { axiosInstance } from '@/shared/apis';
 import { isNativeApp, requestToNative } from '@/shared/lib/bridge';
 
@@ -31,6 +33,7 @@ export const redirectToAccountWithdrawal = async (location: string) => {
     const result = await requestToNative('startAccountWithdrawal', { location });
 
     if (result.status === 'error') {
+      if (result.error === OAUTH_SESSION_EXPIRED_ERROR) return 'expired';
       throw new Error(result.error);
     }
 

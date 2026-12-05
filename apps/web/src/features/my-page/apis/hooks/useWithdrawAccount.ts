@@ -28,6 +28,14 @@ export const useWithdrawAccount = () => {
       if (result.type === 'reauthentication-required') {
         const reauthenticationResult = await redirectToAccountWithdrawal(result.location);
 
+        if (reauthenticationResult === 'expired') {
+          showToast({
+            type: 'error',
+            message: '인증 시간이 오래 지났습니다. 회원탈퇴를 다시 시도해 주세요.',
+          });
+          return;
+        }
+
         if (reauthenticationResult !== 'completed') return;
       }
 

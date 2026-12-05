@@ -68,3 +68,35 @@ it.each([
   await expect(startAccountWithdrawal(url)).rejects.toThrow();
   expect(mockOpenAuthSession).not.toHaveBeenCalled();
 });
+
+it.each([WebBrowser.WebBrowserResultType.CANCEL, WebBrowser.WebBrowserResultType.DISMISS])(
+  '5분 뒤 %s로 닫은 탈퇴 인증은 일반 취소와 구분한다',
+  async (type) => {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(0);
+    try {
+      mockOpenAuthSession.mockImplementationOnce(async () => {
+        now.mockReturnValue(5 * 60_000);
+        return { type };
+      });
+      await expect(startAccountWithdrawal(location)).resolves.toEqual({
+        status: 'error',
+        error: 'oauth_session_expired',
+      });
+    } finally {
+      now.mockRestore();
+    }
+  }
+);
+
+it('5분 뒤에도 정상 탈퇴 성공 callback은 보존한다', async () => {
+  const now = jest.spyOn(Date, 'now').mockReturnValue(0);
+  try {
+    mockOpenAuthSession.mockImplementationOnce(async () => {
+      now.mockReturnValue(6 * 60_000);
+      return { type: 'success', url: `${callback}?withdrawal=success` };
+    });
+    await expect(startAccountWithdrawal(location)).resolves.toEqual({ status: 'success' });
+  } finally {
+    now.mockRestore();
+  }
+});

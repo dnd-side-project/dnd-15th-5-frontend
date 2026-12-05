@@ -84,23 +84,26 @@ describe('startSocialLogin', () => {
     }
   );
 
-  it.each(['oauth_failed', 'invalid_state', 'invalid_callback_url', 'missing_login_code'])(
-    '앱의 %s 오류를 공통 callback 처리로 전달한다',
-    async (error) => {
-      const redirect = jest.fn();
-      mockPrepareOAuthLogin.mockResolvedValue({
-        client: StartClient.APP,
-        codeChallenge: 'code-challenge',
-      });
-      mockRequestToNative.mockResolvedValue({ status: 'error', error });
+  it.each([
+    'oauth_failed',
+    'invalid_state',
+    'invalid_callback_url',
+    'missing_login_code',
+    'oauth_session_expired',
+  ])('앱의 %s 오류를 공통 callback 처리로 전달한다', async (error) => {
+    const redirect = jest.fn();
+    mockPrepareOAuthLogin.mockResolvedValue({
+      client: StartClient.APP,
+      codeChallenge: 'code-challenge',
+    });
+    mockRequestToNative.mockResolvedValue({ status: 'error', error });
 
-      await startSocialLogin('google', redirect);
+    await startSocialLogin('google', redirect);
 
-      expect(redirect).toHaveBeenCalledWith(`/auth/callback?error=${error}`);
-      expect(redirect).toHaveBeenCalledTimes(1);
-      expect(mockClearOAuthSession).toHaveBeenCalledTimes(1);
-    }
-  );
+    expect(redirect).toHaveBeenCalledWith(`/auth/callback?error=${error}`);
+    expect(redirect).toHaveBeenCalledTimes(1);
+    expect(mockClearOAuthSession).toHaveBeenCalledTimes(1);
+  });
 
   it('네이티브 요청 자체가 실패하면 임시 인증 정보를 지우고 다시 시도할 수 있게 오류를 반환한다', async () => {
     const redirect = jest.fn();
