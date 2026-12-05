@@ -79,6 +79,7 @@ describe('startSocialLogin', () => {
       await startSocialLogin(provider, redirect);
 
       expect(redirect).toHaveBeenCalledWith('/auth/callback?error=account_withdrawn');
+      expect(redirect).toHaveBeenCalledTimes(1);
       expect(mockClearOAuthSession).toHaveBeenCalledTimes(1);
     }
   );
@@ -96,6 +97,7 @@ describe('startSocialLogin', () => {
       await startSocialLogin('google', redirect);
 
       expect(redirect).toHaveBeenCalledWith(`/auth/callback?error=${error}`);
+      expect(redirect).toHaveBeenCalledTimes(1);
       expect(mockClearOAuthSession).toHaveBeenCalledTimes(1);
     }
   );

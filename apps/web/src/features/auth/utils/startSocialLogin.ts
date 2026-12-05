@@ -53,6 +53,7 @@ export const startSocialLogin = async (
       const callbackSearchParams = new URLSearchParams({ error: result.error });
 
       redirect(`${ROUTE_PATHS.authCallback}?${callbackSearchParams.toString()}`);
+      return;
     } catch (error) {
       clearOAuthSession();
       throw error;
