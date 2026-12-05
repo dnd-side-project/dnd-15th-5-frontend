@@ -25,6 +25,16 @@ const renderError = (code: AuthFlowErrorCode) => {
 };
 
 describe('SocialLoginCallback', () => {
+  it('인증 시간이 지난 경우 만료 가능성과 재시도 경로를 안내한다', () => {
+    renderError(AUTH_FLOW_ERROR_CODE.OAUTH_SESSION_EXPIRED);
+
+    expect(screen.getByRole('heading', { name: '인증 시간이 오래 지났어요' })).toBeInTheDocument();
+    expect(
+      screen.getByText('인증이 만료됐을 수 있어요. 로그인 화면으로 돌아가 다시 시도해 주세요.')
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '로그인으로 돌아가기' })).toHaveAttribute('href', '/');
+  });
+
   it('탈퇴 계정의 데이터 삭제 및 재가입 가능 시점을 안내한다', () => {
     renderError(AUTH_FLOW_ERROR_CODE.ACCOUNT_WITHDRAWN);
 

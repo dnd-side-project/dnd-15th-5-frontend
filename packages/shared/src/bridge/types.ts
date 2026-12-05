@@ -98,6 +98,10 @@ export type BridgeMessageMap = {
     payload: { requestId: string };
     result: { cancelled: true };
   };
+  startAccountWithdrawal: {
+    payload: { location: string };
+    result: { status: 'success' } | { status: 'cancelled' } | { status: 'error'; error: string };
+  };
   startSocialLogin: {
     payload: {
       provider: SocialLoginProvider;
