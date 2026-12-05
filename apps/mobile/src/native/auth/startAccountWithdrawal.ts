@@ -1,3 +1,4 @@
+import { isOAuthCancellationError } from '@chapchap/shared/bridge';
 import * as WebBrowser from 'expo-web-browser';
 
 import { createOAuthCallbackUrl, isOAuthCallbackUrl } from './oauthCallbackUrl';
@@ -35,7 +36,7 @@ export const startAccountWithdrawal = async (
   const params = new URL(result.url).searchParams;
   const error = params.get('error');
 
-  if (error === 'withdrawal_cancelled' || error === 'oauth_cancelled') {
+  if (error === 'withdrawal_cancelled' || (error && isOAuthCancellationError(error))) {
     return { status: 'cancelled' };
   }
 

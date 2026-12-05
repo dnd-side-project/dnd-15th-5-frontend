@@ -37,6 +37,9 @@ it.each([WebBrowser.WebBrowserResultType.CANCEL, WebBrowser.WebBrowserResultType
 it.each([
   ['error=withdrawal_cancelled', { status: 'cancelled' }],
   ['error=oauth_cancelled', { status: 'cancelled' }],
+  ['error=access_denied', { status: 'cancelled' }],
+  ['error=cancelled', { status: 'cancelled' }],
+  ['error=canceled', { status: 'cancelled' }],
   ['error=withdrawal_failed', { status: 'error', error: 'withdrawal_failed' }],
   ['loginCode=login-code', { status: 'error', error: 'missing_withdrawal_result' }],
 ])('callback %s를 탈퇴 결과로 구분한다', async (query, expected) => {
