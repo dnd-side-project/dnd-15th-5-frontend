@@ -5,9 +5,6 @@ import { useMonthlyReportBanner } from '@/features/report';
 
 import ReportPage from './ReportPage';
 
-jest.mock('@/features/my-page', () => ({
-  useGetMyAccount: () => ({ data: { data: { userId: 1 } } }),
-}));
 jest.mock('@/features/report', () => ({
   ReportHeroSection: jest.requireActual(
     '@/features/report/components/report-page/ReportHeroSection'
