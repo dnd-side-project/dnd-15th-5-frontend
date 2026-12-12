@@ -3,6 +3,12 @@
  * Do not edit manually.
  */
 
+export type ApiResponseVoid = {
+  code?: string;
+  message?: string;
+  data?: unknown;
+};
+
 export type ShareLinkResponse = {
   shareToken?: string;
 };
@@ -261,6 +267,24 @@ export type ApiResponseCurrentStatusResponse = {
   data?: CurrentStatusResponse;
 };
 
+export type PreviousMonthReportResponse = {
+  reportId?: number;
+  yearMonth?: string;
+  generatedAt?: string;
+  isViewed?: boolean;
+};
+
+export type ReportBannerResponse = {
+  previousMonthReport?: PreviousMonthReportResponse;
+  latestAvailableYearMonth?: string;
+};
+
+export type ApiResponseReportBannerResponse = {
+  code?: string;
+  message?: string;
+  data?: ReportBannerResponse;
+};
+
 export type FrequentPlaceItem = {
   rank?: number;
   placeId?: number;
@@ -287,6 +311,20 @@ export type ApiResponseFrequentPlaceResponse = {
   code?: string;
   message?: string;
   data?: FrequentPlaceResponse;
+};
+
+/**
+ * 로그인한 사용자의 과거 소비기록 보유 여부
+ */
+export type PastRecordsResponse = {
+  /** 한국 시간 기준 오늘보다 소비일이 앞선 기록이 하나라도 남아 있으면 true */
+  hasPastRecords?: boolean;
+};
+
+export type ApiResponsePastRecordsResponse = {
+  code?: string;
+  message?: string;
+  data?: PastRecordsResponse;
 };
 
 export type IssueShareLinkParams = {

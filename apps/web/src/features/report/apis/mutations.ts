@@ -22,7 +22,74 @@ import type {
   SecondParameter,
 } from '@/features/report/apis/dto';
 
-import { aggregateMonthlyReport, issueShareLink } from '@/features/report/apis/clients';
+import {
+  aggregateMonthlyReport,
+  issueShareLink,
+  markAsViewed,
+} from '@/features/report/apis/clients';
+
+export const getMarkAsViewedMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof markAsViewed>>,
+    TError,
+    { reportId: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof apiClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof markAsViewed>>,
+  TError,
+  { reportId: number },
+  TContext
+> => {
+  const mutationKey = ['markAsViewed'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof markAsViewed>>,
+    { reportId: number }
+  > = (props) => {
+    const { reportId } = props ?? {};
+
+    return markAsViewed(reportId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MarkAsViewedMutationResult = NonNullable<Awaited<ReturnType<typeof markAsViewed>>>;
+
+export type MarkAsViewedMutationError = ErrorType<unknown>;
+
+/**
+ * @summary 리포트 열람 처리
+ */
+export const useMarkAsViewed = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof markAsViewed>>,
+      TError,
+      { reportId: number },
+      TContext
+    >;
+    request?: SecondParameter<typeof apiClient>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof markAsViewed>>,
+  TError,
+  { reportId: number },
+  TContext
+> => {
+  return useMutation(getMarkAsViewedMutationOptions(options), queryClient);
+};
 
 export const getIssueShareLinkMutationOptions = <
   TError = ErrorType<unknown>,

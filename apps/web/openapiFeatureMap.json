@@ -82,7 +82,10 @@
         "getSummaryHighlight",
         "getStickerBoard",
         "getCategoryDistribution",
-        "getCalendar"
+        "getCalendar",
+        "getBanner",
+        "markAsViewed",
+        "getPastRecordsStatus"
       ]
     },
     "shop": {

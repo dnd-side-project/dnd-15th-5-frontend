@@ -13,11 +13,14 @@ import type {
   ApiResponseFrequentPlaceResponse,
   ApiResponseMonthlyReportAggregationResultInfo,
   ApiResponseMonthlyReportResponse,
+  ApiResponsePastRecordsResponse,
   ApiResponsePersonaCardResponse,
+  ApiResponseReportBannerResponse,
   ApiResponseReportCalendarResponse,
   ApiResponseShareLinkResponse,
   ApiResponseStickerBoardResponse,
   ApiResponseSummaryHighlightResponse,
+  ApiResponseVoid,
   GetCalendarParams,
   GetConsumptionsParams,
   GetCurrentStatusParams,
@@ -27,6 +30,21 @@ import type {
   IssueShareLinkParams,
   SecondParameter,
 } from '@/features/report/apis/dto';
+
+/**
+ * 사용자가 해당 리포트 화면을 실제로 봤을 때 호출한다. 상세 조회 API와는 별개이며, 이미 열람 처리된 리포트는 그대로 둔다.
+ * @summary 리포트 열람 처리
+ */
+export const markAsViewed = (
+  reportId: number,
+  options?: SecondParameter<typeof apiClient>,
+  signal?: AbortSignal
+) => {
+  return apiClient<ApiResponseVoid>(
+    { url: `/v1/reports/${reportId}/view`, method: 'POST', signal },
+    options
+  );
+};
 
 /**
  * 연월(yyyy-MM) 기준 본인 리포트의 취향카드 공유 토큰을 발급한다. 이미 발급된 적이 있으면 기존 토큰을 그대로 반환한다.
@@ -177,6 +195,17 @@ export const getCurrentStatus = (
 };
 
 /**
+ * 지난달 리포트 정보(없으면 null)와, 생성된 리포트가 있는 가장 최근 연월(없으면 null)을 조회한다.
+ * @summary 월간 리포트 배너 조회
+ */
+export const getBanner = (options?: SecondParameter<typeof apiClient>, signal?: AbortSignal) => {
+  return apiClient<ApiResponseReportBannerResponse>(
+    { url: `/v1/reports/banner`, method: 'GET', signal },
+    options
+  );
+};
+
+/**
  * 방문 횟수 내림차순으로 장소 랭킹을 커서 기반으로 조회합니다. period [이번달/전체누적]  category로 필터링 가능 (생략시 전체 카테고리). nextCursorVisitCount/nextCursorPlaceId/nextCursorRank를 다음 요청에 그대로 넣어 보내면 됩니다.
  * @summary 자주 소비한 곳 랭킹 무한스크롤 조회
  */
@@ -187,6 +216,20 @@ export const getFrequentPlaces = (
 ) => {
   return apiClient<ApiResponseFrequentPlaceResponse>(
     { url: `/v1/consumptions/places/rank`, method: 'GET', params, signal },
+    options
+  );
+};
+
+/**
+ * 로그인한 사용자의 소비일을 한국 시간(Asia/Seoul) 기준 오늘과 비교합니다. 오늘 소비한 기록과 삭제된 기록은 제외하며, 조건에 맞는 기록이 없으면 false를 반환합니다.
+ * @summary 과거 소비기록 보유 여부 조회
+ */
+export const getPastRecordsStatus = (
+  options?: SecondParameter<typeof apiClient>,
+  signal?: AbortSignal
+) => {
+  return apiClient<ApiResponsePastRecordsResponse>(
+    { url: `/v1/consumptions/has-past-records`, method: 'GET', signal },
     options
   );
 };

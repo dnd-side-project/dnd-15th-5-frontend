@@ -44,6 +44,14 @@ export const getGetCurrentStatusQueryKey = (params?: GetCurrentStatusParams) => 
   return [`/v1/reports/current`, ...(params ? [params] : [])] as const;
 };
 
+export const getGetBannerQueryKey = () => {
+  return [`/v1/reports/banner`] as const;
+};
+
 export const getGetFrequentPlacesQueryKey = (params?: GetFrequentPlacesParams) => {
   return [`/v1/consumptions/places/rank`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetPastRecordsStatusQueryKey = () => {
+  return [`/v1/consumptions/has-past-records`] as const;
 };

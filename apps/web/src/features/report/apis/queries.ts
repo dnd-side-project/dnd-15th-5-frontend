@@ -34,24 +34,28 @@ import type {
 } from '@/features/report/apis/dto';
 
 import {
+  getBanner,
   getCalendar,
   getCategoryDistribution,
   getConsumptions,
   getCurrentStatus,
   getFrequentPlaces,
   getMonthlyReport,
+  getPastRecordsStatus,
   getSharedPersonaCard,
   getStickerBoard,
   getSummaryHighlight,
 } from '@/features/report/apis/clients';
 
 import {
+  getGetBannerQueryKey,
   getGetCalendarQueryKey,
   getGetCategoryDistributionQueryKey,
   getGetConsumptionsQueryKey,
   getGetCurrentStatusQueryKey,
   getGetFrequentPlacesQueryKey,
   getGetMonthlyReportQueryKey,
+  getGetPastRecordsStatusQueryKey,
   getGetSharedPersonaCardQueryKey,
   getGetStickerBoardQueryKey,
   getGetSummaryHighlightQueryKey,
@@ -1719,6 +1723,185 @@ export function useGetCurrentStatusSuspense<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const getGetBannerQueryOptions = <
+  TData = Awaited<ReturnType<typeof getBanner>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getBanner>>, TError, TData>>;
+  request?: SecondParameter<typeof apiClient>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetBannerQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getBanner>>> = ({ signal }) =>
+    getBanner(requestOptions, signal);
+
+  return { queryFn, ...queryOptions, queryKey } as UseQueryOptions<
+    Awaited<ReturnType<typeof getBanner>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetBannerQueryResult = NonNullable<Awaited<ReturnType<typeof getBanner>>>;
+
+export type GetBannerQueryError = ErrorType<unknown>;
+
+export function useGetBanner<
+  TData = Awaited<ReturnType<typeof getBanner>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getBanner>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBanner>>,
+          TError,
+          Awaited<ReturnType<typeof getBanner>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiClient>;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+export function useGetBanner<
+  TData = Awaited<ReturnType<typeof getBanner>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getBanner>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBanner>>,
+          TError,
+          Awaited<ReturnType<typeof getBanner>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiClient>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+export function useGetBanner<
+  TData = Awaited<ReturnType<typeof getBanner>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getBanner>>, TError, TData>>;
+    request?: SecondParameter<typeof apiClient>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+/**
+ * @summary 월간 리포트 배너 조회
+ */
+
+export function useGetBanner<
+  TData = Awaited<ReturnType<typeof getBanner>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getBanner>>, TError, TData>>;
+    request?: SecondParameter<typeof apiClient>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetBannerQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetBannerSuspenseQueryOptions = <
+  TData = Awaited<ReturnType<typeof getBanner>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getBanner>>, TError, TData>>;
+  request?: SecondParameter<typeof apiClient>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetBannerQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getBanner>>> = ({ signal }) =>
+    getBanner(requestOptions, signal);
+
+  return { queryFn, ...queryOptions, queryKey } as UseSuspenseQueryOptions<
+    Awaited<ReturnType<typeof getBanner>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetBannerSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof getBanner>>>;
+
+export type GetBannerSuspenseQueryError = ErrorType<unknown>;
+
+export function useGetBannerSuspense<
+  TData = Awaited<ReturnType<typeof getBanner>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getBanner>>, TError, TData>>;
+    request?: SecondParameter<typeof apiClient>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+export function useGetBannerSuspense<
+  TData = Awaited<ReturnType<typeof getBanner>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getBanner>>, TError, TData>>;
+    request?: SecondParameter<typeof apiClient>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+export function useGetBannerSuspense<
+  TData = Awaited<ReturnType<typeof getBanner>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getBanner>>, TError, TData>>;
+    request?: SecondParameter<typeof apiClient>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+/**
+ * @summary 월간 리포트 배너 조회
+ */
+
+export function useGetBannerSuspense<
+  TData = Awaited<ReturnType<typeof getBanner>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getBanner>>, TError, TData>>;
+    request?: SecondParameter<typeof apiClient>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetBannerSuspenseQueryOptions(options);
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export const getGetFrequentPlacesQueryOptions = <
   TData = Awaited<ReturnType<typeof getFrequentPlaces>>,
   TError = ErrorType<unknown>,
@@ -1917,6 +2100,207 @@ export function useGetFrequentPlacesSuspense<
   queryClient?: QueryClient
 ): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getGetFrequentPlacesSuspenseQueryOptions(params, options);
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetPastRecordsStatusQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPastRecordsStatus>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPastRecordsStatus>>, TError, TData>>;
+  request?: SecondParameter<typeof apiClient>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetPastRecordsStatusQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPastRecordsStatus>>> = ({ signal }) =>
+    getPastRecordsStatus(requestOptions, signal);
+
+  return { queryFn, ...queryOptions, queryKey } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPastRecordsStatus>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetPastRecordsStatusQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPastRecordsStatus>>
+>;
+
+export type GetPastRecordsStatusQueryError = ErrorType<unknown>;
+
+export function useGetPastRecordsStatus<
+  TData = Awaited<ReturnType<typeof getPastRecordsStatus>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPastRecordsStatus>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPastRecordsStatus>>,
+          TError,
+          Awaited<ReturnType<typeof getPastRecordsStatus>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiClient>;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+export function useGetPastRecordsStatus<
+  TData = Awaited<ReturnType<typeof getPastRecordsStatus>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPastRecordsStatus>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPastRecordsStatus>>,
+          TError,
+          Awaited<ReturnType<typeof getPastRecordsStatus>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiClient>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+export function useGetPastRecordsStatus<
+  TData = Awaited<ReturnType<typeof getPastRecordsStatus>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPastRecordsStatus>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiClient>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+/**
+ * @summary 과거 소비기록 보유 여부 조회
+ */
+
+export function useGetPastRecordsStatus<
+  TData = Awaited<ReturnType<typeof getPastRecordsStatus>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPastRecordsStatus>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiClient>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetPastRecordsStatusQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetPastRecordsStatusSuspenseQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPastRecordsStatus>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<
+    UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPastRecordsStatus>>, TError, TData>
+  >;
+  request?: SecondParameter<typeof apiClient>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetPastRecordsStatusQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPastRecordsStatus>>> = ({ signal }) =>
+    getPastRecordsStatus(requestOptions, signal);
+
+  return { queryFn, ...queryOptions, queryKey } as UseSuspenseQueryOptions<
+    Awaited<ReturnType<typeof getPastRecordsStatus>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetPastRecordsStatusSuspenseQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPastRecordsStatus>>
+>;
+
+export type GetPastRecordsStatusSuspenseQueryError = ErrorType<unknown>;
+
+export function useGetPastRecordsStatusSuspense<
+  TData = Awaited<ReturnType<typeof getPastRecordsStatus>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPastRecordsStatus>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiClient>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+export function useGetPastRecordsStatusSuspense<
+  TData = Awaited<ReturnType<typeof getPastRecordsStatus>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPastRecordsStatus>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiClient>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+export function useGetPastRecordsStatusSuspense<
+  TData = Awaited<ReturnType<typeof getPastRecordsStatus>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPastRecordsStatus>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiClient>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+/**
+ * @summary 과거 소비기록 보유 여부 조회
+ */
+
+export function useGetPastRecordsStatusSuspense<
+  TData = Awaited<ReturnType<typeof getPastRecordsStatus>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseSuspenseQueryOptions<Awaited<ReturnType<typeof getPastRecordsStatus>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiClient>;
+  },
+  queryClient?: QueryClient
+): UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetPastRecordsStatusSuspenseQueryOptions(options);
 
   const query = useSuspenseQuery(queryOptions, queryClient) as UseSuspenseQueryResult<
     TData,
