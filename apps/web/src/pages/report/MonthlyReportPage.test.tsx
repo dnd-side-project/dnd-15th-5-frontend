@@ -129,16 +129,31 @@ describe('<MonthlyReportPage />', () => {
         ...state,
         isPending,
         hasReportError,
-        report: { month } as NonNullable<typeof state.report>,
+        report: { reportId: 23, month } as NonNullable<typeof state.report>,
       });
       render(
         <MemoryRouter>
           <MonthlyReportPage />
         </MemoryRouter>
       );
-      expect(useRecordMonthlyReportView).toHaveBeenCalledWith(1, shouldMark ? month : undefined);
+      expect(useRecordMonthlyReportView).toHaveBeenCalledWith(shouldMark ? 23 : undefined);
     }
   );
+
+  it('카드 전환 중 상세가 스켈레톤이면 열람 처리하지 않는다', () => {
+    const state = createMonthlyReportState();
+    mockedUseMonthlyReport.mockReturnValue({
+      ...state,
+      isReportContentLoading: true,
+      report: { reportId: 23, month: { year: 2026, month: 5 } } as NonNullable<typeof state.report>,
+    });
+    render(
+      <MemoryRouter>
+        <MonthlyReportPage />
+      </MemoryRouter>
+    );
+    expect(useRecordMonthlyReportView).toHaveBeenCalledWith(undefined);
+  });
 
   it('카드 확정 후 이전 기준 월로 돌아와도 종료된 미리보기 월을 표시하지 않는다', async () => {
     const user = userEvent.setup();

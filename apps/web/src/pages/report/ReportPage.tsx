@@ -1,4 +1,3 @@
-import { useGetMyAccount } from '@/features/my-page';
 import {
   ReportCategoryDistribution,
   createFrequentShopListPath,
@@ -17,8 +16,7 @@ import { BOTTOM_TAB_BAR_HEIGHT_CSS } from '@/shared/layout/bottom-tab-bar';
 import PageHeader from '@/shared/layout/page-header';
 
 export default function ReportPage() {
-  const accountQuery = useGetMyAccount();
-  const banner = useMonthlyReportBanner(accountQuery.data?.data?.userId);
+  const banner = useMonthlyReportBanner();
 
   return (
     <main className="overflow-hidden bg-primary-50 px-4">

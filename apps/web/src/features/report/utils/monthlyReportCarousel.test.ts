@@ -3,6 +3,7 @@ import type { MonthlyReport } from '@/features/report/types';
 import { createMonthlyReportCarouselCards } from './monthlyReportCarousel';
 
 const report: MonthlyReport = {
+  reportId: 23,
   adjacentCards: [
     { isUnavailable: true, month: { month: 5, year: 2026 } },
     { isUnavailable: true, month: { month: 7, year: 2026 } },

@@ -9,6 +9,7 @@ describe('isConsumptionRelatedQuery', () => {
     ['/v1/consumptions/places/101/visits', true],
     ['/v1/recommendations/places/101', false],
     ['/v1/reports/current', true],
+    ['/v1/reports/banner', true],
     ['/v2/reports/summary-highlight', true],
     ['/v2/reports/category-distribution', true],
     ['/v2/reports/calendar', true],

@@ -101,6 +101,7 @@ const createMockMonthlyReport = (
   month: MonthlyReport['month'],
   adjacentCards: MonthlyReport['adjacentCards']
 ): MonthlyReport => ({
+  reportId: month.year * 100 + month.month,
   adjacentCards,
   categories: [],
   districts: [],

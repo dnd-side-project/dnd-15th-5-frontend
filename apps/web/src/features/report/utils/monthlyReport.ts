@@ -124,6 +124,7 @@ export const mapMonthlyReportResponse = (
   const personaCopy = REPORT_PERSONA_COPY[personaVariant];
 
   return {
+    reportId: response.reportId,
     adjacentCards,
     month: reportMonth,
     persona: {

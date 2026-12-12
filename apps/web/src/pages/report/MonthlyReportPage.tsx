@@ -65,8 +65,7 @@ export default function MonthlyReportPage() {
     selectedMonth,
   } = useMonthlyReport();
   useRecordMonthlyReportView(
-    accountQuery.data?.data?.userId,
-    !isPending && !hasReportError ? report?.month : undefined
+    !isPending && !isReportContentLoading && !hasReportError ? report?.reportId : undefined
   );
   const nickname = accountQuery.data?.data?.nickname?.trim() || '찹찹 사용자';
   const { isKakaoShareReady, isPreparingKakaoShare, isSharing, shareToKakao } = useKakaoReportShare(

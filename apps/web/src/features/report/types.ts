@@ -73,6 +73,7 @@ export type MonthlyReportWeekdaySpending = {
 
 /** 생성된 월간 리포트의 전체 화면 데이터입니다. */
 export type MonthlyReport = {
+  reportId: number;
   adjacentCards: readonly MonthlyReportAdjacentCard[];
   categories: readonly MonthlyReportCategory[];
   districts: readonly MonthlyReportDistrict[];

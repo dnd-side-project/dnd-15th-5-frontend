@@ -26,6 +26,7 @@ describe('mapMonthlyReportResponse', () => {
         { month: 7, year: 2026 }
       )
     );
+    expect(report.reportId).toBe(7);
     expect(report.categories).toEqual([
       { category: '쇼핑', percentage: 70 },
       { category: '기타', percentage: 30 },

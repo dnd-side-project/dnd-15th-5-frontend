@@ -28,4 +28,4 @@ export {
   updateFrequentShopPeriodSearchParams,
 } from './utils/frequentShopNavigation';
 export { useMonthlyReportBanner } from './apis/hooks/useMonthlyReportBanner';
-export { useRecordMonthlyReportView } from './hooks/useRecordMonthlyReportView';
+export { useRecordMonthlyReportView } from './apis/hooks/useRecordMonthlyReportView';

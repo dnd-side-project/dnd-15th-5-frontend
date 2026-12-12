@@ -1,36 +1,28 @@
 import { useEffect, useState } from 'react';
 
-import { useGetMonthlyReport } from '@/features/report/apis/queries';
+import { useGetBanner } from '@/features/report/apis/queries';
 import {
-  getMonthlyReportViewKey,
-  useMonthlyReportViewStore,
-} from '@/features/report/stores/monthlyReportViewStore';
-import {
-  getMonthlyReportBannerPlacement,
   getNextMonthlyReportBannerUpdate,
+  mapMonthlyReportBanner,
 } from '@/features/report/utils/monthlyReportBanner';
-import { ROUTE_PATHS } from '@/shared/constants/routePaths';
-import { YEAR_MONTH_SEARCH_PARAM } from '@/shared/constants/searchParams';
-import { addMonth, formatYearMonth, getCurrentMonth } from '@/shared/utils/yearMonth';
 
-/** 지난달 리포트의 생성 여부를 확인하고 배너 위치와 링크를 반환합니다. */
-export const useMonthlyReportBanner = (userId: number | undefined) => {
+/** 배너 전용 API의 생성 시각·열람 여부와 이전 리포트 유무를 화면에 반영합니다. */
+export const useMonthlyReportBanner = () => {
   const [now, setNow] = useState(() => new Date());
-  const month = addMonth(getCurrentMonth(now), -1);
-  const yearMonth = formatYearMonth(month);
-  const hasViewed = useMonthlyReportViewStore(
-    (state) =>
-      userId !== undefined &&
-      Boolean(state.viewedReports[getMonthlyReportViewKey(userId, yearMonth)])
-  );
-  const { data, isError } = useGetMonthlyReport(
-    { yearMonth },
-    { query: { enabled: userId !== undefined, staleTime: 60 * 1000 } }
-  );
+  const { data, refetch } = useGetBanner({
+    query: { staleTime: 60 * 1000, refetchOnWindowFocus: true },
+  });
+  const generatedAt = data?.data?.previousMonthReport?.generatedAt;
 
   useEffect(() => {
     const update = () => setNow(new Date());
-    const timeout = window.setTimeout(update, getNextMonthlyReportBannerUpdate(now));
+    const timeout = window.setTimeout(
+      () => {
+        update();
+        void refetch();
+      },
+      getNextMonthlyReportBannerUpdate(generatedAt, now)
+    );
     window.addEventListener('focus', update);
     document.addEventListener('visibilitychange', update);
     return () => {
@@ -38,12 +30,7 @@ export const useMonthlyReportBanner = (userId: number | undefined) => {
       window.removeEventListener('focus', update);
       document.removeEventListener('visibilitychange', update);
     };
-  }, [now]);
+  }, [generatedAt, now, refetch]);
 
-  if (userId === undefined || data?.data?.reportId == null || (isError && !data)) return undefined;
-  return {
-    monthLabel: `${month.month}월`,
-    placement: getMonthlyReportBannerPlacement(month, hasViewed, now),
-    to: `${ROUTE_PATHS.monthlyReport}?${YEAR_MONTH_SEARCH_PARAM}=${yearMonth}`,
-  };
+  return mapMonthlyReportBanner(data?.data, now);
 };

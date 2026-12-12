@@ -9,6 +9,7 @@ export const isConsumptionRelatedQuery = ({ queryKey }: QueryWithKey) => {
   return (
     typeof key === 'string' &&
     (key.startsWith('/v1/consumptions') ||
+      key === '/v1/reports/banner' ||
       key === '/v1/reports/current' ||
       key === '/v2/reports/summary-highlight' ||
       key === '/v2/reports/category-distribution' ||
