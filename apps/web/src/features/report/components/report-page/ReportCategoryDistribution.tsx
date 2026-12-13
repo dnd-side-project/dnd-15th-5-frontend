@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 
-import { useGetCategoryDistribution } from '@/features/report/apis/queries';
+import { useReportCategoryDistributionQuery } from '@/features/report/apis/hooks/useReportCategoryDistributionQuery';
 import { REPORT_CATEGORY_COLOR_CLASS_NAMES } from '@/features/report/constants';
 import { ChevronUpIcon } from '@/shared/assets/icons';
 import { cn } from '@/shared/lib/cn';
@@ -11,12 +11,8 @@ import type { SpendingCategory } from '@chapchap/shared/common/types';
 
 /** 최근 한 달의 실제 카테고리 비율과 방문 횟수를 표시합니다. */
 export default function ReportCategoryDistribution() {
-  const { data, isPending, isError, refetch } = useGetCategoryDistribution();
-  const categories = (data?.data?.categories ?? []).map((item) => ({
-    name: item.category || '기타',
-    percentage: item.percentage ?? 0,
-    count: item.count ?? 0,
-  }));
+  const { data, isPending, isError, refetch } = useReportCategoryDistributionQuery();
+  const categories = data ?? [];
   const detailsId = useId();
   const [isExpanded, setIsExpanded] = useState(false);
   const visibleCategories = isExpanded ? categories : categories.slice(0, 4);

@@ -1,21 +1,14 @@
 import { useParams } from 'react-router-dom';
 
-import { useGetSharedPersonaCard } from '@/features/report/apis/queries';
+import { useSharedPersonaCardQuery } from '@/features/report/apis/hooks/useSharedPersonaCardQuery';
 import ReportPreferenceShareScreen from '@/features/report/components/monthly-report/report-preference-card/ReportPreferenceShareScreen';
-import { mapSharedPersonaCard } from '@/features/report/utils/sharedPersona';
 import { Spinner } from '@/shared/ui/spinner';
 import { StateView } from '@/shared/ui/state-view';
 
 /** 공유 토큰으로 로그인 없이 다른 사용자의 월간 취향 카드를 보여줍니다. */
 export default function SharedReportPage() {
   const { shareToken = '' } = useParams();
-  const sharedCardQuery = useGetSharedPersonaCard(shareToken, {
-    query: {
-      enabled: Boolean(shareToken),
-      select: ({ data }) => (data ? mapSharedPersonaCard(data) : undefined),
-      retry: 1,
-    },
-  });
+  const sharedCardQuery = useSharedPersonaCardQuery(shareToken);
 
   if (sharedCardQuery.isPending) {
     return (

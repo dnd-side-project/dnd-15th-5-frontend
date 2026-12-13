@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { useIssueShareLink } from '@/features/report/apis/mutations';
+import { useIssueReportShareToken } from '@/features/report/apis/hooks/useIssueReportShareToken';
 import { captureReportImageBlob, createImageFileList } from '@/features/report/utils/reportImage';
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
 import {
@@ -10,7 +10,6 @@ import {
 } from '@/shared/lib/kakao';
 import type { YearMonth } from '@/shared/types/yearMonth';
 import { useToast } from '@/shared/ui/toast';
-import { formatYearMonth } from '@/shared/utils/yearMonth';
 
 import type { RefObject } from 'react';
 
@@ -39,7 +38,7 @@ export const useKakaoReportShare = ({
   selectedMonth,
 }: UseKakaoReportShareOptions) => {
   const { showToast } = useToast();
-  const { mutateAsync: issueShareLink } = useIssueShareLink();
+  const issueReportShareToken = useIssueReportShareToken();
   const [isSharing, setIsSharing] = useState(false);
   const [isPreparing, setIsPreparing] = useState(false);
   const [preparedShare, setPreparedShare] = useState<PreparedKakaoShare | null>(null);
@@ -57,11 +56,10 @@ export const useKakaoReportShare = ({
       setIsPreparing(true);
       setPreparedShare(null);
 
-      const yearMonth = formatYearMonth({ month: selectedMonthNumber, year: selectedYear });
-      const response = await issueShareLink({ params: { yearMonth } });
-      const shareToken = response.data?.shareToken;
-
-      if (!shareToken) throw new Error('공유 링크를 발급하지 못했습니다');
+      const shareToken = await issueReportShareToken({
+        month: selectedMonthNumber,
+        year: selectedYear,
+      });
 
       const sharePath = ROUTE_PATHS.sharedReport(shareToken);
       const shareUrl = new URL(sharePath, window.location.origin).href;
@@ -117,7 +115,7 @@ export const useKakaoReportShare = ({
   }, [
     captureRef,
     isEnabled,
-    issueShareLink,
+    issueReportShareToken,
     nickname,
     preparationKey,
     selectedMonthNumber,

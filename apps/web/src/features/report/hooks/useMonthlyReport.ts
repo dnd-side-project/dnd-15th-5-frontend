@@ -1,4 +1,3 @@
-import { isAxiosError } from 'axios';
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
@@ -63,9 +62,6 @@ export const useMonthlyReport = () => {
     selectedMonth,
   });
   const selectedCardIndex = reportCards.findIndex((card) => card.id === selectedYearMonth);
-  const hasReportError =
-    monthlyReportQuery.isError &&
-    !(isAxiosError(monthlyReportQuery.error) && monthlyReportQuery.error.response?.status === 404);
 
   useEffect(() => {
     if (requestedYearMonth === selectedYearMonth) return;
@@ -151,7 +147,7 @@ export const useMonthlyReport = () => {
     handleShareSheetOpen,
     hasNewerMonth,
     hasOlderMonth,
-    hasReportError,
+    hasReportError: monthlyReportQuery.hasReportError,
     isCardFlipped,
     isDownloading,
     isMonthPickerOpen,

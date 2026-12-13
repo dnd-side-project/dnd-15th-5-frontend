@@ -24,8 +24,7 @@ jest.mock('@/features/report/apis/hooks/useAdjacentMonthlyReportPrefetch', () =>
 jest.mock('@/features/report/apis/hooks/useMonthlyReportQuery', () => ({
   useMonthlyReportQuery: () => ({
     data: mockMonthlyReportData,
-    error: null,
-    isError: false,
+    hasReportError: false,
     isPending: false,
     refetch: jest.fn(),
   }),
