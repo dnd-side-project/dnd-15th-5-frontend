@@ -6,7 +6,7 @@ export default function ReportSectionFeedback({
   isError,
   onRetry,
 }: {
-  isPending: boolean;
+  isPending?: boolean;
   isError: boolean;
   onRetry: () => void;
 }) {

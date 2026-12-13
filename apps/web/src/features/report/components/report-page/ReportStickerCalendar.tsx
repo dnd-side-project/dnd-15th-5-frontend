@@ -9,6 +9,7 @@ import { formatCalendarDate } from '@/features/report/utils/reportCalendar';
 import { ChevronRightIcon } from '@/shared/assets/icons';
 import { cn } from '@/shared/lib/cn';
 import { SegmentedToggle } from '@/shared/ui/segmented-toggle';
+import { Skeleton } from '@/shared/ui/skeleton';
 
 import ReportDailyRecordsSheet from './ReportDailyRecordsSheet';
 import ReportSectionFeedback from './ReportSectionFeedback';
@@ -18,6 +19,7 @@ import type { DayButtonProps, DayProps, WeekProps } from 'react-day-picker';
 const CalendarContext = createContext<{
   cursor: Date;
   days: Map<string, ReportCalendarRecord[]>;
+  isPending: boolean;
   view: 'week' | 'month';
 } | null>(null);
 
@@ -38,7 +40,10 @@ function StickerDayButton({ day, modifiers, children, className, ...props }: Day
             : -1
           : props.tabIndex
       }
-      aria-label={`${props['aria-label']}, 기록 ${records.length}개`}
+      aria-disabled={context.isPending || props['aria-disabled']}
+      aria-label={
+        context.isPending ? props['aria-label'] : `${props['aria-label']}, 기록 ${records.length}개`
+      }
       className={cn(
         className,
         'relative flex h-20 w-full flex-col items-center overflow-hidden rounded-10 border border-transparent py-1 text-caption-01-medium text-neutral-600 outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
@@ -54,7 +59,11 @@ function StickerDayButton({ day, modifiers, children, className, ...props }: Day
       >
         {children}
       </span>
-      {image && <img alt="" className="mt-auto h-12 w-9 object-contain" src={image} />}
+      {context.isPending ? (
+        <Skeleton as="span" className="mt-auto h-12 w-9 max-w-[80%]" />
+      ) : (
+        image && <img alt="" className="mt-auto h-12 w-9 object-contain" src={image} />
+      )}
       {records.length > 1 && (
         <span className="absolute right-0 bottom-0 flex h-4 items-center rounded-tl-10 bg-neutral-600 px-1 py-0.5 text-caption-01-medium text-neutral-00">
           +{records.length - 1}
@@ -129,12 +138,13 @@ export default function ReportStickerCalendar() {
           className="w-18 shrink-0"
         />
       </div>
-      <ReportSectionFeedback
-        isPending={isPending}
-        isError={isError && !days}
-        onRetry={() => void refetch()}
-      />
-      <CalendarContext.Provider value={{ cursor, days: days ?? new Map(), view }}>
+      {isPending && (
+        <span role="status" className="sr-only">
+          달력 기록을 불러오는 중이에요
+        </span>
+      )}
+      <ReportSectionFeedback isError={isError && !days} onRetry={() => void refetch()} />
+      <CalendarContext.Provider value={{ cursor, days: days ?? new Map(), isPending, view }}>
         <DayPicker
           mode="single"
           locale={ko}
@@ -144,12 +154,15 @@ export default function ReportStickerCalendar() {
           disabled={{ after: endMonth }}
           onMonthChange={updateCursor}
           selected={selectedDate}
-          onSelect={setSelectedDate}
+          onSelect={(date) => {
+            if (days) setSelectedDate(date);
+          }}
           onDayClick={(date, _modifiers, event) => {
+            if (!days) return;
             if (event.currentTarget instanceof HTMLButtonElement) {
               sheetTrigger.current = event.currentTarget;
             }
-            if (days) setSheetDate(date);
+            setSheetDate(date);
           }}
           onDayFocus={updateCursor}
           showOutsideDays={view === 'week'}

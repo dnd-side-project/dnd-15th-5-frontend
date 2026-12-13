@@ -16,14 +16,21 @@ jest.mock('@/shared/ui/bottom-sheet', () => ({
 }));
 const mockedGetCalendar = jest.mocked(getCalendar);
 
-it('날짜를 누르면 해당 날짜의 실제 소비 내역을 표시한다', async () => {
+it('로딩 중 날짜 칸을 유지하고 조회가 끝나면 날짜별 소비 내역을 열 수 있다', async () => {
   const user = userEvent.setup();
-  const today = formatCalendarDate(new Date());
-  mockedGetCalendar.mockResolvedValue({
+  const today = new Date();
+  type CalendarResponse = Awaited<ReturnType<typeof getCalendar>>;
+  let resolveCalendar!: (response: CalendarResponse) => void;
+  mockedGetCalendar.mockReturnValue(
+    new Promise<CalendarResponse>((resolve) => {
+      resolveCalendar = resolve;
+    })
+  );
+  const response: CalendarResponse = {
     data: {
       days: [
         {
-          date: today,
+          date: formatCalendarDate(today),
           records: [
             {
               consumptionId: 1,
@@ -43,7 +50,7 @@ it('날짜를 누르면 해당 날짜의 실제 소비 내역을 표시한다', 
         },
       ],
     },
-  });
+  };
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
@@ -52,6 +59,14 @@ it('날짜를 누르면 해당 날짜의 실제 소비 내역을 표시한다', 
       </MemoryRouter>
     </QueryClientProvider>
   );
+  expect(screen.getByText('달력 기록을 불러오는 중이에요')).toHaveClass('sr-only');
+  const todayButton = screen
+    .getAllByRole('button')
+    .find((button) => button.textContent === String(today.getDate()));
+  expect(todayButton).toHaveAttribute('aria-disabled', 'true');
+  expect(screen.queryByRole('button', { name: /기록 0개/ })).not.toBeInTheDocument();
+
+  resolveCalendar(response);
   await user.click(await screen.findByRole('button', { name: /기록 2개/ }));
   expect(screen.getAllByText('새로 연결한 가게')).toHaveLength(2);
   expect(screen.getByText('4회째 방문')).toBeInTheDocument();
