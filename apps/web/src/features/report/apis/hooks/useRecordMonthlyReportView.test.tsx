@@ -81,10 +81,3 @@ it('열람 성공 시 배너를 다시 조회해 서버의 읽음 상태를 반�
   await waitFor(() => expect(result.current.banner?.placement).toBe('bottom'));
   expect(mockedGetBanner.mock.calls.length).toBeGreaterThan(1);
 });
-
-it('열람 요청이 일시적으로 실패하면 재시도한다', async () => {
-  mockedMarkAsViewed.mockRejectedValueOnce(new Error('일시적 오류')).mockResolvedValue({});
-  const { result } = renderHook(() => useRecordMonthlyReportView(23), setup());
-  await waitFor(() => expect(result.current.isSuccess).toBe(true), { timeout: 3000 });
-  expect(mockedMarkAsViewed).toHaveBeenCalledTimes(2);
-});

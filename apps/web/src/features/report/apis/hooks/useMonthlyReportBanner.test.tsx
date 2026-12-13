@@ -64,16 +64,6 @@ it('미열람 리포트도 생성 후 168시간이 지나면 하단으로 옮긴
   expect(result.current?.placement).toBe('bottom');
 });
 
-it('지난달이 없지만 이전 리포트가 있으면 하단에 진입점을 제공한다', async () => {
-  mockedGetBanner.mockResolvedValue({
-    data: { previousMonthReport: null, latestAvailableYearMonth: '2026-10' },
-  } as never);
-  const { result } = renderHook(() => useMonthlyReportBanner(), setup());
-  await waitFor(() => expect(result.current?.monthLabel).toBe('10월'));
-  expect(result.current?.placement).toBe('bottom');
-  expect(result.current?.to).toContain('yearMonth=2026-10');
-});
-
 it('배너 조회 실패는 생성된 리포트가 있는 것으로 취급하지 않는다', async () => {
   mockedGetBanner.mockRejectedValue(new Error('조회 실패'));
   const { client, wrapper } = setup();

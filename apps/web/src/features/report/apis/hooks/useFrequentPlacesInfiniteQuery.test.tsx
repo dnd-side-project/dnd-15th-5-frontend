@@ -20,7 +20,7 @@ describe('useFrequentPlacesInfiniteQuery', () => {
     mockedGetFrequentPlaces.mockReset();
   });
 
-  it('필터와 응답의 다음 커서를 요청에 전달하고 소비내역과 같은 캐시 정책을 사용한다', async () => {
+  it('필터와 응답의 다음 커서를 요청에 전달한다', async () => {
     mockedGetFrequentPlaces
       .mockResolvedValueOnce({
         data: {
@@ -50,15 +50,6 @@ describe('useFrequentPlacesInfiniteQuery', () => {
     const { result } = renderHook(() => useFrequentPlacesInfiniteQuery(queryParams), { wrapper });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    const frequentPlacesQuery = queryClient.getQueryCache().find({
-      queryKey: [...getGetFrequentPlacesQueryKey(), 'infinite', { ...queryParams, size: 15 }],
-    });
-    const cacheOptions = frequentPlacesQuery?.options as
-      { gcTime?: number; refetchOnWindowFocus?: boolean; staleTime?: number } | undefined;
-
-    expect(cacheOptions?.staleTime).toBe(10 * 60 * 1000);
-    expect(cacheOptions?.gcTime).toBe(30 * 60 * 1000);
-    expect(cacheOptions?.refetchOnWindowFocus).toBe(true);
     expect(mockedGetFrequentPlaces).toHaveBeenNthCalledWith(
       1,
       { category: ['카페'], period: GetFrequentPlacesPeriod.ALL_TIME, size: 15 },

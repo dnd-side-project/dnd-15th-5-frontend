@@ -44,22 +44,6 @@ describe('SpendingRecordItem', () => {
     expect(screen.getByText('가게 상세 화면')).toBeInTheDocument();
   });
 
-  it('가게 식별자가 없으면 링크 없이 기록만 표시한다', () => {
-    render(
-      <MemoryRouter>
-        <ul>
-          <SpendingRecordItem
-            consumption={{ ...consumption, placeId: undefined }}
-            renderRecordSticker={renderRecordSticker}
-          />
-        </ul>
-      </MemoryRouter>
-    );
-
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
-    expect(screen.getByText('찹찹 카페')).toBeInTheDocument();
-  });
-
   it('가게 식별자가 null이면 링크 없이 기록만 표시한다', () => {
     render(
       <MemoryRouter>

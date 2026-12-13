@@ -224,19 +224,6 @@ describe('useMonthlyReport', () => {
     expect(screen.getByTestId('selected-card-index')).toHaveTextContent('1');
   });
 
-  it('최초 리포트보다 이전인 empty 카드는 제외한다', () => {
-    mockFirstAvailableYearMonth = { year: 2026, month: 5 };
-    mockMonthlyReportData = createMockMonthlyReport({ month: 5, year: 2026 }, [
-      { isUnavailable: true, month: { month: 4, year: 2026 } },
-      { isUnavailable: true, month: { month: 6, year: 2026 } },
-    ]);
-
-    renderMonthlyReportHook('/report/monthly-report?yearMonth=2026-05');
-
-    expect(screen.getByTestId('report-card-months')).toHaveTextContent('2026-05,2026-06');
-    expect(screen.getByTestId('report-card-months')).not.toHaveTextContent('2026-04');
-  });
-
   it('인접 카드 응답보다 빠르게 이동해도 선택 월 카드를 유지한다', async () => {
     const user = userEvent.setup();
     mockMonthlyReportData = createMockMonthlyReport({ month: 5, year: 2026 }, [

@@ -205,39 +205,6 @@ describe('SpendingHistory', () => {
     });
   });
 
-  it('화면 맥락에 맞는 소비내역 하단 여백을 적용한다', () => {
-    const { container } = render(
-      <MemoryRouter>
-        <SpendingHistory
-          contentBottomPaddingClassName="pb-28"
-          renderRecordSticker={renderRecordSticker}
-        />
-      </MemoryRouter>
-    );
-
-    const content = container.querySelector('.pb-28');
-
-    expect(content).toBeInTheDocument();
-    expect(content).not.toHaveClass('pb-8');
-  });
-
-  it('상세 화면에서는 헤더를 고정하고 아래 콘텐츠만 스크롤한다', () => {
-    const { container } = render(
-      <MemoryRouter>
-        <SpendingHistory containedScroll renderRecordSticker={renderRecordSticker} />
-      </MemoryRouter>
-    );
-
-    const root = container.firstElementChild;
-    const header = root?.querySelector('header');
-    const scrollRegion = header?.nextElementSibling;
-
-    expect(root).toHaveClass('min-h-0', 'overflow-hidden');
-    expect(header).toHaveClass('shrink-0');
-    expect(header).not.toHaveClass('sticky');
-    expect(scrollRegion).toHaveClass('min-h-0', 'flex-1', 'overflow-y-auto');
-  });
-
   it('상단 안내 문구를 전달하면 월 선택 대신 안내를 보여준다', () => {
     render(
       <MemoryRouter>

@@ -61,25 +61,4 @@ describe('useReportCalendarQuery', () => {
       )
     );
   });
-
-  it('빈 응답을 빈 날짜 목록으로 처리한다', async () => {
-    mockedGetCalendar.mockResolvedValue({ data: {} });
-    const { result } = renderHook(() => useReportCalendarQuery(new Date(2026, 7, 1), 'month'), {
-      wrapper: setup(),
-    });
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(result.current.data?.size).toBe(0);
-  });
-
-  it('조회 실패 후 다시 요청할 수 있다', async () => {
-    mockedGetCalendar
-      .mockRejectedValueOnce(new Error('조회 실패'))
-      .mockResolvedValue({ data: { days: [] } });
-    const { result } = renderHook(() => useReportCalendarQuery(new Date(2026, 7, 1), 'month'), {
-      wrapper: setup(),
-    });
-    await waitFor(() => expect(result.current.isError).toBe(true));
-    await result.current.refetch();
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-  });
 });

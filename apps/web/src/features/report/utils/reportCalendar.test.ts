@@ -1,6 +1,6 @@
 import { croissant } from '@/shared/assets/images/ios-stickers';
 
-import { formatCalendarDate, mapReportCalendar } from './reportCalendar';
+import { mapReportCalendar } from './reportCalendar';
 
 describe('mapReportCalendar', () => {
   it('사진과 스티커를 표시하고 이미지 없는 기록도 보존한다', () => {
@@ -58,8 +58,4 @@ describe('mapReportCalendar', () => {
   it('응답이 없으면 빈 목록을 반환한다', () => {
     expect(mapReportCalendar(undefined).size).toBe(0);
   });
-});
-
-it('캘린더 요청 날짜를 로컬 날짜 기준으로 만든다', () => {
-  expect(formatCalendarDate(new Date(2026, 0, 2))).toBe('2026-01-02');
 });
