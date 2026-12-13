@@ -47,6 +47,7 @@ jest.mock('@/features/report', () => ({
       </button>
     </>
   ),
+  ReportPreferenceSectionSkeleton: () => <div>취향 카드 스켈레톤</div>,
   ReportShareSheet: () => null,
   ReportTopShops: () => null,
   WeekdaySpendingChart: () => null,
@@ -114,6 +115,31 @@ describe('<MonthlyReportPage />', () => {
     mockSelectMonth.mockImplementation((month: YearMonth) => {
       mockSelectedMonth = month;
     });
+  });
+
+  it('첫 조회에 카드 데이터가 없으면 스켈레톤을 표시하고 조회 후 카드로 교체한다', () => {
+    mockedUseMonthlyReport.mockReturnValue({
+      ...createMonthlyReportState(),
+      isPending: true,
+      isReportContentLoading: true,
+      reportCards: [],
+    });
+    const page = (
+      <MemoryRouter>
+        <MonthlyReportPage />
+      </MemoryRouter>
+    );
+    const view = render(page);
+    expect(screen.getByText('취향 카드 스켈레톤')).toBeInTheDocument();
+
+    mockedUseMonthlyReport.mockImplementation(createMonthlyReportState);
+    view.rerender(
+      <MemoryRouter>
+        <MonthlyReportPage />
+      </MemoryRouter>
+    );
+    expect(screen.queryByText('취향 카드 스켈레톤')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '6월 미리보기' })).toBeInTheDocument();
   });
 
   it.each([

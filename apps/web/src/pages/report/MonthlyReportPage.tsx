@@ -10,6 +10,7 @@ import {
   ReportActivitySummary,
   ReportMyPlace,
   ReportPreferenceSection,
+  ReportPreferenceSectionSkeleton,
   ReportShareSheet,
   ReportTopShops,
   WeekdaySpendingChart,
@@ -149,7 +150,7 @@ export default function MonthlyReportPage() {
       )}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-147.25 bg-monthly-report-hero" />
 
-      <div className={`relative pt-4 ${isPending && !report ? 'min-h-147.25' : ''}`}>
+      <div className="relative pt-4">
         <MonthlyReportHeader
           hasNewerMonth={hasNewerMonth}
           hasOlderMonth={hasOlderMonth}
@@ -163,6 +164,7 @@ export default function MonthlyReportPage() {
           selectableMonths={selectableMonths}
           selectedMonth={displayedMonth}
         />
+        {isPending && reportCards.length === 0 && <ReportPreferenceSectionSkeleton />}
         {reportCards.length > 0 && (
           <ReportPreferenceSection
             cards={reportCards}

@@ -6,6 +6,7 @@ export { default as MonthlyReportDetailsSkeleton } from './components/monthly-re
 export { default as MonthlyReportUnavailableCard } from './components/monthly-report/MonthlyReportUnavailableCard';
 export { default as ReportActivitySummary } from './components/monthly-report/ReportActivitySummary';
 export { default as ReportPreferenceSection } from './components/monthly-report/ReportPreferenceSection';
+export { default as ReportPreferenceSectionSkeleton } from './components/monthly-report/ReportPreferenceSectionSkeleton';
 export type { ReportPreferenceSectionNavigation } from './components/monthly-report/ReportPreferenceSection';
 export { default as ReportShareSheet } from './components/monthly-report/ReportShareSheet';
 export { default as ReportTopShops } from './components/monthly-report/ReportTopShops';

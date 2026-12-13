@@ -30,7 +30,13 @@ it('방문 기록 요약에 서버가 선정한 카피를 표시한다', async (
     },
   });
   renderSection(<ReportSummaryHighlight />);
+  expect(screen.getByRole('status')).toHaveTextContent('방문 기록 요약을 불러오는 중이에요');
+  const summaryImage = screen.getByRole('region', { name: '방문 기록 요약' }).querySelector('img');
+  expect(summaryImage).toBeInTheDocument();
   expect(await screen.findByText('새로운 가게를 탐험하고 있어요')).toBeInTheDocument();
+  expect(screen.getByRole('region', { name: '방문 기록 요약' }).querySelector('img')).toBe(
+    summaryImage
+  );
   expect(screen.getByText('이번 달 새 가게 8곳에 방문했어요')).toBeInTheDocument();
 });
 
@@ -58,6 +64,8 @@ it('서버의 카테고리 비율과 횟수를 보여주고 나머지 카테고�
     },
   });
   renderSection(<ReportCategoryDistribution />);
+  expect(screen.getByRole('status')).toHaveTextContent('카테고리 분포도를 불러오는 중이에요');
+  expect(screen.queryByText('아직 기록이 없어요')).not.toBeInTheDocument();
   expect(await screen.findByText('카페 50%')).toBeInTheDocument();
   expect(screen.getByText('10회')).toBeInTheDocument();
   expect(screen.queryByText('기타 5%')).not.toBeInTheDocument();
