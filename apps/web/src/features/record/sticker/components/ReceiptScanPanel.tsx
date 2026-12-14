@@ -23,10 +23,15 @@ export default function ReceiptScanPanel({
             aria-hidden="true"
             className="size-4 shrink-0 [&_circle]:fill-primary-500 [&_path]:stroke-neutral-00"
           />
-          <p role="status" className="flex-1 text-body-02-regular text-neutral-600">
+          <p
+            data-analytics-public=""
+            role="status"
+            className="flex-1 text-body-02-regular text-neutral-600"
+          >
             영수증을 인식해 정보를 가져왔어요
           </p>
           <button
+            data-analytics-public=""
             type="button"
             onClick={onScanReceipt}
             disabled={isOpeningReceipt}
@@ -38,6 +43,7 @@ export default function ReceiptScanPanel({
         </div>
       ) : (
         <button
+          data-analytics-public=""
           type="button"
           onClick={onScanReceipt}
           disabled={isOpeningReceipt}

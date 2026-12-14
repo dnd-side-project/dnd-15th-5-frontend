@@ -1,5 +1,7 @@
 import type { FrequentShopPeriod } from '@/features/report/types';
 import { CheckIcon } from '@/shared/assets/icons';
+import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { PickerSheet } from '@/shared/ui/picker-sheet';
 
 type PeriodFilterSheetProps = {
@@ -21,6 +23,7 @@ export default function PeriodFilterSheet({
   onSelect,
   selectedPeriod,
 }: PeriodFilterSheetProps) {
+  useAnalyticsScreen(ANALYTICS_SCREEN_NAMES.reportPeriodFilter);
   return (
     <PickerSheet
       ariaLabelledBy="period-filter-title"
@@ -31,10 +34,14 @@ export default function PeriodFilterSheet({
       snapPoint="medium"
       snapPoints={PERIOD_FILTER_SNAP_POINTS}
     >
-      <h2 id="period-filter-title" className="px-2 pt-1 pb-3 text-title-01-bold text-neutral-900">
+      <h2
+        data-analytics-public=""
+        id="period-filter-title"
+        className="px-2 pt-1 pb-3 text-title-01-bold text-neutral-900"
+      >
         기간
       </h2>
-      <ul>
+      <ul data-analytics-public="">
         {PERIOD_OPTIONS.map(({ label, value }) => {
           const isSelected = value === selectedPeriod;
 

@@ -1,3 +1,4 @@
+import { getAnalyticsErrorType } from '@chapchap/shared/analytics';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 
@@ -12,8 +13,13 @@ import {
   type StickerRecordMediaId,
   validateStickerRecordDraft,
 } from '@/features/record/utils/createStickerConsumptionRequest';
+import {
+  getRecordAnalyticsSessionId,
+  recordAnalytics,
+} from '@/shared/lib/analytics/record/recordAnalytics';
 
 type UseStickerRecordSubmissionParams = {
+  trackCreation?: boolean;
   save: (request: ConsumptionSaveRequest) => Promise<unknown>;
   errorMessage: string;
   onSuccess?: () => void;
@@ -22,6 +28,7 @@ type UseStickerRecordSubmissionParams = {
 /** 생성·수정 폼의 검증, 미디어 준비, 중복 제출 방지와 요청 수명을 함께 관리합니다. */
 export const useStickerRecordSubmission = ({
   save,
+  trackCreation = false,
   errorMessage,
   onSuccess,
 }: UseStickerRecordSubmissionParams) => {
@@ -49,6 +56,8 @@ export const useStickerRecordSubmission = ({
     isPendingRef.current = true;
     setIsSubmitting(true);
     setSubmitError('');
+    const analyticsSessionId = trackCreation ? getRecordAnalyticsSessionId() : null;
+    let analyticsFailureStage: 'validation' | 'upload' | 'unknown' = 'validation';
     const controller = new AbortController();
     controllerRef.current = controller;
 
@@ -63,6 +72,7 @@ export const useStickerRecordSubmission = ({
       ) {
         mediaId = cached.mediaId;
       } else {
+        analyticsFailureStage = 'upload';
         uploaded.current = null;
         const resolved = await resolveStickerRecordMediaId(media, controller.signal, queryClient);
         controller.signal.throwIfAborted();
@@ -71,10 +81,17 @@ export const useStickerRecordSubmission = ({
           uploaded.current = { image: media.image, mediaId, expiresAt: resolved.expiresAt };
         }
       }
-      await save(createStickerConsumptionRequest(draft, mediaId));
+      const request = createStickerConsumptionRequest(draft, mediaId);
+      analyticsFailureStage = 'unknown';
+      await save(request);
       uploaded.current = null;
       if (isMountedRef.current) onSuccess?.();
     } catch (error) {
+      if (!controller.signal.aborted && analyticsSessionId)
+        recordAnalytics(
+          { operation: 'failed', errorType: getAnalyticsErrorType(error, analyticsFailureStage) },
+          analyticsSessionId
+        );
       if (isMountedRef.current && !controller.signal.aborted) {
         const serverMessage = (error as { response?: { data?: { message?: unknown } } } | null)
           ?.response?.data?.message;

@@ -7,6 +7,7 @@ import type { ReactNode, RefObject } from 'react';
 type DialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Replay에 공개되는 서비스 고정 문구입니다. 사용자 콘텐츠는 children에 따로 전달합니다. */
   title: string;
   description?: string;
   children?: ReactNode;
@@ -68,16 +69,26 @@ export function Dialog({
               popupClassName
             )}
           >
-            <BaseDialog.Title className="text-center text-title-01-bold text-neutral-700">
+            <BaseDialog.Title
+              data-analytics-public=""
+              className="text-center text-title-01-bold text-neutral-700"
+            >
               {title}
             </BaseDialog.Title>
             {description && (
-              <BaseDialog.Description className="mt-2 text-center text-body-01-regular text-neutral-500">
+              <BaseDialog.Description
+                data-analytics-public=""
+                className="mt-2 text-center text-body-01-regular text-neutral-500"
+              >
                 {description}
               </BaseDialog.Description>
             )}
             {children}
-            {actions && <div className={cn('mt-8 flex gap-3', actionsClassName)}>{actions}</div>}
+            {actions && (
+              <div data-analytics-public="" className={cn('mt-8 flex gap-3', actionsClassName)}>
+                {actions}
+              </div>
+            )}
           </BaseDialog.Popup>
         </BaseDialog.Viewport>
       </BaseDialog.Portal>

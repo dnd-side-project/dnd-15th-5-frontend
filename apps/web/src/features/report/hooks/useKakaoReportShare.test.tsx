@@ -83,8 +83,10 @@ describe('useKakaoReportShare', () => {
         imageWidth: 540,
         imageHeight: 750,
         link: {
-          mobileWebUrl: 'http://localhost/share/share-token',
-          webUrl: 'http://localhost/share/share-token',
+          mobileWebUrl:
+            'http://localhost/share/share-token?utm_source=kakao&utm_medium=share&utm_campaign=kakao_taste_card',
+          webUrl:
+            'http://localhost/share/share-token?utm_source=kakao&utm_medium=share&utm_campaign=kakao_taste_card',
         },
       },
       buttonTitle: '취향 카드 보기',

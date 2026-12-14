@@ -7,6 +7,7 @@ import {
   getRefreshToken,
   setRefreshToken,
   startSocialLogin,
+  startAccountWithdrawal,
 } from '@/native/auth';
 import { getCurrentPosition } from '@/native/location';
 import { clearPushNotifications, getPushToken } from '@/native/notifications';
@@ -45,6 +46,7 @@ export const BRIDGE_HANDLERS: BridgeHandlerMap = {
   prepareStickerBackground: () => prepareNativeStickerBackground(),
   removeStickerBackground: (payload) => removeNativeStickerBackground(payload),
   cancelStickerBackground: (payload) => cancelNativeStickerBackground(payload),
+  startAccountWithdrawal: ({ location }) => startAccountWithdrawal(location),
   startSocialLogin: ({ provider, codeChallenge }) => startSocialLogin(provider, codeChallenge),
   getCurrentPosition: () => getCurrentPosition(),
   ping: () => ({

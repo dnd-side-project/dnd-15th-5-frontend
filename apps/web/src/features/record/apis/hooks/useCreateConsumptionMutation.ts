@@ -9,6 +9,10 @@ import {
   VISITED_PLACE_MARKERS_QUERY_PATH,
 } from '@/shared/apis/isConsumptionRelatedQuery';
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
+import {
+  getRecordAnalyticsSessionId,
+  recordAnalytics,
+} from '@/shared/lib/analytics/record/recordAnalytics';
 import { useToast } from '@/shared/ui/toast';
 
 import type { AxiosError } from 'axios';
@@ -28,6 +32,7 @@ export const useCreateConsumptionMutation = () => {
   const queryClient = useQueryClient();
   const { showToast } = useToast();
   const mounted = useRef(false);
+  const analyticsSessionId = useRef<string | null>(null);
   useEffect(() => {
     mounted.current = true;
     return () => {
@@ -37,6 +42,14 @@ export const useCreateConsumptionMutation = () => {
   const mutation = useCreateConsumption({
     mutation: {
       onSuccess: (_response, { data: request }) => {
+        recordAnalytics(
+          {
+            operation: 'completed',
+            method: request.receiptImageId ? 'receipt' : 'manual',
+            stickerType: request.stickerItemId ? 'basic' : 'custom',
+          },
+          analyticsSessionId.current
+        );
         if (!mounted.current) {
           void queryClient.invalidateQueries({ predicate: isConsumptionRelatedQuery });
           return;
@@ -77,7 +90,9 @@ export const useCreateConsumptionMutation = () => {
   });
 
   return {
-    createConsumptionAsync: (request: ConsumptionSaveRequest) =>
-      mutation.mutateAsync({ data: request }),
+    createConsumptionAsync: (request: ConsumptionSaveRequest) => {
+      analyticsSessionId.current = getRecordAnalyticsSessionId();
+      return mutation.mutateAsync({ data: request });
+    },
   };
 };

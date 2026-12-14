@@ -6,12 +6,15 @@ import {
   useOpenVisitedPlaceOnMap,
   useVisitedPlaceStickersQuery,
 } from '@/features/map';
+import { useHomeBottomSheetStore } from '@/features/map/stores/homeBottomSheetStore';
 import { useConsumptionReturnTarget } from '@/features/record/apis/hooks/useConsumptionReturnTarget';
 import ConsumptionRecordActions from '@/features/record/components/ConsumptionRecordActions';
 import ConsumptionSticker from '@/features/record/components/ConsumptionSticker';
 import { ShopDetail } from '@/features/shop';
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
 import { usePrefersReducedMotion } from '@/shared/hooks/usePrefersReducedMotion';
+import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { RouteHistoryContext } from '@/shared/lib/route-history';
 import { BackButton } from '@/shared/ui/back-button';
 import {
@@ -33,11 +36,17 @@ type ShopDetailPageState = {
 
 /** 가게 상세에 기록별 스티커와 수정·삭제 동작을 연결하고 목록 복귀 위치와 지도 포커스를 복원합니다. */
 export default function ShopDetailPage() {
+  useAnalyticsScreen(ANALYTICS_SCREEN_NAMES.placeDetail);
   const navigate = useNavigate();
   const location = useLocation();
   const previousLocation = useContext(RouteHistoryContext);
   const fromMapSheet = (location.state as ShopDetailPageState | null)?.fromMapSheet === true;
   const { shopId } = useParams();
+  const selectedSheet = useHomeBottomSheetStore((state) => state.activeSheet);
+  const mapEntrySource =
+    selectedSheet.type === 'selectedPlace' && selectedSheet.stickerId === shopId
+      ? (selectedSheet.entrySource ?? 'map')
+      : 'map';
   const pageRef = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = usePrefersReducedMotion();
   const placeId = Number(shopId);
@@ -110,6 +119,13 @@ export default function ShopDetailPage() {
         <main ref={pageRef}>
           <ShopDetail
             {...actions}
+            analyticsEntrySource={
+              getConsumptionListReturn(location.state)
+                ? 'history'
+                : previousLocation?.pathname.startsWith('/report')
+                  ? 'report'
+                  : mapEntrySource
+            }
             placeId={placeId}
             recordShop={recordShop}
             {...returnTarget}

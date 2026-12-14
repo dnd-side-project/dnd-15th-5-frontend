@@ -19,7 +19,10 @@ describe('MonthlyStickerSummary', () => {
   it('추가 스티커가 있으면 월별 쌓인 기록 링크를 표시한다', () => {
     renderSummary(2);
 
-    expect(screen.getByRole('link', { name: '추가 스티커 2개 모두 보기' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: '추가 스티커 모두 보기' })).toHaveAccessibleDescription(
+      '2 개'
+    );
+    expect(screen.getByRole('link', { name: '추가 스티커 모두 보기' })).toHaveAttribute(
       'href',
       '/report/monthly-records'
     );

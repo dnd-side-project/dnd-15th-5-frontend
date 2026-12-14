@@ -13,6 +13,7 @@
       "environment": "preview",
       "env": {
         "EXPO_PUBLIC_APP_ENV": "preview",
+        "EXPO_PUBLIC_FIREBASE_ANALYTICS_ENABLED": "false",
         "EXPO_PUBLIC_API_BASE_URL": "https://chapchap.kr/api",
         "EXPO_PUBLIC_WEB_URL": "https://chapchap.kr/"
       }
@@ -20,8 +21,15 @@
     "production": {
       "autoIncrement": true,
       "environment": "production",
+      "ios": {
+        "env": {
+          "EXPO_PUBLIC_FIREBASE_ANALYTICS_ENABLED": "true",
+          "FIREBASE_BUILD_PLATFORM": "ios"
+        }
+      },
       "env": {
         "EXPO_PUBLIC_APP_ENV": "production",
+        "EXPO_PUBLIC_FIREBASE_ANALYTICS_ENABLED": "false",
         "EXPO_PUBLIC_API_BASE_URL": "https://chapchap.kr/api",
         "EXPO_PUBLIC_WEB_URL": "https://chapchap.kr/"
       }

@@ -237,6 +237,7 @@ export function BottomSheet({
               handlePointerDown(event);
             }}
             aria-label="바텀시트 높이 조절"
+            data-analytics-public=""
             className={cn(
               handleClassName,
               'cursor-grab rounded-t-30 outline-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-primary-300 focus-visible:ring-inset'

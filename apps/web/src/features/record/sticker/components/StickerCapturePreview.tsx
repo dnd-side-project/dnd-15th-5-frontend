@@ -51,15 +51,28 @@ export default function StickerCapturePreview({
       />
       <div className="flex min-h-44.5 flex-col justify-end gap-4 px-4 pt-5 pb-[max(32px,env(safe-area-inset-bottom))]">
         {previewError && (
-          <div role="alert" className="text-body-02-regular">
-            <p>{previewError}</p>
-            <button type="button" className="mt-2 underline" onClick={onRetry}>
+          <div
+            data-analytics-public=""
+            data-analytics-private=""
+            role="alert"
+            className="text-body-02-regular"
+          >
+            <p data-analytics-public={previewError === STICKER_LOAD_ERROR ? '' : undefined}>
+              {previewError}
+            </p>
+            <button
+              data-analytics-public=""
+              type="button"
+              className="mt-2 underline"
+              onClick={onRetry}
+            >
               다시 시도
             </button>
           </div>
         )}
         <div className="grid grid-cols-2 gap-3">
           <button
+            data-analytics-public=""
             type="button"
             disabled={isCapturing}
             className="h-13.5 rounded-full bg-neutral-600 text-body-01-semibold leading-6 text-neutral-00"
@@ -68,6 +81,7 @@ export default function StickerCapturePreview({
             {isProcessing ? '취소' : '다시 찍기'}
           </button>
           <button
+            data-analytics-public=""
             type="button"
             disabled={!isStickerLoaded || Boolean(previewError) || isProcessing || isCapturing}
             className="h-13.5 rounded-full bg-primary-500 text-body-01-semibold leading-6 text-neutral-00"

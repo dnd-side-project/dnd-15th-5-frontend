@@ -1,11 +1,14 @@
 import { ProfileImageSelector, useProfileEditor } from '@/features/my-page';
 import PageHeader from '@/shared/layout/page-header';
+import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { Button } from '@/shared/ui/button';
 import { UnsavedChangesDialog } from '@/shared/ui/dialog';
 import { StateView } from '@/shared/ui/state-view';
 
 /** 프로필 수정 페이지입니다. */
 export default function MyProfileEditPage() {
+  useAnalyticsScreen(ANALYTICS_SCREEN_NAMES.profileEdit);
   const {
     account,
     accountQuery,

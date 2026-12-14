@@ -1,4 +1,3 @@
-import { ANALYTICS_EVENTS, createStepAttemptProperties } from '@chapchap/shared/analytics';
 import { CameraView } from 'expo-camera';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -15,16 +14,15 @@ import {
   ReceiptScanLoading,
 } from '@/features/record';
 import { createReceiptScanData } from '@/features/record/utils/createReceiptScanData';
+import {
+  nativeRecordAnalytics,
+  startNativeReceiptAnalytics,
+} from '@/native/analytics/recordAnalytics';
 import { releaseTemporaryImage, trackTemporaryImage } from '@/native/image/temporaryImageFiles';
 import { pickReceiptImageFromLibrary } from '@/native/receipt/pickReceiptImageFromLibrary';
 import { finishReceiptScan, isReceiptScanActive } from '@/native/receipt/scanReceipt';
 import { CloseIcon, GalleryIcon } from '@/shared/assets/icons';
 import { useCameraPinchZoom } from '@/shared/hooks/useCameraPinchZoom';
-import {
-  NATIVE_ANALYTICS_SCREENS,
-  trackNativeAnalyticsEvent,
-  useNativeScreenAnalytics,
-} from '@/shared/lib/analytics';
 import { BackButton } from '@/shared/ui/back-button';
 import { useToast } from '@/shared/ui/toast';
 
@@ -39,6 +37,10 @@ import type { BridgeResult } from '@chapchap/shared/bridge';
  */
 export default function ReceiptCameraScreen() {
   const { scanId = '' } = useLocalSearchParams<{ scanId?: string }>();
+  useEffect(() => {
+    if (!scanId) startNativeReceiptAnalytics();
+    nativeRecordAnalytics({ operation: 'step', step: 'camera' });
+  }, [scanId]);
   const mounted = useRef(false);
   const sourceImageUri = useRef<string | null>(null);
   const isProcessingRef = useRef(false);
@@ -57,12 +59,10 @@ export default function ReceiptCameraScreen() {
       });
     };
   }, [scanId]);
-  useNativeScreenAnalytics(NATIVE_ANALYTICS_SCREENS.receiptScan);
 
   const insets = useSafeAreaInsets();
   const { showToast } = useToast();
   const cameraRef = useRef<CameraView>(null);
-  const attemptCountRef = useRef(0);
   const isScanVisibleRef = useRef(false);
   const [isCameraReady, setIsCameraReady] = useState(false);
   const { zoom, selectedLens, panHandlers, loadLenses } = useCameraPinchZoom(cameraRef);
@@ -98,6 +98,7 @@ export default function ReceiptCameraScreen() {
       router.back();
       return;
     }
+    nativeRecordAnalytics({ operation: 'cancelled' });
     requestWebViewNavigation('/home');
     router.dismissTo('/');
   };
@@ -116,35 +117,14 @@ export default function ReceiptCameraScreen() {
     return true;
   };
 
-  const trackReceiptScanAttempt = (inputMethod: 'camera' | 'photo_library') => {
-    attemptCountRef.current += 1;
-    trackNativeAnalyticsEvent(ANALYTICS_EVENTS.stepAttempted, {
-      step_name: NATIVE_ANALYTICS_SCREENS.receiptScan.screenName,
-      screen_name: NATIVE_ANALYTICS_SCREENS.receiptScan.screenName,
-      screen_path: NATIVE_ANALYTICS_SCREENS.receiptScan.screenPath,
-      input_method: inputMethod,
-      ...createStepAttemptProperties(attemptCountRef.current),
-    });
-  };
-
-  const completeReceiptScan = (
-    receipt: Awaited<ReturnType<typeof processReceiptImage>>,
-    inputMethod: 'camera' | 'photo_library'
-  ) => {
+  const completeReceiptScan = (receipt: Awaited<ReturnType<typeof processReceiptImage>>) => {
     if (!mounted.current) return false;
     if (scanId && !isReceiptScanActive(scanId)) {
       resetProcessing();
       return false;
     }
     const webReceipt = scanId ? createReceiptScanData(receipt) : null;
-    trackNativeAnalyticsEvent(ANALYTICS_EVENTS.stepCompleted, {
-      step_name: NATIVE_ANALYTICS_SCREENS.receiptScan.screenName,
-      screen_name: NATIVE_ANALYTICS_SCREENS.receiptScan.screenName,
-      screen_path: NATIVE_ANALYTICS_SCREENS.receiptScan.screenPath,
-      completion_reason: 'ocr_succeeded',
-      input_method: inputMethod,
-      attempt_number: attemptCountRef.current,
-    });
+
     if (webReceipt) {
       scanResult.current = { status: 'success', receipt: webReceipt };
       router.back();
@@ -155,14 +135,11 @@ export default function ReceiptCameraScreen() {
     }
   };
 
-  const processAndCompleteReceipt = async (
-    image: Parameters<typeof processReceiptImage>[0],
-    inputMethod: 'camera' | 'photo_library'
-  ) => {
+  const processAndCompleteReceipt = async (image: Parameters<typeof processReceiptImage>[0]) => {
     const receipt = await processReceiptImage(image);
     let transferredToConfirm = false;
     try {
-      transferredToConfirm = completeReceiptScan(receipt, inputMethod);
+      transferredToConfirm = completeReceiptScan(receipt);
     } finally {
       if (!transferredToConfirm) releaseTemporaryImage(receipt.uri);
     }
@@ -181,8 +158,6 @@ export default function ReceiptCameraScreen() {
       return;
     }
 
-    trackReceiptScanAttempt('camera');
-
     try {
       // NOTE: 압축은 normalizeReceiptImage가 백엔드 제약에 맞춰 처리하므로 최대 화질로 촬영한다.
       const picture = await cameraRef.current.takePictureAsync();
@@ -190,7 +165,7 @@ export default function ReceiptCameraScreen() {
       trackTemporaryImage(picture.uri);
       if (!mounted.current) return;
       showScanLoading(picture.uri);
-      await processAndCompleteReceipt(picture, 'camera');
+      await processAndCompleteReceipt(picture);
     } catch (error) {
       if (!mounted.current) return;
       // NOTE: 촬영에 실패해도 화면을 유지해 다시 시도할 수 있게 한다.
@@ -222,10 +197,8 @@ export default function ReceiptCameraScreen() {
         resetProcessing();
         return;
       }
-
-      trackReceiptScanAttempt('photo_library');
       showScanLoading(picked.uri);
-      await processAndCompleteReceipt(picked, 'photo_library');
+      await processAndCompleteReceipt(picked);
     } catch (error) {
       if (!mounted.current) return;
       resetProcessing();

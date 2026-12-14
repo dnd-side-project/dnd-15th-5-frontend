@@ -166,6 +166,7 @@ export default function RecommendationPlaceSheet({ placeId }: RecommendationPlac
         />
         {recordState ? (
           <LinkButton
+            data-analytics-public=""
             to={ROUTE_PATHS.record}
             state={recordState}
             size="large"
@@ -174,7 +175,7 @@ export default function RecommendationPlaceSheet({ placeId }: RecommendationPlac
             기록하기
           </LinkButton>
         ) : (
-          <Button disabled size="large" className="w-auto min-w-0 flex-1">
+          <Button data-analytics-public="" disabled size="large" className="w-auto min-w-0 flex-1">
             기록하기
           </Button>
         )}

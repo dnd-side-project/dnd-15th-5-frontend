@@ -16,6 +16,7 @@ export default function MonthlyReportEmptyState({ selectedMonth }: MonthlyReport
 
   return (
     <Button
+      data-analytics-public=""
       className="mt-5 w-fit rounded-08"
       isLoading={isAggregatingMonthlyReport}
       onClick={() => aggregateMonthlyReport()}
