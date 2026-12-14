@@ -19,6 +19,8 @@ import ConsumptionSticker from '@/features/record/components/ConsumptionSticker'
 import { FrequentShopSummary, SpendingHistory } from '@/features/report';
 import { SelectedPlaceSheet } from '@/features/shop';
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
+import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { ProfileAvatar } from '@/shared/ui/profile-avatar';
 import {
   getConsumptionScrollDate,
@@ -28,6 +30,7 @@ import {
 import type { CreatedConsumptionPlace } from '@chapchap/shared/record';
 
 export default function HomePage() {
+  useAnalyticsScreen(ANALYTICS_SCREEN_NAMES.home);
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -40,13 +43,12 @@ export default function HomePage() {
   const stateCreatedPlace = homePageState?.createdPlace;
   const receiptCreatedPlace = parseCreatedConsumptionPlace(searchParams);
   const createdPlace = stateCreatedPlace ?? receiptCreatedPlace;
-  const recordMethod = stateCreatedPlace ? 'manual' : receiptCreatedPlace ? 'receipt' : undefined;
   const handleCreatedConsumptionResult = useCallback(() => {
     navigate(ROUTE_PATHS.home, { replace: true, state: null });
   }, [navigate]);
   const handleFrequentShopSelect = useCallback(
     (placeId: number) => {
-      void openVisitedPlaceOnMap(String(placeId));
+      void openVisitedPlaceOnMap(String(placeId), 'selectedPlaceZoom', 'favorite_list');
     },
     [openVisitedPlaceOnMap]
   );
@@ -65,7 +67,6 @@ export default function HomePage() {
 
   useCreatedConsumptionResult({
     createdPlace,
-    recordMethod,
     onHandled: handleCreatedConsumptionResult,
   });
 

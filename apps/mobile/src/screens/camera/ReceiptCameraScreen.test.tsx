@@ -1,13 +1,15 @@
-import { ANALYTICS_EVENTS } from '@chapchap/shared/analytics';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { router, useFocusEffect } from 'expo-router';
 
 import { requestWebViewNavigation } from '@/bridge/webViewNavigation';
 import { recognizeReceipt } from '@/features/record/apis/clients';
+import {
+  nativeRecordAnalytics,
+  startNativeReceiptAnalytics,
+} from '@/native/analytics/recordAnalytics';
 import { releaseTemporaryImage, trackTemporaryImage } from '@/native/image/temporaryImageFiles';
 import { normalizeReceiptImage } from '@/native/receipt/normalizeReceiptImage';
 import { pickReceiptImageFromLibrary } from '@/native/receipt/pickReceiptImageFromLibrary';
-import { trackNativeAnalyticsEvent } from '@/shared/lib/analytics';
 
 import ReceiptCameraScreen from './ReceiptCameraScreen';
 
@@ -45,6 +47,10 @@ jest.mock('expo-router', () => ({
   router: { back: jest.fn(), dismissTo: jest.fn(), replace: jest.fn() },
 }));
 jest.mock('@/bridge/webViewNavigation', () => ({ requestWebViewNavigation: jest.fn() }));
+jest.mock('@/native/analytics/recordAnalytics', () => ({
+  nativeRecordAnalytics: jest.fn(),
+  startNativeReceiptAnalytics: jest.fn(),
+}));
 jest.mock('@/native/receipt/normalizeReceiptImage', () => ({ normalizeReceiptImage: jest.fn() }));
 jest.mock('@/native/image/temporaryImageFiles', () => ({
   releaseTemporaryImage: jest.fn(),
@@ -53,13 +59,6 @@ jest.mock('@/native/image/temporaryImageFiles', () => ({
 jest.mock('@/features/record/apis/clients', () => ({ recognizeReceipt: jest.fn() }));
 jest.mock('@/native/receipt/pickReceiptImageFromLibrary', () => ({
   pickReceiptImageFromLibrary: jest.fn(),
-}));
-jest.mock('@/shared/lib/analytics', () => ({
-  NATIVE_ANALYTICS_SCREENS: {
-    receiptScan: { screenName: 'REC_ReceiptScan', screenPath: '/camera' },
-  },
-  trackNativeAnalyticsEvent: jest.fn(),
-  useNativeScreenAnalytics: jest.fn(),
 }));
 jest.mock('@/shared/ui/toast', () => ({
   useToast: () => ({ showToast: mockShowToast, closeToast: jest.fn() }),
@@ -123,9 +122,12 @@ describe('<ReceiptCameraScreen />', () => {
   it('웹 기록의 영수증 촬영을 취소하면 홈 이동 없이 취소를 반환한다', async () => {
     mockScanId = 'web-scan-cancel';
     const { getByRole, unmount } = await render(<ReceiptCameraScreen />);
+    expect(startNativeReceiptAnalytics).not.toHaveBeenCalled();
+    expect(nativeRecordAnalytics).toHaveBeenCalledWith({ operation: 'step', step: 'camera' });
     await fireEvent.press(getByRole('button', { name: '영수증 촬영 취소' }));
     expect(router.back).toHaveBeenCalled();
     expect(requestWebViewNavigation).not.toHaveBeenCalled();
+    expect(nativeRecordAnalytics).not.toHaveBeenCalledWith({ operation: 'cancelled' });
     await unmount();
     await act(async () => {
       await Promise.resolve();
@@ -175,15 +177,6 @@ describe('<ReceiptCameraScreen />', () => {
     expect(mockNormalizeReceiptImage).toHaveBeenCalledWith(picture);
     expect(trackTemporaryImage).toHaveBeenCalledWith(picture.uri);
     expect(releaseTemporaryImage).not.toHaveBeenCalledWith('file://normalized.jpg');
-    expect(trackNativeAnalyticsEvent).toHaveBeenCalledWith(ANALYTICS_EVENTS.stepAttempted, {
-      step_name: 'REC_ReceiptScan',
-      screen_name: 'REC_ReceiptScan',
-      screen_path: '/camera',
-      input_method: 'camera',
-      attempt_number: 1,
-      retry_count: 0,
-      is_retry: false,
-    });
     expect(mockReplace).toHaveBeenCalledWith({
       pathname: '/receipt-confirm',
       params: {
@@ -199,14 +192,6 @@ describe('<ReceiptCameraScreen />', () => {
         visitedAt: String(new Date(2026, 6, 25, 11, 20).getTime()),
         visitPeriod: 'afternoon',
       },
-    });
-    expect(trackNativeAnalyticsEvent).toHaveBeenCalledWith(ANALYTICS_EVENTS.stepCompleted, {
-      step_name: 'REC_ReceiptScan',
-      screen_name: 'REC_ReceiptScan',
-      screen_path: '/camera',
-      completion_reason: 'ocr_succeeded',
-      input_method: 'camera',
-      attempt_number: 1,
     });
   });
 
@@ -337,6 +322,7 @@ describe('<ReceiptCameraScreen />', () => {
 
   it('X 버튼에서 나가기를 확인하면 기록 화면을 닫고 메인 WebView를 홈으로 이동시킨다', async () => {
     const { findByText, getByRole } = await render(<ReceiptCameraScreen />);
+    expect(startNativeReceiptAnalytics).toHaveBeenCalledTimes(1);
 
     await act(async () => {
       fireEvent.press(getByRole('button', { name: '기록 닫고 홈으로 이동' }));
@@ -344,6 +330,7 @@ describe('<ReceiptCameraScreen />', () => {
 
     await findByText('기록 작성을 그만둘까요?');
     expect(requestWebViewNavigation).not.toHaveBeenCalled();
+    expect(nativeRecordAnalytics).not.toHaveBeenCalledWith({ operation: 'cancelled' });
 
     await act(async () => {
       fireEvent.press(getByRole('button', { name: '나가기' }));
@@ -351,6 +338,7 @@ describe('<ReceiptCameraScreen />', () => {
 
     expect(requestWebViewNavigation).toHaveBeenCalledWith('/home');
     expect(router.dismissTo).toHaveBeenCalledWith('/');
+    expect(nativeRecordAnalytics).toHaveBeenCalledWith({ operation: 'cancelled' });
   });
 
   it('촬영한 이미지를 처리하는 동안 스캔 로딩 화면을 보여준다', async () => {
@@ -418,30 +406,14 @@ describe('<ReceiptCameraScreen />', () => {
     });
 
     expect(mockNormalizeReceiptImage).toHaveBeenCalledWith(picked);
-    expect(trackNativeAnalyticsEvent).toHaveBeenCalledWith(ANALYTICS_EVENTS.stepAttempted, {
-      step_name: 'REC_ReceiptScan',
-      screen_name: 'REC_ReceiptScan',
-      screen_path: '/camera',
-      input_method: 'photo_library',
-      attempt_number: 1,
-      retry_count: 0,
-      is_retry: false,
-    });
+
     expect(mockReplace).toHaveBeenCalledWith({
       pathname: '/receipt-confirm',
       params: { uri: 'file://normalized-picked.jpg', receiptImageId: '15' },
     });
-    expect(trackNativeAnalyticsEvent).toHaveBeenCalledWith(ANALYTICS_EVENTS.stepCompleted, {
-      step_name: 'REC_ReceiptScan',
-      screen_name: 'REC_ReceiptScan',
-      screen_path: '/camera',
-      completion_reason: 'ocr_succeeded',
-      input_method: 'photo_library',
-      attempt_number: 1,
-    });
   });
 
-  it('사진 보관함 선택을 취소하면 분석 시도 횟수를 증가시키지 않는다', async () => {
+  it('사진 보관함 선택을 취소하면 이미지 처리 없이 카메라로 돌아간다', async () => {
     mockPickReceiptImageFromLibrary.mockResolvedValue({ status: 'cancelled' });
     const { getByRole } = await render(<ReceiptCameraScreen />);
 
@@ -450,10 +422,6 @@ describe('<ReceiptCameraScreen />', () => {
       await Promise.resolve();
     });
 
-    expect(trackNativeAnalyticsEvent).not.toHaveBeenCalledWith(
-      ANALYTICS_EVENTS.stepAttempted,
-      expect.anything()
-    );
     expect(mockNormalizeReceiptImage).not.toHaveBeenCalled();
     expect(trackTemporaryImage).not.toHaveBeenCalled();
     expect(getByRole('button', { name: '영수증 촬영' })).toBeEnabled();
@@ -586,6 +554,7 @@ describe('<ReceiptCameraScreen />', () => {
     expect(router.back).not.toHaveBeenCalled();
     expect(mockShowToast).not.toHaveBeenCalled();
     expect(mockReplace).not.toHaveBeenCalled();
+    expect(nativeRecordAnalytics).not.toHaveBeenCalledWith({ operation: 'cancelled' });
 
     await act(async () => {
       fireEvent.press(getByRole('button', { name: '영수증 촬영' }));

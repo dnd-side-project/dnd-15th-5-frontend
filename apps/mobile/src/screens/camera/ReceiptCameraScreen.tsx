@@ -1,4 +1,3 @@
-import { ANALYTICS_EVENTS, createStepAttemptProperties } from '@chapchap/shared/analytics';
 import { CameraView } from 'expo-camera';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -15,16 +14,15 @@ import {
   ReceiptScanLoading,
 } from '@/features/record';
 import { createReceiptScanData } from '@/features/record/utils/createReceiptScanData';
+import {
+  nativeRecordAnalytics,
+  startNativeReceiptAnalytics,
+} from '@/native/analytics/recordAnalytics';
 import { releaseTemporaryImage, trackTemporaryImage } from '@/native/image/temporaryImageFiles';
 import { pickReceiptImageFromLibrary } from '@/native/receipt/pickReceiptImageFromLibrary';
 import { finishReceiptScan, getReceiptScanSignal } from '@/native/receipt/scanReceipt';
 import { CloseIcon, GalleryIcon } from '@/shared/assets/icons';
 import { useCameraPinchZoom } from '@/shared/hooks/useCameraPinchZoom';
-import {
-  NATIVE_ANALYTICS_SCREENS,
-  trackNativeAnalyticsEvent,
-  useNativeScreenAnalytics,
-} from '@/shared/lib/analytics';
 import { BackButton } from '@/shared/ui/back-button';
 import { useToast } from '@/shared/ui/toast';
 
@@ -37,6 +35,10 @@ import { useToast } from '@/shared/ui/toast';
  */
 export default function ReceiptCameraScreen() {
   const { scanId = '' } = useLocalSearchParams<{ scanId?: string }>();
+  useEffect(() => {
+    if (!scanId) startNativeReceiptAnalytics();
+    nativeRecordAnalytics({ operation: 'step', step: 'camera' });
+  }, [scanId]);
   const mounted = useRef(false);
   const activeAttempt = useRef<AbortController | null>(null);
   const completedSourceUri = useRef<string | null>(null);
@@ -55,12 +57,10 @@ export default function ReceiptCameraScreen() {
     };
   }, [scanId]);
   useFocusEffect(useCallback(() => () => activeAttempt.current?.abort(), []));
-  useNativeScreenAnalytics(NATIVE_ANALYTICS_SCREENS.receiptScan);
 
   const insets = useSafeAreaInsets();
   const { showToast } = useToast();
   const cameraRef = useRef<CameraView>(null);
-  const attemptCountRef = useRef(0);
   const [isCameraReady, setIsCameraReady] = useState(false);
   const { zoom, selectedLens, panHandlers, loadLenses } = useCameraPinchZoom(cameraRef);
   // NOTE: 촬영과 갤러리 선택 중 하나만 동시에 진행될 수 있어 상태 하나로 함께 관리한다.
@@ -78,6 +78,7 @@ export default function ReceiptCameraScreen() {
       router.back();
       return;
     }
+    nativeRecordAnalytics({ operation: 'cancelled' });
     requestWebViewNavigation('/home');
     router.dismissTo('/');
   };
@@ -85,30 +86,9 @@ export default function ReceiptCameraScreen() {
   const showExpiredScan = () =>
     showToast({ message: '촬영 대기 시간이 지났어요. 닫고 다시 촬영해주세요.', type: 'info' });
 
-  const trackReceiptScanAttempt = (inputMethod: 'camera' | 'photo_library') => {
-    attemptCountRef.current += 1;
-    trackNativeAnalyticsEvent(ANALYTICS_EVENTS.stepAttempted, {
-      step_name: NATIVE_ANALYTICS_SCREENS.receiptScan.screenName,
-      screen_name: NATIVE_ANALYTICS_SCREENS.receiptScan.screenName,
-      screen_path: NATIVE_ANALYTICS_SCREENS.receiptScan.screenPath,
-      input_method: inputMethod,
-      ...createStepAttemptProperties(attemptCountRef.current),
-    });
-  };
-
-  const completeReceiptScan = (
-    receipt: Awaited<ReturnType<typeof processReceiptImage>>,
-    inputMethod: 'camera' | 'photo_library'
-  ) => {
+  const completeReceiptScan = (receipt: Awaited<ReturnType<typeof processReceiptImage>>) => {
     const webReceipt = scanId ? createReceiptScanData(receipt) : null;
-    trackNativeAnalyticsEvent(ANALYTICS_EVENTS.stepCompleted, {
-      step_name: NATIVE_ANALYTICS_SCREENS.receiptScan.screenName,
-      screen_name: NATIVE_ANALYTICS_SCREENS.receiptScan.screenName,
-      screen_path: NATIVE_ANALYTICS_SCREENS.receiptScan.screenPath,
-      completion_reason: 'ocr_succeeded',
-      input_method: inputMethod,
-      attempt_number: attemptCountRef.current,
-    });
+
     if (webReceipt) {
       router.back();
       finishReceiptScan(scanId, { status: 'success', receipt: webReceipt });
@@ -139,12 +119,10 @@ export default function ReceiptCameraScreen() {
     let didShowPreview = false;
     let didNavigate = false;
     try {
-      if (inputMethod === 'camera') trackReceiptScanAttempt(inputMethod);
       const image = await getImage();
       sourceUri = image?.uri;
       if (!image || controller.signal.aborted || !mounted.current) return;
 
-      if (inputMethod === 'photo_library') trackReceiptScanAttempt(inputMethod);
       didShowPreview = true;
       setScanImageUri(image.uri);
 
@@ -152,7 +130,7 @@ export default function ReceiptCameraScreen() {
       normalizedUri = receipt.uri;
       if (controller.signal.aborted || !mounted.current) return;
 
-      completeReceiptScan(receipt, inputMethod);
+      completeReceiptScan(receipt);
       didNavigate = true;
       if (mounted.current) completedSourceUri.current = sourceUri ?? null;
     } catch (error) {

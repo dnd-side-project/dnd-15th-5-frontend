@@ -33,7 +33,12 @@ export default function ProfileAvatar({
       )}
       style={{ backgroundColor: avatarColor }}
     >
-      <img className="h-[76%] w-[86%] object-contain" src={StickerEyesImage} alt="" />
+      <img
+        data-analytics-public=""
+        className="h-[76%] w-[86%] object-contain"
+        src={StickerEyesImage}
+        alt=""
+      />
     </span>
   );
 }

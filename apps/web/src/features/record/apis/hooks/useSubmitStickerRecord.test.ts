@@ -1,10 +1,15 @@
 import { act, renderHook } from '@testing-library/react';
 
 import { findStickers, upload } from '@/features/record/apis/clients';
+import { recordAnalytics } from '@/shared/lib/analytics/record/recordAnalytics';
 
 import { useSubmitStickerRecord } from './useSubmitStickerRecord';
 
 const mockCreate = jest.fn();
+jest.mock('@/shared/lib/analytics/record/recordAnalytics', () => ({
+  getRecordAnalyticsSessionId: () => 'a6ef01b2-c347-401a-9dbc-25d68dc77042',
+  recordAnalytics: jest.fn(),
+}));
 jest.mock('@/features/record/apis/clients', () => ({ upload: jest.fn(), findStickers: jest.fn() }));
 jest.mock('@/features/record/apis/hooks/useCreateConsumptionMutation', () => ({
   useCreateConsumptionMutation: () => ({ createConsumptionAsync: mockCreate }),
@@ -210,4 +215,22 @@ it.each([
   await act(async () => result.current.submit({ source: 'photo', image: invalidImage }, draft));
   expect(upload).not.toHaveBeenCalled();
   expect(result.current.submitError).not.toBe('');
+});
+
+it('업로드·저장 실패는 코드로 수집하고 원문이나 입력값을 전송하지 않는다', async () => {
+  jest.mocked(upload).mockRejectedValueOnce({ code: 'ERR_NETWORK', message: 'private input' });
+  const { result } = renderHook(useSubmitStickerRecord);
+  await act(() => result.current.submit({ source: 'photo', image }, draft));
+  expect(recordAnalytics).toHaveBeenCalledWith(
+    { operation: 'failed', errorType: 'network' },
+    'a6ef01b2-c347-401a-9dbc-25d68dc77042'
+  );
+  expect(mockCreate).not.toHaveBeenCalled();
+  jest.mocked(recordAnalytics).mockClear();
+  mockCreate.mockRejectedValueOnce({ response: { status: 500, data: { message: 'private' } } });
+  await act(() => result.current.submit({ source: 'photo', image }, draft));
+  expect(recordAnalytics).toHaveBeenCalledWith(
+    { operation: 'failed', errorType: 'server' },
+    'a6ef01b2-c347-401a-9dbc-25d68dc77042'
+  );
 });

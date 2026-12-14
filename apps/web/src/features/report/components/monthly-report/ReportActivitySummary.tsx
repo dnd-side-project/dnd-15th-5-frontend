@@ -11,16 +11,20 @@ export default function ReportActivitySummary({ items }: ReportActivitySummaryPr
   return (
     <section>
       <ReportSectionTitle title="활동 요약" />
-      <dl className="mt-3 grid grid-cols-3 rounded-15 bg-neutral-50 py-5.5 text-center">
-        {items.map((item, index) => (
-          <div className={index === 0 ? '' : 'border-l border-neutral-300'} key={item.label}>
-            <dt className="text-body-02-medium text-neutral-500">{item.label}</dt>
-            <dd className="mt-2 text-title-01-semibold text-neutral-900" data-mp-mask="">
-              {item.value}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <div data-analytics-private="">
+        <dl className="mt-3 grid grid-cols-3 rounded-15 bg-neutral-50 py-5.5 text-center">
+          {items.map((item, index) => (
+            <div className={index === 0 ? '' : 'border-l border-neutral-300'} key={item.label}>
+              <dt data-analytics-public="" className="text-body-02-medium text-neutral-500">
+                {item.label}
+              </dt>
+              <dd className="mt-2 text-title-01-semibold text-neutral-900" data-analytics-public="">
+                {item.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </section>
   );
 }

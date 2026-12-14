@@ -18,6 +18,8 @@ export default function HomeTopBar({ hasUnreadNotification, profileAvatar }: Hom
   return (
     <div className="flex items-center gap-2.75 px-4 py-2">
       <Link
+        data-analytics-id="map.search.open"
+        data-analytics-public=""
         to={ROUTE_PATHS.homeSearch}
         aria-label="장소 검색"
         title="장소 검색"

@@ -5,7 +5,7 @@ export {
   RECEIPT_SHOP_SEARCH_SOURCE,
 } from './types';
 export { isBridgeEvent, isBridgeRequest, isBridgeResponse, parseBridgeMessage } from './guards';
-export { isOAuthCancellationError } from './oauth';
+export { isOAuthCancellationError, OAUTH_SESSION_EXPIRED_ERROR } from './oauth';
 
 export type {
   BridgeEvent,
