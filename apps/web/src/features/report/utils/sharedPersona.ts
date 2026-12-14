@@ -1,3 +1,5 @@
+import { isAnalyticsTasteType } from '@chapchap/shared/analytics';
+
 import type { PersonaCardResponse } from '@/features/report/apis/dto';
 import { REPORT_PERSONA_COPY, REPORT_PERSONA_TAGS } from '@/features/report/constants';
 import type { ReportPreferenceCardVariant, ReportPreferenceMetric } from '@/features/report/types';
@@ -53,6 +55,7 @@ export const mapSharedPersonaCard = (persona: PersonaCardResponse) => {
   const copy = REPORT_PERSONA_COPY[variant];
 
   return {
+    analyticsTasteType: isAnalyticsTasteType(persona.type) ? persona.type : undefined,
     description: copy.description,
     metrics: createPreferenceMetrics(persona.scores),
     nickname: persona.nickname?.trim() || '찹찹 사용자',

@@ -307,4 +307,18 @@ export type ApiResponseConsumptionImageUrlResponse = {
   data?: ConsumptionImageUrlResponse;
 };
 
+/**
+ * 로그인한 사용자의 과거 소비기록 보유 여부
+ */
+export type PastRecordsResponse = {
+  /** 한국 시간 기준 오늘보다 소비일이 앞선 기록이 하나라도 남아 있으면 true */
+  hasPastRecords?: boolean;
+};
+
+export type ApiResponsePastRecordsResponse = {
+  code?: string;
+  message?: string;
+  data?: PastRecordsResponse;
+};
+
 export type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];

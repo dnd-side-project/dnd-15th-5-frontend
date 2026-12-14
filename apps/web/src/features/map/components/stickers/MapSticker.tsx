@@ -70,7 +70,6 @@ export default function MapSticker({ isSelected, onSelect, sticker }: MapSticker
           isSelected ? 'size-16.5' : 'size-11.5',
           stamp.isPlaying && 'map-place-stamp sticker-stamp-playing'
         )}
-        data-analytics-id="map-place-sticker"
         data-state={isSelected ? 'selected' : 'default'}
       >
         {isSelected && (

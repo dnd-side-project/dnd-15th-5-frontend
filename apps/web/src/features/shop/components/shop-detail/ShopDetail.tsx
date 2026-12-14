@@ -13,9 +13,11 @@ import { isPositiveSafeInteger } from '@/shared/utils/isPositiveSafeInteger';
 import ShopDetailSkeleton from './ShopDetailSkeleton';
 import ShopDetailView from './ShopDetailView';
 
+import type { AnalyticsEventProperties } from '@chapchap/shared/analytics';
 import type { ReactNode } from 'react';
 
 type ShopDetailProps = ConsumptionActions & {
+  analyticsEntrySource?: AnalyticsEventProperties['record_detail_viewed']['entry_source'];
   headerContent: ReactNode;
   onViewOnMap: () => void;
   placeId: number;
@@ -31,6 +33,7 @@ export default function ShopDetail({
   onEditRecord,
   onDeleteRecord,
   headerContent,
+  analyticsEntrySource,
   onViewOnMap,
   placeId,
   recordShop,
@@ -114,6 +117,7 @@ export default function ShopDetail({
       isRestoreTargetPending={isRestoreTargetPending || placeVisitsQuery.isRefetching}
       restoreScrollTop={restoreScrollTop}
       visitHistory={{
+        analyticsEntrySource,
         onEditRecord,
         onDeleteRecord,
         placeName: place.placeName,

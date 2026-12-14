@@ -3,6 +3,7 @@ import { Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-
 
 import { useSubmitStickerRecord } from '@/features/record/apis/hooks/useSubmitStickerRecord';
 import RecordExitDialog from '@/features/record/components/RecordExitDialog';
+import { useRecordAnalyticsSession } from '@/features/record/hooks/useRecordAnalyticsSession';
 import { useScanReceipt } from '@/features/record/hooks/useScanReceipt';
 import StickerRecordFlow from '@/features/record/sticker/components/StickerRecordFlow';
 import type {
@@ -13,6 +14,7 @@ import { createInitialVisitDateTimeForMonth } from '@/features/record/utils/crea
 import { createYearMonthPath, ROUTE_PATHS } from '@/shared/constants/routePaths';
 import { YEAR_MONTH_SEARCH_PARAM } from '@/shared/constants/searchParams';
 import { useUnsavedChangesBlocker } from '@/shared/hooks/useUnsavedChangesBlocker';
+import { recordAnalytics } from '@/shared/lib/analytics/record/recordAnalytics';
 import {
   getRecordCategoryFromLocationState,
   getRecordShopFromLocationState,
@@ -21,6 +23,7 @@ import {
 import type { ShopSearchResult } from '@chapchap/shared/shop';
 
 export default function RecordPage() {
+  useRecordAnalyticsSession();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -48,7 +51,10 @@ export default function RecordPage() {
         (nextLocation.state as ShopSearchLocationState | null)?.isStickerRecordShopSearch
       )
   );
-  const closeRecord = () => navigate(ROUTE_PATHS.home, { replace: true });
+  const closeRecord = () => {
+    recordAnalytics({ operation: 'cancelled' });
+    navigate(ROUTE_PATHS.home, { replace: true });
+  };
   const handleSearchShop = () => {
     navigate(
       createYearMonthPath(ROUTE_PATHS.recordShopSearch, searchParams.get(YEAR_MONTH_SEARCH_PARAM)),
@@ -61,6 +67,7 @@ export default function RecordPage() {
       {shouldKeepRecordFlow && (
         <div hidden={isShopSearchOpen}>
           <StickerRecordFlow
+            isVisible={!isShopSearchOpen}
             onDirtyChange={setHasChanges}
             onClose={closeRecord}
             isExitBlocked={blocker.isBlocked}
@@ -82,7 +89,13 @@ export default function RecordPage() {
         context={{ onSelectStickerShop: setSelectedShop } satisfies StickerRecordShopSearchContext}
       />
       {blocker.isBlocked && (
-        <RecordExitDialog onExit={blocker.proceed} onContinue={blocker.reset} />
+        <RecordExitDialog
+          onExit={() => {
+            recordAnalytics({ operation: 'cancelled' });
+            blocker.proceed();
+          }}
+          onContinue={blocker.reset}
+        />
       )}
     </>
   );

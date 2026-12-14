@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 import { getCurrentStatus, getStickerBoard } from '@/features/report/apis/clients';
+import { REPLAY_UNMASK_TEXT_SELECTOR } from '@/shared/lib/analytics/replay/replayPolicy';
 
 import ReportPage from './ReportPage';
 
@@ -33,6 +34,16 @@ beforeEach(() => {
       recentDiscoveryMessage: '새로운 동네를 발견했어요',
     },
   });
+});
+
+it('고정 문구와 집계 기록 수는 공개하고 DB 인사이트는 가린다', async () => {
+  jest.mocked(getStickerBoard).mockResolvedValue({ data: { days: [] } });
+  renderReportPage();
+
+  const insight = await screen.findByText('새로운 동네를 발견했어요');
+  const count = screen.getByText('1', { selector: '[data-analytics-public]' });
+  expect(count.closest(REPLAY_UNMASK_TEXT_SELECTOR)).not.toBeNull();
+  expect(insight.closest(REPLAY_UNMASK_TEXT_SELECTOR)).toBeNull();
 });
 
 it('스티커 조회만 실패하면 주간 기록과 최근발견을 유지하고 스티커만 재시도한다', async () => {

@@ -14,6 +14,7 @@ import type {
   StickerRecordMedia,
 } from '@/features/record/types';
 import type { DefaultSticker } from '@/shared/assets/images/ios-stickers/catalog';
+import { recordAnalytics } from '@/shared/lib/analytics/record/recordAnalytics';
 import { isNativeApp } from '@/shared/lib/bridge';
 
 import { useStickerImageTask } from './useStickerImageTask';
@@ -202,6 +203,7 @@ export const useStickerRecordFlow = ({
   };
 
   const beginGallerySelection = () => {
+    if (!initialValue) recordAnalytics({ operation: 'method', method: 'manual' });
     const request = task.start();
     // NOTE: 이전 작업의 Worker가 종료된 뒤 새 사진을 미리 준비합니다.
     task.prepareBackground();
@@ -221,6 +223,7 @@ export const useStickerRecordFlow = ({
 
   const capturePhoto = async () => {
     if (!isNativeApp() || task.isCapturing) return;
+    if (!initialValue) recordAnalytics({ operation: 'method', method: 'manual' });
     const request = task.start('capture');
     task.prepareBackground();
     await task.run(request, '카메라를 열지 못했어요.', async () => {
@@ -306,7 +309,10 @@ export const useStickerRecordFlow = ({
     confirmCrop,
     capturePhoto,
     selectDefaultSticker,
-    openDefaultStickers: () => moveTo({ stage: 'default' }),
+    openDefaultStickers: () => {
+      if (!initialValue) recordAnalytics({ operation: 'method', method: 'manual' });
+      moveTo({ stage: 'default' });
+    },
     backToMediaSelection,
     pauseImageChange: () => {
       isImageChangePausedRef.current = true;

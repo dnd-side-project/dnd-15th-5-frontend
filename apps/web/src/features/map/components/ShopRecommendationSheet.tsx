@@ -58,18 +58,21 @@ export function RecommendationContent({ neighborhood, ...props }: Recommendation
     return (
       <div className="flex flex-col gap-5">
         <div className="flex flex-col items-center justify-center rounded-16 bg-neutral-50 p-4">
-          <p className="text-center text-body-01-medium text-neutral-600">
+          <p data-analytics-public="" className="text-center text-body-01-medium text-neutral-600">
             동네를 설정하면
             <br />
             가까운 가게를 추천받을 수 있어요
           </p>
           <img
+            data-analytics-public=""
             src={NeighborhoodEmptyImage}
             alt=""
             className="mt-4 h-25 max-w-full object-contain grayscale"
           />
         </div>
-        <Button onClick={props.onOpenRecommendationSearch}>동네 설정하기</Button>
+        <Button data-analytics-public="" onClick={props.onOpenRecommendationSearch}>
+          동네 설정하기
+        </Button>
       </div>
     );
   }
@@ -108,24 +111,43 @@ function RecommendationList({ onOpenRecommendationSearch }: ShopRecommendationSh
   }, [isPending, isError, selectedCategory]);
 
   return (
-    <section aria-label="가게 추천" className="flex h-full min-h-0 flex-col">
+    <section
+      data-analytics-public=""
+      data-analytics-private=""
+      aria-label="가게 추천"
+      className="flex h-full min-h-0 flex-col"
+    >
       <div className="relative shrink-0 pt-1 pb-3">
         <RecommendationAddressHint />
         <button
           type="button"
           onClick={onOpenRecommendationSearch}
           aria-label="추천 동네 변경"
+          data-analytics-public=""
+          data-analytics-private=""
           className="flex max-w-full items-center gap-1 text-title-01-bold text-neutral-700"
         >
-          <span className="truncate">{address || '선택한 동네'}</span>
+          <span className="truncate">
+            {address ? (
+              <span data-mp-mask="">{address}</span>
+            ) : (
+              <span data-analytics-public="">선택한 동네</span>
+            )}
+          </span>
           <CaretRightIcon
             aria-hidden="true"
             className="size-6 rotate-90 shrink-0 text-neutral-900"
           />
         </button>
-        <h1 className="mt-4 text-body-01-semibold text-neutral-700">동네 인기 장소</h1>
+        <h1 data-analytics-public="" className="mt-4 text-body-01-semibold text-neutral-700">
+          동네 인기 장소
+        </h1>
       </div>
-      <nav aria-label="추천 가게 카테고리" className="flex shrink-0 gap-2 overflow-x-auto pb-4">
+      <nav
+        data-analytics-public=""
+        aria-label="추천 가게 카테고리"
+        className="flex shrink-0 gap-2 overflow-x-auto pb-4"
+      >
         <CategoryChip
           selected={!selectedCategory}
           onSelectedChange={(selected) => {
@@ -174,7 +196,12 @@ function RecommendationList({ onOpenRecommendationSearch }: ShopRecommendationSh
             imageSrc={NeighborhoodEmptyImage}
           />
         ) : (
-          <ul aria-label="추천 가게 목록" className="grid grid-cols-2 gap-4">
+          <ul
+            data-analytics-public=""
+            data-analytics-private=""
+            aria-label="추천 가게 목록"
+            className="grid grid-cols-2 gap-4"
+          >
             {filtered.map((recommendation) => (
               <li key={recommendation.id}>
                 <RecommendationPlaceCard

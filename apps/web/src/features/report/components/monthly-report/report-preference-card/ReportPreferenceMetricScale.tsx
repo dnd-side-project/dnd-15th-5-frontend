@@ -21,8 +21,8 @@ export default function ReportPreferenceMetricScale({
           compact ? 'text-caption-01-medium' : 'text-label-01-medium'
         )}
       >
-        <span>{metric.leftLabel}</span>
-        <span>{metric.rightLabel}</span>
+        <span data-analytics-public="">{metric.leftLabel}</span>
+        <span data-analytics-public="">{metric.rightLabel}</span>
       </div>
       <div
         className={cn(

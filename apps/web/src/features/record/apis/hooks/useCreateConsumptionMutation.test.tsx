@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { useCreateConsumption } from '@/features/record/apis/mutations';
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
+import { recordAnalytics } from '@/shared/lib/analytics/record/recordAnalytics';
 import { useToast } from '@/shared/ui/toast';
 
 import { useCreateConsumptionMutation } from './useCreateConsumptionMutation';
@@ -19,6 +20,11 @@ let handleSuccess:
   | undefined;
 let handleError:
   ((error: { response?: { status?: number; data?: { message?: string } } }) => void) | undefined;
+
+jest.mock('@/shared/lib/analytics/record/recordAnalytics', () => ({
+  getRecordAnalyticsSessionId: () => 'a6ef01b2-c347-401a-9dbc-25d68dc77042',
+  recordAnalytics: jest.fn(),
+}));
 
 jest.mock('@tanstack/react-query', () => ({
   useQueryClient: () => ({ invalidateQueries: mockInvalidateQueries }),
@@ -150,5 +156,29 @@ describe('useCreateConsumptionMutation', () => {
       handleError?.({ response: { status: 502, data: { message: '늦은 오류' } } });
     });
     expect(mockShowToast).not.toHaveBeenCalled();
+  });
+  it('클릭에는 완료를 보내지 않고 서버 저장 성공 뒤 캐시 갱신 전에 완료를 보낸다', async () => {
+    const request = {
+      googlePlaceId: 'place',
+      placeName: '가게',
+      roadAddress: '주소',
+      latitude: 37,
+      longitude: 127,
+      purchaseDate: '2026-11-27',
+      purchaseTime: '10:00:00',
+      category: '카페',
+      stickerItemId: 1,
+    };
+    const { result } = renderHook(useCreateConsumptionMutation);
+    act(() => result.current.createConsumption(request));
+    expect(recordAnalytics).not.toHaveBeenCalled();
+    await act(() => handleSuccess?.(undefined, { data: request }));
+    expect(recordAnalytics).toHaveBeenCalledWith(
+      { operation: 'completed', method: 'manual', stickerType: 'basic' },
+      'a6ef01b2-c347-401a-9dbc-25d68dc77042'
+    );
+    expect(jest.mocked(recordAnalytics).mock.invocationCallOrder[0]).toBeLessThan(
+      mockInvalidateQueries.mock.invocationCallOrder[0]
+    );
   });
 });
