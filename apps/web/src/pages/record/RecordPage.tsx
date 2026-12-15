@@ -39,7 +39,8 @@ export default function RecordPage() {
     createInitialVisitDateTimeForMonth(searchParams.get(YEAR_MONTH_SEARCH_PARAM))
   );
   const { scanReceipt, isOpeningReceipt, receiptError } = useScanReceipt();
-  const { submit, isSubmitting, submitError, prefetchDefaultStickers } = useSubmitStickerRecord();
+  const { submit, isSubmitting, isSubmitBlocked, submitError, prefetchDefaultStickers } =
+    useSubmitStickerRecord();
   const [hasChanges, setHasChanges] = useState(false);
   const blocker = useUnsavedChangesBlocker(
     shouldKeepRecordFlow && hasChanges,
@@ -77,11 +78,15 @@ export default function RecordPage() {
             onReceiptShopSelected={setSelectedShop}
             isOpeningReceipt={isOpeningReceipt}
             receiptError={receiptError}
-            onSubmit={(media, draft) => {
-              // 저장 요청이 진행되는 동안 복귀할 홈 화면의 코드를 준비한다.
-              void import('@/pages/home/HomePage').catch(() => undefined);
-              void submit(media, draft);
-            }}
+            onSubmit={
+              isSubmitBlocked
+                ? undefined
+                : (media, draft) => {
+                    // 저장 요청이 진행되는 동안 복귀할 홈 화면의 코드를 준비한다.
+                    void import('@/pages/home/HomePage').catch(() => undefined);
+                    void submit(media, draft);
+                  }
+            }
             isSubmitting={isSubmitting}
             submitError={submitError}
             selectedShop={selectedShop}

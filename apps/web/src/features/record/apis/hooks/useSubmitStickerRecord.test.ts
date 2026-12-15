@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
+import { AxiosError } from 'axios';
 import { createElement, type ReactNode } from 'react';
 
 import { findStickers, upload } from '@/features/record/apis/clients';
@@ -185,6 +186,55 @@ it('업로드 성공 후 등록만 실패하면 같은 이미지 ID로 재시도
   await act(async () => result.current.submit({ source: 'photo', image }, draft));
   expect(upload).toHaveBeenCalledTimes(1);
   expect(mockCreate.mock.calls.map(([request]) => request.imageId)).toEqual([41, 41]);
+});
+
+it.each(['CONSUMPTION021', 'CONSUMPTION023'])(
+  '%s를 받으면 캐시된 이미지 ID를 폐기하고 다음 제출에서 재업로드한다',
+  async (code) => {
+    mockCreate.mockRejectedValueOnce({ response: { data: { code } } });
+    jest.mocked(upload).mockResolvedValueOnce({ data: { imageId: 41 } });
+    const { result } = setup();
+    const media = { source: 'photo' as const, image };
+
+    await act(async () => result.current.submit(media, draft));
+    expect(upload).toHaveBeenCalledTimes(1);
+
+    await act(async () => result.current.submit(media, draft));
+    expect(upload).toHaveBeenCalledTimes(2);
+    expect(mockCreate.mock.calls.map(([request]) => request.imageId)).toEqual([41, 42]);
+    expect(result.current.submitError).toBe('');
+  }
+);
+
+it('타임아웃 뒤 만료 시각이 지나도 같은 ID를 쓰고 이미 연결된 응답이 오면 추가 제출을 막는다', async () => {
+  const startedAt = Date.now();
+  const expiresAt = startedAt + 60_000;
+  const now = jest.spyOn(Date, 'now').mockReturnValue(startedAt);
+  jest.mocked(upload).mockResolvedValueOnce({
+    data: { imageId: 41, expiresAt: new Date(expiresAt).toISOString() },
+  });
+  mockCreate
+    .mockRejectedValueOnce(new AxiosError('timeout', 'ECONNABORTED'))
+    .mockRejectedValueOnce({ response: { status: 409, data: { code: 'CONSUMPTION022' } } });
+  const { result } = setup();
+  const { submit } = result.current;
+  const media = { source: 'photo' as const, image };
+
+  try {
+    await act(async () => result.current.submit(media, draft));
+    now.mockReturnValue(expiresAt + 1);
+
+    await act(async () => result.current.submit(media, draft));
+    expect(result.current.isSubmitBlocked).toBe(true);
+    expect(result.current.isSubmitting).toBe(false);
+    expect(result.current.submitError).toContain('기록 목록에서 저장 여부를 확인');
+
+    await act(async () => submit(media, draft));
+    expect(upload).toHaveBeenCalledTimes(1);
+    expect(mockCreate.mock.calls.map(([request]) => request.imageId)).toEqual([41, 41]);
+  } finally {
+    now.mockRestore();
+  }
 });
 
 it.each([
