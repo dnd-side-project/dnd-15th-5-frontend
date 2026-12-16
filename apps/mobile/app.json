@@ -12,6 +12,8 @@
       "icon": "./src/shared/assets/images/ic-app.png",
       "bundleIdentifier": "kr.chapchap.app",
       "infoPlist": {
+        "CFBundleDevelopmentRegion": "ko",
+        "CFBundleLocalizations": ["ko"],
         "NSLocationWhenInUseUsageDescription": "주변 매장과 현재 위치를 지도에 표시하기 위해 위치 정보가 필요합니다.",
         "ITSAppUsesNonExemptEncryption": false,
         "LSApplicationQueriesSchemes": ["kakaolink"]
