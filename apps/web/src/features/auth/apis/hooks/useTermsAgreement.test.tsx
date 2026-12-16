@@ -44,6 +44,7 @@ describe('useTermsAgreement', () => {
     mockClearNativeRefreshToken.mockResolvedValue();
     mockSetNativeRefreshToken.mockResolvedValue();
     useAuthStore.setState({
+      analyticsAuthentication: null,
       accessToken: null,
       signupToken: 'signup-token',
       isInitialized: true,
@@ -74,6 +75,10 @@ describe('useTermsAgreement', () => {
     await act(() => handleSuccess?.({ data: { accessToken: 'access-token' } }));
 
     expect(useAuthStore.getState()).toMatchObject({
+      analyticsAuthentication: {
+        type: 'signup',
+        signupDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      },
       accessToken: 'access-token',
       signupToken: null,
       isAuthenticated: true,

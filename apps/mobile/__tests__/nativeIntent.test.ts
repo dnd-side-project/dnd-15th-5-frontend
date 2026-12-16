@@ -27,3 +27,9 @@ describe('redirectSystemPath', () => {
     );
   });
 });
+
+it.each([true, false])('캠페인 cold/warm 진입(initial=%s)은 기존 홈으로 연결한다', (initial) => {
+  mockIsOAuthCallbackUrl.mockReturnValue(false);
+  const url = 'chapchap://campaign?utm_source=qr&utm_medium=offline&utm_campaign=qr_poster';
+  expect(redirectSystemPath({ path: url, initial })).toBe('/');
+});

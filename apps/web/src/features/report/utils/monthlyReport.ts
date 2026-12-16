@@ -1,3 +1,4 @@
+import { isAnalyticsTasteType } from '@chapchap/shared/analytics';
 import {
   MONDAY_FIRST_WEEKDAY_LABELS,
   SPENDING_CATEGORIES,
@@ -58,6 +59,7 @@ const mapAdjacentPersona = (
   return {
     description: copy.description,
     isUnavailable: false,
+    analyticsTasteType: isAnalyticsTasteType(adjacent?.type) ? adjacent.type : undefined,
     metrics: [],
     month,
     tags: createPersonaTags(axes, copy.tags),
@@ -119,6 +121,7 @@ export const mapMonthlyReportResponse = (
 
   const scores = response.persona?.scores;
   const persona = response.persona;
+  const recordCount = response.summary?.totalVisitCount;
   const personaAxes = parsePersonaAxes(persona?.type);
   const personaVariant = resolvePersonaVariant(persona?.type) ?? 'alley-explorer';
   const personaCopy = REPORT_PERSONA_COPY[personaVariant];
@@ -126,7 +129,12 @@ export const mapMonthlyReportResponse = (
   return {
     adjacentCards,
     month: reportMonth,
+    recordCount:
+      typeof recordCount === 'number' && Number.isSafeInteger(recordCount) && recordCount >= 0
+        ? recordCount
+        : undefined,
     persona: {
+      analyticsTasteType: isAnalyticsTasteType(persona?.type) ? persona.type : undefined,
       description: personaCopy.description,
       metrics: [
         {

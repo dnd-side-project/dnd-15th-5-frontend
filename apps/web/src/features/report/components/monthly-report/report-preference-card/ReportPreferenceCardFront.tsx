@@ -24,6 +24,7 @@ export default function ReportPreferenceCardFront({
 
   return (
     <div
+      data-analytics-private=""
       aria-hidden={isHidden}
       data-report-preference-card-front
       className={cn(
@@ -33,6 +34,7 @@ export default function ReportPreferenceCardFront({
       )}
     >
       <img
+        data-analytics-public=""
         alt=""
         aria-hidden
         draggable={false}
@@ -55,15 +57,16 @@ export default function ReportPreferenceCardFront({
           variantConfig.titleClassName
         )}
       >
-        <span aria-hidden className="text-xl">
+        <span data-analytics-public="" aria-hidden className="text-xl">
           ✦
         </span>
         <h1 className="text-center font-waguri text-card-title-01-regular">{title}</h1>
-        <span aria-hidden className="text-xl">
+        <span data-analytics-public="" aria-hidden className="text-xl">
           ✦
         </span>
       </div>
       <img
+        data-analytics-public=""
         alt={variantConfig.characterAlt}
         className={cn(
           'pointer-events-none absolute object-contain select-none',

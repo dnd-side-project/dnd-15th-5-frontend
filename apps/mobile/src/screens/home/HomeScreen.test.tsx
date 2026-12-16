@@ -4,6 +4,8 @@ import * as WebBrowser from 'expo-web-browser';
 import { AppState, BackHandler, Linking, Platform } from 'react-native';
 
 import { requestWebViewNavigation } from '@/bridge/webViewNavigation';
+import { handleAnalyticsCommand } from '@/native/analytics/firebaseAnalytics';
+import { prepareNativeStickerBackground } from '@/native/sticker/stickerBackground';
 import { trackNativeAnalyticsEvent } from '@/shared/lib/analytics';
 import { resetNativeAnalyticsForTest } from '@/shared/lib/analytics/nativeAnalytics';
 
@@ -21,6 +23,10 @@ jest.mock('uniwind', () => ({
 jest.mock('@/native/sticker/stickerBackground', () => ({
   prepareNativeStickerBackground: jest.fn().mockResolvedValue({ ready: true, backend: 'cpu' }),
 }));
+jest.mock('@/native/analytics/firebaseAnalytics', () => ({
+  handleAnalyticsCommand: jest.fn(),
+}));
+
 jest.mock('expo-router', () => ({ usePathname: () => mockNativePathname }));
 
 const mockCreateBridgeResponse = jest.fn();
@@ -102,6 +108,7 @@ describe('<HomeScreen />', () => {
   const originalWebUrl = process.env.EXPO_PUBLIC_WEB_URL;
 
   beforeEach(() => {
+    jest.mocked(prepareNativeStickerBackground).mockClear();
     jest.mocked(WebBrowser.openBrowserAsync).mockReset();
     jest.mocked(WebBrowser.openBrowserAsync).mockResolvedValue({
       type: WebBrowser.WebBrowserResultType.CANCEL,
@@ -130,6 +137,13 @@ describe('<HomeScreen />', () => {
       return { remove: removeAppStateHandler };
     });
     jest.spyOn(Linking, 'openURL').mockReset().mockResolvedValue(true);
+  });
+
+  it('홈 진입과 재렌더링만으로 배경 제거 모델을 초기화하지 않는다', async () => {
+    process.env.EXPO_PUBLIC_WEB_URL = 'https://chapchap.example.com';
+    const { rerender } = await render(<HomeScreen />);
+    await rerender(<HomeScreen />);
+    expect(prepareNativeStickerBackground).not.toHaveBeenCalled();
   });
 
   it('푸시 알림을 누르면 알림의 상세 경로로 이동한다', async () => {
@@ -258,7 +272,7 @@ describe('<HomeScreen />', () => {
     const { getByTestId } = await render(<HomeScreen />);
 
     await act(async () => {
-      trackNativeAnalyticsEvent(ANALYTICS_EVENTS.stepCompleted, {
+      trackNativeAnalyticsEvent(ANALYTICS_EVENTS.screenViewed, {
         screen_name: 'REC_ReceiptScan',
       });
     });
@@ -293,7 +307,9 @@ describe('<HomeScreen />', () => {
         },
       });
       getByTestId('home-webview').props.onLoadStart();
-      trackNativeAnalyticsEvent(ANALYTICS_EVENTS.stepAttempted, { attempt_number: 1 });
+      trackNativeAnalyticsEvent(ANALYTICS_EVENTS.recordStarted, {
+        record_session_id: 'a6ef01b2-c347-401a-9dbc-25d68dc77042',
+      });
     });
 
     expect(mockInjectJavaScript).not.toHaveBeenCalled();
@@ -308,7 +324,7 @@ describe('<HomeScreen />', () => {
     });
 
     expect(mockInjectJavaScript).toHaveBeenCalledWith(
-      expect.stringContaining('"attempt_number":1')
+      expect.stringContaining('"record_session_id":"a6ef01b2-c347-401a-9dbc-25d68dc77042"')
     );
   });
 
@@ -636,5 +652,26 @@ describe('<HomeScreen />', () => {
 
     expect(hardwareBackHandler?.(hardwareBackPressEvent)).toBe(true);
     expect(mockGoBack).toHaveBeenCalledTimes(1);
+  });
+  it('분석 명령은 허용된 origin에서 검증된 값만 Firebase로 전달한다', async () => {
+    process.env.EXPO_PUBLIC_WEB_URL = 'https://chapchap.kr/';
+    const { getByTestId } = await render(<HomeScreen />);
+    const command = { action: 'identify', userId: 123 };
+    await act(async () => {
+      for (const [url, payload] of [
+        ['https://chapchap.kr/home', command],
+        ['https://evil.example.com/', command],
+        ['https://chapchap.kr/home', { ...command, email: 'private@example.com' }],
+      ]) {
+        await getByTestId('home-webview').props.onMessage({
+          nativeEvent: {
+            url,
+            data: JSON.stringify({ kind: 'event', type: 'analyticsCommand', payload }),
+          },
+        });
+      }
+    });
+    expect(handleAnalyticsCommand).toHaveBeenCalledTimes(1);
+    expect(handleAnalyticsCommand).toHaveBeenCalledWith(command);
   });
 });

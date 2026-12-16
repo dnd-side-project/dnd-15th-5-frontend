@@ -4,6 +4,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { createVersionedApiUrl } from '@/shared/utils/createVersionedApiUrl';
 
 import { createOAuthCallbackUrl, isOAuthCallbackUrl } from './oauthCallbackUrl';
+import { resolveOAuthSessionClose } from './resolveOAuthSessionClose';
 
 import type { SocialLoginProvider, SocialLoginResult } from '@chapchap/shared/bridge';
 
@@ -57,6 +58,7 @@ export const startSocialLogin = async (
 
   const redirectUrl = createOAuthCallbackUrl();
   const startUrl = createSocialLoginStartUrl(apiBaseUrl, provider, codeChallenge);
+  const startedAt = Date.now();
   const result = await WebBrowser.openAuthSessionAsync(startUrl, redirectUrl);
 
   if (result.type === 'success') {
@@ -64,7 +66,7 @@ export const startSocialLogin = async (
   }
 
   if (result.type === WebBrowser.WebBrowserResultType.CANCEL || result.type === 'dismiss') {
-    return { status: 'cancelled' };
+    return resolveOAuthSessionClose(startedAt);
   }
 
   return { status: 'error', error: result.type };

@@ -32,6 +32,13 @@ export default function SocialLoginCallback() {
 
 const getCallbackErrorContent = (error: Error) => {
   if (error instanceof AuthFlowError) {
+    if (error.code === AUTH_FLOW_ERROR_CODE.OAUTH_SESSION_EXPIRED) {
+      return {
+        title: '인증 시간이 오래 지났어요',
+        description: '인증이 만료됐을 수 있어요. 로그인 화면으로 돌아가 다시 시도해 주세요.',
+      };
+    }
+
     if (error.code === AUTH_FLOW_ERROR_CODE.ACCOUNT_WITHDRAWN) {
       return {
         title: '탈퇴한 계정은 로그인할 수 없어요',

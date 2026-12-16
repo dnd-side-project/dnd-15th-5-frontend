@@ -1,3 +1,5 @@
+import { isAnalyticsCommand } from '../analytics/contracts/guards';
+
 import { BRIDGE_MESSAGE_KIND, MAX_STICKER_IMAGE_BASE64_LENGTH } from './types';
 
 import type {
@@ -18,6 +20,7 @@ const BRIDGE_MESSAGE_TYPES: BridgeMessageType[] = [
   'removeStickerBackground',
   'cancelStickerBackground',
   'startSocialLogin',
+  'startAccountWithdrawal',
   'getCurrentPosition',
   'ping',
   'saveImage',
@@ -110,6 +113,10 @@ export const isBridgeRequest = (value: unknown): value is BridgeRequest => {
 
   if (value.type === 'saveImage') {
     return typeof value.payload.base64 === 'string' && typeof value.payload.fileName === 'string';
+  }
+
+  if (value.type === 'startAccountWithdrawal') {
+    return typeof value.payload.location === 'string' && value.payload.location.length > 0;
   }
 
   if (value.type === 'startSocialLogin') {
@@ -217,6 +224,14 @@ export const isBridgeResponse = (value: unknown): value is BridgeResponse => {
     return value.result.status === 'error' && typeof value.result.error === 'string';
   }
 
+  if (value.type === 'startAccountWithdrawal') {
+    return (
+      value.result.status === 'success' ||
+      value.result.status === 'cancelled' ||
+      (value.result.status === 'error' && typeof value.result.error === 'string')
+    );
+  }
+
   if (value.type === 'getRefreshToken') {
     return typeof value.result.refreshToken === 'string' || value.result.refreshToken === null;
   }
@@ -278,6 +293,8 @@ export const isBridgeEvent = (value: unknown): value is BridgeEvent => {
   if (!isRecord(value) || value.kind !== BRIDGE_MESSAGE_KIND.EVENT || !isRecord(value.payload)) {
     return false;
   }
+
+  if (value.type === 'analyticsCommand') return isAnalyticsCommand(value.payload);
 
   if (value.type === 'routeChanged') {
     return (

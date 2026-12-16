@@ -14,10 +14,17 @@ import {
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
 import { BOTTOM_TAB_BAR_HEIGHT_CSS } from '@/shared/layout/bottom-tab-bar';
 import PageHeader from '@/shared/layout/page-header';
+import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { useVisibleAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { StateView } from '@/shared/ui/state-view';
 
 export default function ReportPage() {
   const { data: report, hasReportError, isPending, refetch } = useCurrentReportQuery();
+
+  const analyticsRef = useVisibleAnalyticsScreen(
+    ANALYTICS_SCREEN_NAMES.report,
+    !isPending && !hasReportError
+  );
 
   if (hasReportError) {
     return (
@@ -40,10 +47,10 @@ export default function ReportPage() {
   const { monthLabel } = report;
 
   return (
-    <main aria-busy={isPending} className="overflow-hidden bg-primary-50 px-4">
+    <main ref={analyticsRef} aria-busy={isPending} className="overflow-hidden bg-primary-50 px-4">
       <PageHeader className="pb-3" title="리포트" />
       {isPending && (
-        <span className="sr-only" role="status">
+        <span data-analytics-public="" className="sr-only" role="status">
           리포트를 불러오는 중입니다.
         </span>
       )}

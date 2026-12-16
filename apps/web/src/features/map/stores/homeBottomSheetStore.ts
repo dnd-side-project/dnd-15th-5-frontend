@@ -2,6 +2,8 @@ import { create } from 'zustand';
 
 import type { BottomSheetSnapPoint } from '@/shared/ui/bottom-sheet';
 
+import type { AnalyticsEventProperties } from '@chapchap/shared/analytics';
+
 // NOTE: 홈 탭 클릭마다 순환하며, 최하단에서는 시트를 완전히 숨긴다.
 const HOME_BOTTOM_SHEET_SNAP_SEQUENCE: readonly BottomSheetSnapPoint[] = [
   'medium',
@@ -24,7 +26,11 @@ export type HomeBottomSheetContent =
   | { type: 'home' }
   | { type: 'recommendation' }
   | { type: 'recommendationPlace'; recommendationId: string }
-  | { type: 'selectedPlace'; stickerId: string }
+  | {
+      type: 'selectedPlace';
+      stickerId: string;
+      entrySource?: AnalyticsEventProperties['record_detail_viewed']['entry_source'];
+    }
   | {
       type: 'likedRecommendation';
       recommendationId: string;
@@ -46,7 +52,10 @@ type HomeBottomSheetStore = {
   showLikedRecommendation: (recommendationId: string) => void;
   showRecommendation: () => void;
   showRecommendationPlace: (recommendationId: string) => void;
-  showSelectedPlace: (stickerId: string) => void;
+  showSelectedPlace: (
+    stickerId: string,
+    entrySource?: AnalyticsEventProperties['record_detail_viewed']['entry_source']
+  ) => void;
   setVisibleHeight: (heightPx: number) => void;
   setTopActionBottom: (bottomPx: number) => void;
   setSnapPoint: (snapPoint: BottomSheetSnapPoint) => void;
@@ -95,7 +104,10 @@ export const useHomeBottomSheetStore = create<HomeBottomSheetStore>((set) => ({
   showRecommendation: () => set({ activeSheet: { type: 'recommendation' } }),
   showRecommendationPlace: (recommendationId) =>
     set({ activeSheet: { type: 'recommendationPlace', recommendationId } }),
-  showSelectedPlace: (stickerId) => set({ activeSheet: { type: 'selectedPlace', stickerId } }),
+  showSelectedPlace: (stickerId, entrySource) =>
+    set({
+      activeSheet: { type: 'selectedPlace', stickerId, ...(entrySource ? { entrySource } : {}) },
+    }),
   setVisibleHeight: (heightPx) =>
     set((state) => (state.visibleHeightPx === heightPx ? state : { visibleHeightPx: heightPx })),
   setTopActionBottom: (bottomPx) =>

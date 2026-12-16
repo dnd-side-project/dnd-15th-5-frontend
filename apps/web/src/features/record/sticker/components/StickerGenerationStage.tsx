@@ -1,3 +1,7 @@
+import { useState } from 'react';
+
+import { ANALYTICS_SCREEN_NAMES } from '@/shared/lib/analytics';
+import { useAnalyticsScreen } from '@/shared/lib/analytics/screen/useAnalyticsScreen';
 import { Spinner } from '@/shared/ui/spinner';
 
 import StickerReveal from './StickerReveal';
@@ -28,8 +32,17 @@ export default function StickerGenerationStage({
   onRevealLoad,
   onRevealError,
 }: StickerGenerationStageProps) {
+  const [reveal, setReveal] = useState({ original, started: false });
+  if (reveal.original !== original) setReveal({ original, started: false });
+  useAnalyticsScreen(
+    reveal.original === original && reveal.started
+      ? ANALYTICS_SCREEN_NAMES.stickerCreateAnimation
+      : ANALYTICS_SCREEN_NAMES.stickerCreate
+  );
   return (
     <section
+      data-analytics-public=""
+      data-analytics-private=""
       aria-label="스티커 생성"
       className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden"
     >
@@ -46,12 +59,16 @@ export default function StickerGenerationStage({
           src={sticker}
           isPaused={isPaused || isProcessing}
           onComplete={onRevealComplete}
-          onLoad={onRevealLoad}
+          onLoad={() => {
+            setReveal({ original, started: true });
+            onRevealLoad?.();
+          }}
           onError={onRevealError}
         />
       )}
       {isProcessing && (
         <div
+          data-analytics-public=""
           role="status"
           aria-label="스티커 생성 중"
           className="relative flex flex-col items-center gap-5 px-8 text-center"

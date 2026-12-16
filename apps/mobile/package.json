@@ -4,6 +4,8 @@
   "version": "0.0.0",
   "dependencies": {
     "@chapchap/shared": "workspace:*",
+    "@react-native-firebase/analytics": "^27.2.0",
+    "@react-native-firebase/app": "^27.2.0",
     "@sentry/react-native": "^8.24.0",
     "expo": "~57.0.11",
     "expo-build-properties": "~57.0.9",

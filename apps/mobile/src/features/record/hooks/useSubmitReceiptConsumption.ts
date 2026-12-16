@@ -1,9 +1,14 @@
+import { getAnalyticsErrorType } from '@chapchap/shared/analytics';
 import { useRef, useState } from 'react';
 
 import { createConsumption } from '@/features/record/apis/clients';
 import type { ReceiptDraft } from '@/features/record/types';
 import { createConsumptionRequest } from '@/features/record/utils/createConsumptionRequest';
 import { getRecordErrorMessage } from '@/features/record/utils/getRecordErrorMessage';
+import {
+  getNativeRecordSessionId,
+  nativeRecordAnalytics,
+} from '@/native/analytics/recordAnalytics';
 import { useToast } from '@/shared/ui/toast';
 
 import type { CreatedConsumptionPlace } from '@chapchap/shared/record';
@@ -34,15 +39,26 @@ export const useSubmitReceiptConsumption = ({ onSuccess }: UseSubmitReceiptConsu
     isSubmittingRef.current = true;
     setIsSubmitting(true);
 
+    const sessionId = getNativeRecordSessionId();
+    let failureStage: 'validation' | 'unknown' = 'validation';
     try {
       const request = createConsumptionRequest(draft);
+      failureStage = 'unknown';
       await createConsumption(request);
+      nativeRecordAnalytics(
+        { operation: 'completed', method: 'receipt', stickerType: 'none' },
+        sessionId
+      );
       onSuccess({
         placeName: request.placeName,
         latitude: request.latitude,
         longitude: request.longitude,
       });
     } catch (error) {
+      nativeRecordAnalytics(
+        { operation: 'failed', errorType: getAnalyticsErrorType(error, failureStage) },
+        sessionId
+      );
       showToast({
         type: 'error',
         message: getRecordErrorMessage(error) || CREATE_CONSUMPTION_ERROR_MESSAGE,

@@ -12,11 +12,6 @@ import { useCreatedConsumptionResult } from './useCreatedConsumptionResult';
 
 jest.mock('@/features/map/apis/hooks/useVisitedPlaceStickersQuery');
 jest.mock('@/shared/ui/toast', () => ({ useToast: jest.fn() }));
-jest.mock('@/shared/lib/analytics/mixpanel', () => ({
-  ANALYTICS_EVENTS: {},
-  trackAnalyticsEvent: jest.fn(),
-  trackUtTaskCompleted: jest.fn(),
-}));
 
 const firstVisitSticker = TEST_MAP_STICKERS[1]!;
 const createdPlace = {
