@@ -1,4 +1,12 @@
-import { Children, createContext, isValidElement, useContext, useRef, useState } from 'react';
+import {
+  Children,
+  useCallback,
+  createContext,
+  isValidElement,
+  useContext,
+  useRef,
+  useState,
+} from 'react';
 import { DayButton, DayPicker, Week } from 'react-day-picker';
 import { ko } from 'react-day-picker/locale';
 
@@ -85,10 +93,15 @@ export default function ReportStickerCalendar() {
   const [selectedDate, setSelectedDate] = useState<Date>();
   const [sheetDate, setSheetDate] = useState<Date>();
   const sheetTrigger = useRef<HTMLButtonElement>(null);
-  const closeSheet = () => {
+  const previousButtonRef = useRef<HTMLButtonElement>(null);
+  const closeSheet = useCallback(() => {
     setSheetDate(undefined);
-    sheetTrigger.current?.focus();
-  };
+    if (sheetTrigger.current?.isConnected) {
+      sheetTrigger.current.focus();
+    } else {
+      previousButtonRef.current?.focus();
+    }
+  }, []);
 
   return (
     <section aria-label="스티커 기록 달력" className="rounded-16 bg-neutral-00 px-3 py-4">
@@ -96,6 +109,7 @@ export default function ReportStickerCalendar() {
         <div className="flex items-center gap-1">
           <button
             type="button"
+            ref={previousButtonRef}
             aria-label={view === 'month' ? '이전 달' : '이전 주'}
             onClick={() => updateCursor(getNavigationDate(-1))}
             className="flex size-8 items-center justify-center rounded-08 text-neutral-600 focus-visible:outline-2 focus-visible:outline-primary-500"

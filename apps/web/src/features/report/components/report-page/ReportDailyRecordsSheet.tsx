@@ -1,4 +1,7 @@
+import { useRef } from 'react';
+
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
+import { useFocusTrap } from '@/shared/hooks/useFocusTrap';
 import { BottomSheet } from '@/shared/ui/bottom-sheet';
 import { StateView } from '@/shared/ui/state-view';
 import { formatDateLabel } from '@/shared/utils/formatDate';
@@ -20,9 +23,19 @@ export default function ReportDailyRecordsSheet({
   onClose: () => void;
 }) {
   const dateLabel = formatDateLabel(date);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(sheetRef, {
+    initialFocusSelector: '[data-daily-records-content]',
+    onEscape: onClose,
+  });
 
   return (
-    <div className="fixed z-dialog">
+    <div
+      className="fixed z-dialog"
+      ref={sheetRef}
+      role="dialog"
+      aria-label={`${dateLabel} 소비 기록`}
+    >
       <BottomSheet
         snapPoint="medium"
         snapPoints={['hidden', 'medium']}
@@ -36,10 +49,7 @@ export default function ReportDailyRecordsSheet({
           aria-label={`${dateLabel} 소비 기록`}
           className="flex min-h-full flex-col"
           tabIndex={-1}
-          ref={(element) => element?.focus()}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') onClose();
-          }}
+          data-daily-records-content=""
         >
           <h2 className="mb-4 text-title-02-semibold text-neutral-700">{dateLabel}</h2>
           {records.length > 0 ? (
