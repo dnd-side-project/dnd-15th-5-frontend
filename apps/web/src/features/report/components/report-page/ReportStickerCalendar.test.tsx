@@ -3,8 +3,8 @@ import { MemoryRouter } from 'react-router-dom';
 
 import ReportStickerCalendar from './ReportStickerCalendar';
 
-it('시트를 닫으면 선택했던 날짜로 포커스를 복원한다', () => {
-  render(
+it('재렌더링 시 시트 포커스를 유지하고 닫으면 선택했던 날짜로 복원한다', () => {
+  const { rerender } = render(
     <MemoryRouter>
       <ReportStickerCalendar />
     </MemoryRouter>
@@ -18,6 +18,12 @@ it('시트를 닫으면 선택했던 날짜로 포커스를 복원한다', () =>
   fireEvent.click(dateButton!);
   const handle = screen.getByRole('button', { name: '바텀시트 높이 조절' });
   handle.focus();
+  rerender(
+    <MemoryRouter>
+      <ReportStickerCalendar />
+    </MemoryRouter>
+  );
+  expect(handle).toHaveFocus();
   fireEvent.keyDown(handle, { key: 'Escape' });
   expect(dateButton).toHaveFocus();
 });
