@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
-export function useReportCalendarNavigation() {
+/** 주·월 이동을 관리하며 마지막 허용 월의 남은 주까지 탐색할 수 있습니다. */
+export const useReportCalendarNavigation = () => {
   const [today] = useState(() => new Date());
   const [cursor, setCursor] = useState(today);
   const [view, setView] = useState<'week' | 'month'>('month');
@@ -23,4 +24,4 @@ export function useReportCalendarNavigation() {
   };
 
   return { today, cursor, view, setView, year, month, endMonth, getNavigationDate, updateCursor };
-}
+};

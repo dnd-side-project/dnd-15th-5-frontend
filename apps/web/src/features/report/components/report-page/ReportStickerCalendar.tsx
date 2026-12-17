@@ -94,7 +94,7 @@ export default function ReportStickerCalendar() {
   const [sheetDate, setSheetDate] = useState<Date>();
   const sheetTrigger = useRef<HTMLButtonElement>(null);
   const previousButtonRef = useRef<HTMLButtonElement>(null);
-  const closeSheet = useCallback(() => {
+  const handleSheetClose = useCallback(() => {
     setSheetDate(undefined);
     if (sheetTrigger.current?.isConnected) {
       sheetTrigger.current.focus();
@@ -181,7 +181,7 @@ export default function ReportStickerCalendar() {
         <ReportDailyRecordsSheet
           date={sheetDate}
           records={getSampleDailyRecords(sheetDate, today)}
-          onClose={closeSheet}
+          onClose={handleSheetClose}
         />
       )}
     </section>

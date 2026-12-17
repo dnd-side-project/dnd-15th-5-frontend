@@ -13,15 +13,17 @@ type DailyRecord = {
   visitLabel: string;
 };
 
+type ReportDailyRecordsSheetProps = {
+  date: Date;
+  records: DailyRecord[];
+  onClose: () => void;
+};
+
 export default function ReportDailyRecordsSheet({
   date,
   records,
   onClose,
-}: {
-  date: Date;
-  records: DailyRecord[];
-  onClose: () => void;
-}) {
+}: ReportDailyRecordsSheetProps) {
   const dateLabel = formatDateLabel(date);
   const sheetRef = useRef<HTMLDivElement>(null);
   useFocusTrap(sheetRef, {
