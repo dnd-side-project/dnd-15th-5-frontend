@@ -14,7 +14,7 @@ import type { To } from 'react-router-dom';
 type StateViewBaseProps = {
   /** Replay에 공개할 서비스 안내 문구만 사용합니다. DB 값·사용자 입력을 보간하지 않습니다. */
   title: string;
-  description: string;
+  description?: string;
   headingAs: 'h1' | 'h2' | 'h3';
   imageSrc?: string;
   className?: string;
@@ -115,12 +115,14 @@ export function StateView(props: StateViewProps) {
       >
         {title}
       </Heading>
-      <p
-        data-analytics-public=""
-        className="mt-2 break-keep whitespace-pre-line text-pretty text-body-02-semibold text-neutral-400"
-      >
-        {description}
-      </p>
+      {description && (
+        <p
+          data-analytics-public=""
+          className="mt-2 break-keep whitespace-pre-line text-pretty text-body-02-semibold text-neutral-400"
+        >
+          {description}
+        </p>
+      )}
 
       {actionLabel && (
         <StateViewAction actionLabel={actionLabel} onAction={props.onAction} to={props.to} />

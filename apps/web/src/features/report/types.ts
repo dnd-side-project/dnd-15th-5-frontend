@@ -97,16 +97,6 @@ export type MonthlyReportUnavailable = {
 /** 월간 리포트 API에서 만들 수 있는 생성·미생성 화면 데이터입니다. */
 export type MonthlyReportData = MonthlyReport | MonthlyReportUnavailable;
 
-/** 주간 캘린더의 날짜별 기록 상태입니다. */
-export type WeeklyRecord = {
-  count?: number;
-  date: number;
-  dateValue: string;
-  day: string;
-  isFuture?: boolean;
-  isToday?: boolean;
-};
-
 /** 스티커보드의 날짜별 사진·이모지 이미지 묶음입니다. */
 export type MonthlyStickerRecordGroup = {
   date: string;
