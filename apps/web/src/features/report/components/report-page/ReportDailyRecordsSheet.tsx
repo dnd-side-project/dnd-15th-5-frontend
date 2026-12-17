@@ -1,6 +1,7 @@
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
 import { BottomSheet } from '@/shared/ui/bottom-sheet';
 import { StateView } from '@/shared/ui/state-view';
+import { formatDateLabel } from '@/shared/utils/formatDate';
 
 type DailyRecord = {
   image: string;
@@ -8,8 +9,6 @@ type DailyRecord = {
   category: string;
   visitLabel: string;
 };
-
-const dateFormatter = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'long' });
 
 export default function ReportDailyRecordsSheet({
   date,
@@ -20,7 +19,7 @@ export default function ReportDailyRecordsSheet({
   records: DailyRecord[];
   onClose: () => void;
 }) {
-  const dateLabel = dateFormatter.format(date);
+  const dateLabel = formatDateLabel(date);
 
   return (
     <div className="fixed z-dialog">

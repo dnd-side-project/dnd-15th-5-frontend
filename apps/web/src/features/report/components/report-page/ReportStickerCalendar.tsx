@@ -10,6 +10,7 @@ import {
 import { ChevronRightIcon } from '@/shared/assets/icons';
 import { cn } from '@/shared/lib/cn';
 import { SegmentedToggle } from '@/shared/ui/segmented-toggle';
+import { formatDateLabel } from '@/shared/utils/formatDate';
 
 import ReportDailyRecordsSheet from './ReportDailyRecordsSheet';
 
@@ -159,11 +160,7 @@ export default function ReportStickerCalendar() {
             hidden: 'invisible',
             footer: 'sr-only',
           }}
-          footer={
-            selectedDate
-              ? `${selectedDate.getFullYear()}년 ${selectedDate.getMonth() + 1}월 ${selectedDate.getDate()}일 선택됨`
-              : undefined
-          }
+          footer={selectedDate ? `${formatDateLabel(selectedDate)} 선택됨` : undefined}
         />
       </CalendarContext.Provider>
       {sheetDate && (
