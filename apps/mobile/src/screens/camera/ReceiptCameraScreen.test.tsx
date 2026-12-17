@@ -1,8 +1,12 @@
 import { act, fireEvent, render } from '@testing-library/react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 
 import { requestWebViewNavigation } from '@/bridge/webViewNavigation';
 import { recognizeReceipt } from '@/features/record/apis/clients';
+import {
+  nativeRecordAnalytics,
+  startNativeReceiptAnalytics,
+} from '@/native/analytics/recordAnalytics';
 import { releaseTemporaryImage, trackTemporaryImage } from '@/native/image/temporaryImageFiles';
 import { normalizeReceiptImage } from '@/native/receipt/normalizeReceiptImage';
 import { pickReceiptImageFromLibrary } from '@/native/receipt/pickReceiptImageFromLibrary';
@@ -12,11 +16,11 @@ import ReceiptCameraScreen from './ReceiptCameraScreen';
 const mockTakePictureAsync = jest.fn();
 const mockShowToast = jest.fn();
 let mockScanId = '';
-let mockScanActive = true;
+let mockScanController: AbortController;
 const mockFinishReceiptScan = jest.fn();
 jest.mock('@/native/receipt/scanReceipt', () => ({
   finishReceiptScan: (...args: unknown[]) => mockFinishReceiptScan(...args),
-  isReceiptScanActive: () => mockScanActive,
+  getReceiptScanSignal: () => mockScanController.signal,
 }));
 
 jest.mock('expo-camera', () => {
@@ -38,10 +42,15 @@ jest.mock('expo-camera', () => {
 });
 
 jest.mock('expo-router', () => ({
+  useFocusEffect: jest.fn(),
   useLocalSearchParams: () => ({ scanId: mockScanId }),
   router: { back: jest.fn(), dismissTo: jest.fn(), replace: jest.fn() },
 }));
 jest.mock('@/bridge/webViewNavigation', () => ({ requestWebViewNavigation: jest.fn() }));
+jest.mock('@/native/analytics/recordAnalytics', () => ({
+  nativeRecordAnalytics: jest.fn(),
+  startNativeReceiptAnalytics: jest.fn(),
+}));
 jest.mock('@/native/receipt/normalizeReceiptImage', () => ({ normalizeReceiptImage: jest.fn() }));
 jest.mock('@/native/image/temporaryImageFiles', () => ({
   releaseTemporaryImage: jest.fn(),
@@ -66,8 +75,9 @@ const mockReplace = jest.mocked(router.replace);
 describe('<ReceiptCameraScreen />', () => {
   beforeEach(() => {
     mockScanId = '';
-    mockScanActive = true;
+    mockScanController = new AbortController();
     jest.clearAllMocks();
+    mockFinishReceiptScan.mockImplementation(() => mockScanController.abort());
     jest.useFakeTimers();
     mockRecognizeReceipt.mockResolvedValue({
       receiptImageId: 15,
@@ -79,7 +89,7 @@ describe('<ReceiptCameraScreen />', () => {
     });
   });
 
-  it('웹 기록에서 촬영하면 확인 화면을 열지 않고 OCR 결과를 웹으로 반환한다', async () => {
+  it('웹 촬영에 성공하면 카메라 언마운트 전에 OCR 결과를 웹으로 확정한다', async () => {
     mockScanId = 'web-scan-01';
     const picture = { uri: 'file://receipt.jpg', width: 100, height: 100 };
     mockTakePictureAsync.mockResolvedValue(picture);
@@ -93,10 +103,6 @@ describe('<ReceiptCameraScreen />', () => {
     expect(router.back).toHaveBeenCalled();
     expect(mockReplace).not.toHaveBeenCalled();
     expect(releaseTemporaryImage).toHaveBeenCalledWith('file://normalized.jpg');
-    await unmount();
-    await act(async () => {
-      await Promise.resolve();
-    });
     expect(mockFinishReceiptScan).toHaveBeenCalledWith('web-scan-01', {
       status: 'success',
       receipt: {
@@ -107,15 +113,21 @@ describe('<ReceiptCameraScreen />', () => {
         shop: null,
       },
     });
+    expect(mockScanController.signal.aborted).toBe(true);
+    await unmount();
+    expect(mockFinishReceiptScan).toHaveBeenCalledTimes(1);
     expect(releaseTemporaryImage).toHaveBeenCalledWith('file://receipt.jpg');
   });
 
   it('웹 기록의 영수증 촬영을 취소하면 홈 이동 없이 취소를 반환한다', async () => {
     mockScanId = 'web-scan-cancel';
     const { getByRole, unmount } = await render(<ReceiptCameraScreen />);
+    expect(startNativeReceiptAnalytics).not.toHaveBeenCalled();
+    expect(nativeRecordAnalytics).toHaveBeenCalledWith({ operation: 'step', step: 'camera' });
     await fireEvent.press(getByRole('button', { name: '영수증 촬영 취소' }));
     expect(router.back).toHaveBeenCalled();
     expect(requestWebViewNavigation).not.toHaveBeenCalled();
+    expect(nativeRecordAnalytics).not.toHaveBeenCalledWith({ operation: 'cancelled' });
     await unmount();
     await act(async () => {
       await Promise.resolve();
@@ -310,6 +322,7 @@ describe('<ReceiptCameraScreen />', () => {
 
   it('X 버튼에서 나가기를 확인하면 기록 화면을 닫고 메인 WebView를 홈으로 이동시킨다', async () => {
     const { findByText, getByRole } = await render(<ReceiptCameraScreen />);
+    expect(startNativeReceiptAnalytics).toHaveBeenCalledTimes(1);
 
     await act(async () => {
       fireEvent.press(getByRole('button', { name: '기록 닫고 홈으로 이동' }));
@@ -317,6 +330,7 @@ describe('<ReceiptCameraScreen />', () => {
 
     await findByText('기록 작성을 그만둘까요?');
     expect(requestWebViewNavigation).not.toHaveBeenCalled();
+    expect(nativeRecordAnalytics).not.toHaveBeenCalledWith({ operation: 'cancelled' });
 
     await act(async () => {
       fireEvent.press(getByRole('button', { name: '나가기' }));
@@ -324,6 +338,7 @@ describe('<ReceiptCameraScreen />', () => {
 
     expect(requestWebViewNavigation).toHaveBeenCalledWith('/home');
     expect(router.dismissTo).toHaveBeenCalledWith('/');
+    expect(nativeRecordAnalytics).toHaveBeenCalledWith({ operation: 'cancelled' });
   });
 
   it('촬영한 이미지를 처리하는 동안 스캔 로딩 화면을 보여준다', async () => {
@@ -464,7 +479,10 @@ describe('<ReceiptCameraScreen />', () => {
     await act(async () => {
       fireEvent.press(getByRole('button', { name: '영수증 촬영' }));
     });
+    const signal = mockRecognizeReceipt.mock.calls[0][1];
+    expect(signal.aborted).toBe(false);
     await unmount();
+    expect(signal.aborted).toBe(true);
     expect(releaseTemporaryImage).not.toHaveBeenCalledWith('file://captured.jpg');
     await act(async () => {
       resolveOcr({ receiptImageId: 15 });
@@ -484,19 +502,110 @@ describe('<ReceiptCameraScreen />', () => {
       height: 100,
     });
     mockNormalizeReceiptImage.mockResolvedValue({ uri: 'file://normalized.jpg' });
+    mockRecognizeReceipt.mockImplementationOnce(
+      (_, signal) =>
+        new Promise((_, reject) => {
+          signal.addEventListener('abort', () => reject(new Error('aborted')));
+        })
+    );
     const { getByRole, unmount } = await render(<ReceiptCameraScreen />);
+    await fireEvent.press(getByRole('button', { name: '사진 보관함에서 선택' }));
+    const signal = mockRecognizeReceipt.mock.calls[0][1];
+    expect(signal.aborted).toBe(false);
     await act(async () => {
-      fireEvent.press(getByRole('button', { name: '사진 보관함에서 선택' }));
-      await Promise.resolve();
-      mockScanActive = false;
-      await jest.runAllTimersAsync();
+      mockScanController.abort();
     });
+    expect(signal.aborted).toBe(true);
+    expect(mockShowToast).toHaveBeenCalledWith({
+      message: '촬영 대기 시간이 지났어요. 닫고 다시 촬영해주세요.',
+      type: 'info',
+    });
+    expect(getByRole('button', { name: '영수증 촬영 취소' })).toBeEnabled();
     await unmount();
     expect(trackTemporaryImage).not.toHaveBeenCalledWith('file://gallery.jpg');
     expect(releaseTemporaryImage).toHaveBeenCalledWith('file://gallery.jpg');
     expect(releaseTemporaryImage).toHaveBeenCalledWith('file://normalized.jpg');
     expect(router.back).not.toHaveBeenCalled();
     expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it('인식 중 상단 뒤로가기는 OCR을 취소하고 카메라에서 다시 시도할 수 있게 한다', async () => {
+    mockTakePictureAsync.mockResolvedValue({ uri: 'file://captured.jpg', width: 100, height: 100 });
+    mockNormalizeReceiptImage.mockResolvedValue({ uri: 'file://normalized.jpg' });
+    let rejectOcr: (error: Error) => void = () => {};
+    mockRecognizeReceipt.mockReturnValueOnce(
+      new Promise((_, reject) => {
+        rejectOcr = reject;
+      })
+    );
+    const { getByRole, queryByRole } = await render(<ReceiptCameraScreen />);
+    await fireEvent.press(getByRole('button', { name: '영수증 촬영' }));
+    const signal = mockRecognizeReceipt.mock.calls[0][1];
+    const backButton = getByRole('button', { name: '인식 취소하고 카메라로 돌아가기' });
+    expect(backButton).toHaveStyle({ top: 65 });
+    expect(backButton).toBeEnabled();
+    await fireEvent.press(backButton);
+    expect(signal.aborted).toBe(true);
+
+    await act(async () => {
+      rejectOcr(new Error('늦은 OCR 오류'));
+    });
+    expect(queryByRole('progressbar')).toBeNull();
+    expect(router.back).not.toHaveBeenCalled();
+    expect(mockShowToast).not.toHaveBeenCalled();
+    expect(mockReplace).not.toHaveBeenCalled();
+    expect(nativeRecordAnalytics).not.toHaveBeenCalledWith({ operation: 'cancelled' });
+
+    await act(async () => {
+      fireEvent.press(getByRole('button', { name: '영수증 촬영' }));
+      await jest.runAllTimersAsync();
+    });
+    expect(mockRecognizeReceipt).toHaveBeenCalledTimes(2);
+    expect(mockRecognizeReceipt.mock.calls[1][1].aborted).toBe(false);
+    expect(mockReplace).toHaveBeenCalledTimes(1);
+  });
+
+  it('카메라가 화면 스택에 남아도 포커스를 잃으면 OCR을 취소한다', async () => {
+    mockTakePictureAsync.mockResolvedValue({ uri: 'file://captured.jpg', width: 100, height: 100 });
+    mockNormalizeReceiptImage.mockResolvedValue({ uri: 'file://normalized.jpg' });
+    mockRecognizeReceipt.mockImplementationOnce(
+      (_, signal) =>
+        new Promise((_, reject) => {
+          signal.addEventListener('abort', () => reject(new Error('aborted')));
+        })
+    );
+    const { getByRole } = await render(<ReceiptCameraScreen />);
+    const cleanup = jest.mocked(useFocusEffect).mock.calls[0][0]();
+
+    await fireEvent.press(getByRole('button', { name: '영수증 촬영' }));
+    await act(async () => {
+      cleanup?.();
+    });
+    expect(mockRecognizeReceipt.mock.calls[0][1].aborted).toBe(true);
+    expect(mockShowToast).not.toHaveBeenCalled();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it('OCR 연결 오류를 안내하고 중복 호출 없이 재시도할 수 있게 한다', async () => {
+    mockTakePictureAsync.mockResolvedValue({ uri: 'file://captured.jpg', width: 100, height: 100 });
+    mockNormalizeReceiptImage.mockResolvedValue({ uri: 'file://normalized.jpg' });
+    mockRecognizeReceipt.mockRejectedValueOnce(new TypeError('Network request failed'));
+    const { getByRole } = await render(<ReceiptCameraScreen />);
+    const capture = getByRole('button', { name: '영수증 촬영' });
+    await act(async () => {
+      await fireEvent.press(capture);
+      await fireEvent.press(capture);
+      await jest.runAllTimersAsync();
+    });
+    expect(mockRecognizeReceipt).toHaveBeenCalledTimes(1);
+    expect(mockShowToast).toHaveBeenCalledWith({ message: 'Network request failed', type: 'info' });
+    expect(getByRole('button', { name: '영수증 촬영' })).toBeEnabled();
+
+    await act(async () => {
+      fireEvent.press(getByRole('button', { name: '영수증 촬영' }));
+      await jest.runAllTimersAsync();
+    });
+    expect(mockReplace).toHaveBeenCalledTimes(1);
   });
 
   it('화면 이탈 후 선택기가 반환한 캐시 복사본도 정리한다', async () => {

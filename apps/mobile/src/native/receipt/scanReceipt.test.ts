@@ -1,7 +1,7 @@
 import { Camera } from 'expo-camera';
 import { router } from 'expo-router';
 
-import { finishReceiptScan, isReceiptScanActive, scanReceipt } from './scanReceipt';
+import { finishReceiptScan, getReceiptScanSignal, scanReceipt } from './scanReceipt';
 
 jest.mock('expo-camera', () => ({ Camera: { requestCameraPermissionsAsync: jest.fn() } }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
@@ -35,7 +35,7 @@ it('영수증 카메라에 요청 ID를 전달하고 인식 결과를 반환한�
   };
   finishReceiptScan(id, { status: 'success', receipt });
   await expect(request).resolves.toEqual({ status: 'success', receipt });
-  expect(isReceiptScanActive(id)).toBe(false);
+  expect(getReceiptScanSignal(id)).toBeUndefined();
 });
 it('중복 요청과 이전 요청의 늦은 결과를 차단한다', async () => {
   const request = scanReceipt();
@@ -43,7 +43,7 @@ it('중복 요청과 이전 요청의 늦은 결과를 차단한다', async () =
   const id = getId();
   await expect(scanReceipt()).rejects.toThrow('이미');
   finishReceiptScan('old-id', { status: 'cancelled' });
-  expect(isReceiptScanActive(id)).toBe(true);
+  expect(getReceiptScanSignal(id)?.aborted).toBe(false);
   finishReceiptScan(id, { status: 'cancelled' });
   await expect(request).resolves.toEqual({ status: 'cancelled' });
 });
@@ -56,8 +56,12 @@ it('시간이 지나면 요청을 취소하고 새 촬영을 허용한다', asyn
   jest.useFakeTimers();
   const request = scanReceipt();
   await Promise.resolve();
+  const id = getId();
+  const signal = getReceiptScanSignal(id);
+  expect(signal?.aborted).toBe(false);
   jest.advanceTimersByTime(4 * 60_000);
   await expect(request).resolves.toEqual({ status: 'cancelled' });
-  expect(isReceiptScanActive(getId())).toBe(false);
+  expect(signal?.aborted).toBe(true);
+  expect(getReceiptScanSignal(id)).toBeUndefined();
   jest.useRealTimers();
 });

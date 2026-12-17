@@ -1,6 +1,6 @@
 import { CameraView } from 'expo-camera';
-import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -20,13 +20,11 @@ import {
 } from '@/native/analytics/recordAnalytics';
 import { releaseTemporaryImage, trackTemporaryImage } from '@/native/image/temporaryImageFiles';
 import { pickReceiptImageFromLibrary } from '@/native/receipt/pickReceiptImageFromLibrary';
-import { finishReceiptScan, isReceiptScanActive } from '@/native/receipt/scanReceipt';
+import { finishReceiptScan, getReceiptScanSignal } from '@/native/receipt/scanReceipt';
 import { CloseIcon, GalleryIcon } from '@/shared/assets/icons';
 import { useCameraPinchZoom } from '@/shared/hooks/useCameraPinchZoom';
 import { BackButton } from '@/shared/ui/back-button';
 import { useToast } from '@/shared/ui/toast';
-
-import type { BridgeResult } from '@chapchap/shared/bridge';
 
 /**
  * 영수증을 촬영하는 화면.
@@ -42,28 +40,27 @@ export default function ReceiptCameraScreen() {
     nativeRecordAnalytics({ operation: 'step', step: 'camera' });
   }, [scanId]);
   const mounted = useRef(false);
-  const sourceImageUri = useRef<string | null>(null);
-  const isProcessingRef = useRef(false);
-  const scanResult = useRef<BridgeResult<'scanReceipt'> | null>(null);
+  const activeAttempt = useRef<AbortController | null>(null);
+  const completedSourceUri = useRef<string | null>(null);
   useEffect(() => {
     mounted.current = true;
+    const scanSignal = scanId ? getReceiptScanSignal(scanId) : undefined;
     return () => {
       mounted.current = false;
+      activeAttempt.current?.abort();
       void Promise.resolve().then(() => {
-        if (!mounted.current && !isProcessingRef.current) {
-          releaseTemporaryImage(sourceImageUri.current);
-          sourceImageUri.current = null;
-        }
-        if (!mounted.current && scanId)
-          finishReceiptScan(scanId, scanResult.current ?? { status: 'cancelled' });
+        if (mounted.current) return;
+        releaseTemporaryImage(completedSourceUri.current);
+        completedSourceUri.current = null;
+        if (scanSignal && !scanSignal.aborted) finishReceiptScan(scanId, { status: 'cancelled' });
       });
     };
   }, [scanId]);
+  useFocusEffect(useCallback(() => () => activeAttempt.current?.abort(), []));
 
   const insets = useSafeAreaInsets();
   const { showToast } = useToast();
   const cameraRef = useRef<CameraView>(null);
-  const isScanVisibleRef = useRef(false);
   const [isCameraReady, setIsCameraReady] = useState(false);
   const { zoom, selectedLens, panHandlers, loadLenses } = useCameraPinchZoom(cameraRef);
   // NOTE: 촬영과 갤러리 선택 중 하나만 동시에 진행될 수 있어 상태 하나로 함께 관리한다.
@@ -71,26 +68,9 @@ export default function ReceiptCameraScreen() {
   const [isExitConfirmOpen, setIsExitConfirmOpen] = useState(false);
   const [scanImageUri, setScanImageUri] = useState<string | null>(null);
 
-  const resetProcessing = () => {
-    releaseTemporaryImage(sourceImageUri.current);
-    sourceImageUri.current = null;
-    isProcessingRef.current = false;
-    if (isScanVisibleRef.current) {
-      setIsCameraReady(false);
-    }
-    isScanVisibleRef.current = false;
-    setIsProcessing(false);
-    setScanImageUri(null);
-  };
-
   const handleCameraReady = () => {
     setIsCameraReady(true);
     loadLenses();
-  };
-
-  const showScanLoading = (imageUri: string) => {
-    isScanVisibleRef.current = true;
-    setScanImageUri(imageUri);
   };
 
   const handleClose = () => {
@@ -103,121 +83,124 @@ export default function ReceiptCameraScreen() {
     router.dismissTo('/');
   };
 
-  const startProcessing = () => {
-    if (scanId && !isReceiptScanActive(scanId)) {
-      showToast({ message: '촬영 대기 시간이 지났어요. 닫고 다시 촬영해주세요.', type: 'info' });
-      return false;
-    }
-    if (isProcessingRef.current) {
-      return false;
-    }
-
-    isProcessingRef.current = true;
-    setIsProcessing(true);
-    return true;
-  };
+  const showExpiredScan = () =>
+    showToast({ message: '촬영 대기 시간이 지났어요. 닫고 다시 촬영해주세요.', type: 'info' });
 
   const completeReceiptScan = (receipt: Awaited<ReturnType<typeof processReceiptImage>>) => {
-    if (!mounted.current) return false;
-    if (scanId && !isReceiptScanActive(scanId)) {
-      resetProcessing();
-      return false;
-    }
     const webReceipt = scanId ? createReceiptScanData(receipt) : null;
 
     if (webReceipt) {
-      scanResult.current = { status: 'success', receipt: webReceipt };
       router.back();
-      return false;
-    } else {
-      router.replace({ pathname: '/receipt-confirm', params: createReceiptConfirmParams(receipt) });
-      return true;
+      finishReceiptScan(scanId, { status: 'success', receipt: webReceipt });
+      return;
     }
+    router.replace({ pathname: '/receipt-confirm', params: createReceiptConfirmParams(receipt) });
   };
 
-  const processAndCompleteReceipt = async (image: Parameters<typeof processReceiptImage>[0]) => {
-    const receipt = await processReceiptImage(image);
-    let transferredToConfirm = false;
-    try {
-      transferredToConfirm = completeReceiptScan(receipt);
-    } finally {
-      if (!transferredToConfirm) releaseTemporaryImage(receipt.uri);
-    }
-  };
-
-  const finishProcessing = () => {
-    isProcessingRef.current = false;
-    if (!mounted.current) {
-      releaseTemporaryImage(sourceImageUri.current);
-      sourceImageUri.current = null;
-    }
-  };
-
-  const handleCapture = async () => {
-    if (!cameraRef.current || !isCameraReady || !startProcessing()) {
+  const runReceiptAttempt = async (
+    inputMethod: 'camera' | 'photo_library',
+    getImage: () => Promise<Parameters<typeof processReceiptImage>[0] | null>
+  ) => {
+    if (activeAttempt.current || completedSourceUri.current) return;
+    const scanSignal = scanId ? getReceiptScanSignal(scanId) : undefined;
+    if (scanId && (!scanSignal || scanSignal.aborted)) {
+      showExpiredScan();
       return;
     }
 
+    const controller = new AbortController();
+    const cancel = () => controller.abort();
+    scanSignal?.addEventListener('abort', cancel);
+    activeAttempt.current = controller;
+    setIsProcessing(true);
+
+    let sourceUri: string | undefined;
+    let normalizedUri: string | undefined;
+    let didShowPreview = false;
+    let didNavigate = false;
     try {
+      const image = await getImage();
+      sourceUri = image?.uri;
+      if (!image || controller.signal.aborted || !mounted.current) return;
+
+      didShowPreview = true;
+      setScanImageUri(image.uri);
+
+      const receipt = await processReceiptImage(image, controller.signal);
+      normalizedUri = receipt.uri;
+      if (controller.signal.aborted || !mounted.current) return;
+
+      completeReceiptScan(receipt);
+      didNavigate = true;
+      if (mounted.current) completedSourceUri.current = sourceUri ?? null;
+    } catch (error) {
+      if (!mounted.current || controller.signal.aborted) return;
+      const message = getRecordErrorMessage(error);
+      if (message) {
+        showToast({ message, type: 'info' });
+        return;
+      }
+      Alert.alert(
+        inputMethod === 'camera' ? '사진을 처리하지 못했습니다' : '사진을 가져오지 못했습니다'
+      );
+    } finally {
+      scanSignal?.removeEventListener('abort', cancel);
+      if (!didNavigate || scanId) releaseTemporaryImage(normalizedUri);
+      if (!didNavigate || !mounted.current) releaseTemporaryImage(sourceUri);
+      activeAttempt.current = null;
+      if (mounted.current && !didNavigate) {
+        if (didShowPreview) setIsCameraReady(false);
+        setScanImageUri(null);
+        setIsProcessing(false);
+        if (scanSignal?.aborted) showExpiredScan();
+      }
+    }
+  };
+
+  const handleCapture = () => {
+    const camera = cameraRef.current;
+    if (!camera || !isCameraReady) return;
+
+    void runReceiptAttempt('camera', async () => {
       // NOTE: 압축은 normalizeReceiptImage가 백엔드 제약에 맞춰 처리하므로 최대 화질로 촬영한다.
-      const picture = await cameraRef.current.takePictureAsync();
-      sourceImageUri.current = picture.uri;
+      const picture = await camera.takePictureAsync();
       trackTemporaryImage(picture.uri);
-      if (!mounted.current) return;
-      showScanLoading(picture.uri);
-      await processAndCompleteReceipt(picture);
-    } catch (error) {
-      if (!mounted.current) return;
-      // NOTE: 촬영에 실패해도 화면을 유지해 다시 시도할 수 있게 한다.
-      resetProcessing();
-      const serverErrorMessage = getRecordErrorMessage(error);
-
-      if (serverErrorMessage) {
-        showToast({ message: serverErrorMessage, type: 'info' });
-        return;
-      }
-
-      Alert.alert('사진을 처리하지 못했습니다', error instanceof Error ? error.message : undefined);
-    } finally {
-      finishProcessing();
-    }
+      return picture;
+    });
   };
 
-  const handlePickFromLibrary = async () => {
-    if (!startProcessing()) {
-      return;
-    }
-
-    try {
+  const handlePickFromLibrary = () => {
+    void runReceiptAttempt('photo_library', async () => {
       const picked = await pickReceiptImageFromLibrary();
-      if (picked.status === 'picked') sourceImageUri.current = picked.uri;
-      if (!mounted.current) return;
-
-      if (picked.status === 'cancelled') {
-        resetProcessing();
-        return;
-      }
-      showScanLoading(picked.uri);
-      await processAndCompleteReceipt(picked);
-    } catch (error) {
-      if (!mounted.current) return;
-      resetProcessing();
-      const serverErrorMessage = getRecordErrorMessage(error);
-
-      if (serverErrorMessage) {
-        showToast({ message: serverErrorMessage, type: 'info' });
-        return;
-      }
-
-      // NOTE: 권한 거부는 다시 시도해도 바뀌지 않아 원인을 알려준다.
-      Alert.alert('사진을 가져오지 못했습니다', error instanceof Error ? error.message : undefined);
-    } finally {
-      finishProcessing();
-    }
+      return picked.status === 'picked' ? picked : null;
+    });
   };
+
+  const isBackDisabled = isProcessing && !scanImageUri;
+  const backButton = (
+    <BackButton
+      onPress={() => {
+        if (scanImageUri) {
+          activeAttempt.current?.abort();
+          return;
+        }
+        router.back();
+      }}
+      disabled={isBackDisabled}
+      variant="light"
+      accessibilityLabel={scanImageUri ? '인식 취소하고 카메라로 돌아가기' : undefined}
+      className={`absolute left-4 ${isBackDisabled ? 'opacity-40' : ''}`}
+      style={{ top: insets.top + RECEIPT_BACK_BUTTON_SAFE_AREA_OFFSET }}
+    />
+  );
 
   if (scanImageUri) {
-    return <ReceiptScanLoading imageUri={scanImageUri} />;
+    return (
+      <View className="flex-1">
+        <ReceiptScanLoading imageUri={scanImageUri} />
+        {backButton}
+      </View>
+    );
   }
 
   return (
@@ -243,13 +226,7 @@ export default function ReceiptCameraScreen() {
         </View>
       </View>
 
-      <BackButton
-        onPress={() => router.back()}
-        disabled={isProcessing}
-        variant="light"
-        className={`absolute left-4 ${isProcessing ? 'opacity-40' : ''}`}
-        style={{ top: insets.top + RECEIPT_BACK_BUTTON_SAFE_AREA_OFFSET }}
-      />
+      {backButton}
 
       <Pressable
         onPress={() => (scanId ? handleClose() : setIsExitConfirmOpen(true))}

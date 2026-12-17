@@ -4,7 +4,7 @@ import {
   setRefreshToken,
 } from '@/native/auth/authTokenStorage';
 
-import { clearAccessToken } from './accessTokenMemory';
+import { clearAccessToken, setAccessToken } from './accessTokenMemory';
 import { authenticatedRequest, NativeApiError } from './authenticatedRequest';
 
 jest.mock('@/native/auth/authTokenStorage', () => ({
@@ -35,6 +35,7 @@ describe('authenticatedRequest', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockFetch.mockReset();
     clearAccessToken();
     process.env.EXPO_PUBLIC_API_BASE_URL = 'https://chapchap.example.com/api';
     mockGetRefreshToken.mockResolvedValue('refresh-token');
@@ -88,6 +89,100 @@ describe('authenticatedRequest', () => {
         headers: { Authorization: 'Bearer access-token' },
       })
     );
+  });
+
+  it.each(['initial', 'retry'])(
+    '%s 인증 갱신을 기다리던 OCR을 취소해도 다른 API는 같은 갱신을 이어서 사용한다',
+    async (phase) => {
+      if (phase === 'retry') setAccessToken('expired-token');
+
+      let markRefreshStarted: () => void = () => {};
+      const refreshStarted = new Promise<void>((resolve) => {
+        markRefreshStarted = resolve;
+      });
+      let resolveRefresh: (response: Response) => void = () => {};
+      const refreshResponse = new Promise<Response>((resolve) => {
+        resolveRefresh = resolve;
+      });
+      const refreshUrl = 'https://chapchap.example.com/api/v1/auth/token/refresh';
+      mockFetch.mockImplementation(async (url: string, options: RequestInit) => {
+        if (url === refreshUrl) {
+          markRefreshStarted();
+          return refreshResponse;
+        }
+        if (url.endsWith('/consumptions/receipt-ocr')) return createResponse(401, {});
+        if (
+          options.headers &&
+          'Authorization' in options.headers &&
+          options.headers.Authorization === 'Bearer expired-token'
+        ) {
+          return createResponse(401, {});
+        }
+        return createResponse(200, { data: { consumptionId: 19 } });
+      });
+      const controller = new AbortController();
+      const ocr = authenticatedRequest('/consumptions/receipt-ocr', {
+        method: 'POST',
+        signal: controller.signal,
+      });
+      const assertion = expect(ocr).rejects.toHaveProperty('name', 'AbortError');
+      await refreshStarted;
+      const save = authenticatedRequest('/consumptions', { method: 'POST' });
+      controller.abort();
+      await assertion;
+
+      const refreshCall = mockFetch.mock.calls.find(([url]) => url === refreshUrl);
+      expect(refreshCall?.[1].signal).toBeUndefined();
+      resolveRefresh(
+        createResponse(200, {
+          data: { accessToken: 'new-access-token', refreshToken: 'rotated-refresh-token' },
+        })
+      );
+
+      await expect(save).resolves.toEqual({ consumptionId: 19 });
+      expect(mockSetRefreshToken).toHaveBeenCalledWith('rotated-refresh-token');
+      expect(mockFetch.mock.calls.filter(([url]) => url === refreshUrl)).toHaveLength(1);
+      expect(
+        mockFetch.mock.calls.filter(([url]) => url.endsWith('/consumptions/receipt-ocr'))
+      ).toHaveLength(phase === 'retry' ? 1 : 0);
+    }
+  );
+
+  it('취소 후 도착한 응답 본문은 OCR 결과로 반환하지 않는다', async () => {
+    setAccessToken('access-token');
+    const controller = new AbortController();
+    let markBodyStarted: () => void = () => {};
+    const bodyStarted = new Promise<void>((resolve) => {
+      markBodyStarted = resolve;
+    });
+    let resolveBody: (body: unknown) => void = () => {};
+    const json = () => {
+      markBodyStarted();
+      return new Promise((resolve) => {
+        resolveBody = resolve;
+      });
+    };
+    mockFetch.mockResolvedValueOnce({ ok: true, status: 200, json });
+    const request = authenticatedRequest('/consumptions/receipt-ocr', {
+      signal: controller.signal,
+    });
+    const assertion = expect(request).rejects.toHaveProperty('name', 'AbortError');
+    await bodyStarted;
+    expect(mockFetch.mock.calls[0][1].signal).toBe(controller.signal);
+    controller.abort();
+    resolveBody({ data: { receiptImageId: 15 } });
+    await assertion;
+  });
+
+  it('이미 취소된 요청은 인증 갱신이나 OCR을 시작하지 않는다', async () => {
+    const controller = new AbortController();
+    controller.abort();
+
+    await expect(
+      authenticatedRequest('/consumptions/receipt-ocr', { signal: controller.signal })
+    ).rejects.toHaveProperty('name', 'AbortError');
+    expect(mockGetRefreshToken).not.toHaveBeenCalled();
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 
   it('API 실패 시 서버 메시지와 상태 코드를 보존한다', async () => {
