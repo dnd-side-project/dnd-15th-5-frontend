@@ -10,7 +10,8 @@ const segmentedToggleLabelVariants = cva(
     variants: {
       variant: {
         default: 'py-2.5 text-body-02-semibold text-neutral-400 data-pressed:text-neutral-900',
-        compact: 'py-1 px-2.5 text-label-01-semibold text-neutral-500',
+        compact:
+          'px-2.5 py-1 text-label-01-semibold text-neutral-500 data-pressed:text-neutral-900',
       },
     },
     defaultVariants: {
