@@ -13,10 +13,9 @@ type ReportHeroSectionProps =
       monthLabel: string;
     };
 
-const REPORT_HERO_SECTION_CLASS_NAME =
-  '[background:var(--background-report-page-banner)] relative overflow-hidden rounded-16';
+const REPORT_HERO_SECTION_CLASS_NAME = 'relative overflow-hidden rounded-16 bg-report-page-banner';
 
-/** 리포트 페이지 상단에서 월간 기록을 돌아보는 진입 배너를 보여줍니다. */
+/** 리포트 페이지 상단에서 월간 기록을 돌아보는 진입 배너를 보여줍니다. 배너 전체가 링크로 동작합니다. */
 export default function ReportHeroSection(props: ReportHeroSectionProps) {
   if (props.variant === 'previous') {
     return (
@@ -37,6 +36,7 @@ export default function ReportHeroSection(props: ReportHeroSectionProps) {
           <img
             alt=""
             aria-hidden
+            data-analytics-public=""
             className="absolute top-0 right-0 h-38.5 w-auto max-w-none object-contain"
             src={ReportCardStackImage}
           />
@@ -48,25 +48,27 @@ export default function ReportHeroSection(props: ReportHeroSectionProps) {
   return (
     <section className={REPORT_HERO_SECTION_CLASS_NAME}>
       <div className="relative h-45">
-        <div className="absolute top-10 left-5.5 z-report-content">
-          <h2 data-analytics-public="" className="text-heading-02-semibold text-neutral-00">
-            {props.monthLabel}의 기록을
-            <br />
-            돌아보세요
-          </h2>
-        </div>
-        <div className="absolute bottom-5 left-5.5 z-report-content">
-          <Link
-            data-analytics-public=""
-            className="inline-flex items-center gap-1 text-body-01-semibold text-neutral-00 outline-none focus-visible:ring-2 focus-visible:ring-neutral-00 focus-visible:ring-offset-2 focus-visible:ring-offset-primary-400"
-            to={props.to}
-          >
+        <h2
+          data-analytics-public=""
+          className="absolute top-10 left-5.5 z-report-content text-heading-02-semibold text-neutral-00"
+        >
+          {props.monthLabel}의 기록을
+          <br />
+          돌아보세요
+        </h2>
+        <Link
+          data-analytics-public=""
+          className="absolute inset-0 z-report-content flex items-end rounded-16 px-5.5 pb-5 text-body-01-semibold text-neutral-00 outline-none focus-visible:ring-2 focus-visible:ring-neutral-00 focus-visible:ring-inset"
+          to={props.to}
+        >
+          <span className="inline-flex items-center gap-1">
             지난달 결산 보기 <span aria-hidden>→</span>
-          </Link>
-        </div>
+          </span>
+        </Link>
         <img
           alt=""
           aria-hidden
+          data-analytics-public=""
           className="absolute top-0 right-0 h-full w-auto max-w-none object-contain"
           src={ReportCardStackImage}
         />

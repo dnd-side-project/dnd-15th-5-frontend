@@ -4,20 +4,9 @@ import ReportHeroSection from './ReportHeroSection';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-type ReportHeroStoryArgs = {
-  variant: 'current' | 'previous';
-  monthLabel: string;
-  to: string;
-};
-
-const meta = {
+const meta: Meta<typeof ReportHeroSection> = {
   title: 'Report/ReportHeroSection',
   component: ReportHeroSection,
-  args: {
-    variant: 'current',
-    monthLabel: '9월',
-    to: '/report/monthly',
-  },
   decorators: [
     (Story) => (
       <MemoryRouter>
@@ -27,14 +16,18 @@ const meta = {
       </MemoryRouter>
     ),
   ],
-} satisfies Meta<ReportHeroStoryArgs>;
+};
 
 export default meta;
-type Story = StoryObj<ReportHeroStoryArgs>;
+type Story = StoryObj<typeof ReportHeroSection>;
 
-/** 180px 높이의 월간 기록 리포트 배너입니다. */
+/** 180px 높이의 월간 기록 리포트 배너입니다. 배너 전체가 링크로 동작합니다. */
 export const CurrentReport: Story = {
-  render: () => <ReportHeroSection variant="current" monthLabel="9월" to="/report/monthly" />,
+  args: {
+    variant: 'current',
+    monthLabel: '9월',
+    to: '/report/monthly',
+  },
 };
 
 /** 120px 높이의 지난달 리포트 링크 배너입니다. */
