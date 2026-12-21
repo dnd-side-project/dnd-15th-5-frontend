@@ -62,9 +62,7 @@ it('기록이 없는 날짜를 누르면 빈 상태 시트를 열고 핸들을 �
   renderCalendar();
 
   fireEvent.click(screen.getByRole('button', { name: /12월 2일.*기록 0개/ }));
-  expect(
-    screen.getByRole('dialog', { name: '2026년 12월 2일 수요일 소비 기록' })
-  ).toBeInTheDocument();
+  expect(screen.getByRole('dialog', { name: '2026년 12월 2일 소비 기록' })).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: '아직 기록이 없어요' })).toBeInTheDocument();
 
   fireEvent.click(screen.getByRole('button', { name: '바텀시트 높이 조절' }));

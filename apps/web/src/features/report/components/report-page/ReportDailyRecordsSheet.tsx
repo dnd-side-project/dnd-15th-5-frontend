@@ -5,7 +5,7 @@ import { ROUTE_PATHS } from '@/shared/constants/routePaths';
 import { useFocusTrap } from '@/shared/hooks/useFocusTrap';
 import { BottomSheet } from '@/shared/ui/bottom-sheet';
 import { StateView } from '@/shared/ui/state-view';
-import { formatDateWithWeekdayLabel } from '@/shared/utils/formatDate';
+import { formatDateLabel, formatDottedDate } from '@/shared/utils/formatDate';
 
 type ReportDailyRecordsSheetProps = {
   date: Date;
@@ -23,7 +23,7 @@ export default function ReportDailyRecordsSheet({
   records,
   onClose,
 }: ReportDailyRecordsSheetProps) {
-  const dateLabel = formatDateWithWeekdayLabel(date);
+  const dateLabel = formatDateLabel(date);
   const sheetRef = useRef<HTMLDivElement>(null);
 
   useFocusTrap(sheetRef, {
@@ -66,7 +66,7 @@ export default function ReportDailyRecordsSheet({
                   <div className="min-w-0 flex-1">
                     <p className="text-body-01-semibold text-neutral-700">{shopName}</p>
                     <p className="mt-0.75 text-caption-01-regular text-neutral-500">
-                      {dateLabel} · 오전 · {category}
+                      {formatDottedDate(date)} · 오전 · {category}
                     </p>
                   </div>
                   <span className="shrink-0 rounded-08 bg-primary-100 px-2 py-1 text-card-body-01-medium text-primary-500">
