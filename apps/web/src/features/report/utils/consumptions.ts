@@ -1,6 +1,7 @@
 import type { ConsumptionResponse } from '@/features/report/apis/dto';
 import type { SpendingRecordGroup } from '@/features/report/types';
 import type { YearMonth } from '@/shared/types/yearMonth';
+import { formatDottedDate } from '@/shared/utils/formatDate';
 import { formatTimePeriod } from '@/shared/utils/formatTimePeriod';
 
 const KOREAN_WEEKDAYS = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
@@ -28,7 +29,7 @@ export const formatPurchaseDateTimeLabel = (purchaseDate?: string, purchaseTime?
   if (!parsedDate) return '';
 
   const period = formatTimePeriod(purchaseTime);
-  const dateLabel = `${parsedDate.year}.${String(parsedDate.month).padStart(2, '0')}.${String(parsedDate.day).padStart(2, '0')}`;
+  const dateLabel = formatDottedDate(parsedDate.date);
 
   return period ? `${dateLabel} · ${period}` : dateLabel;
 };
