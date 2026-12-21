@@ -1,7 +1,5 @@
 import { Link } from 'react-router-dom';
 
-import { cn } from '@/shared/lib/cn';
-
 import type { ReactNode } from 'react';
 
 type ReportLinkButtonProps = {
@@ -15,13 +13,17 @@ export default function ReportLinkButton({ children, image, to }: ReportLinkButt
   return (
     <Link
       data-analytics-public=""
-      className={cn(
-        'relative flex h-24 w-full items-center overflow-hidden rounded-16 bg-neutral-00 px-4 text-body-01-semibold text-neutral-700 outline-none transition-colors hover:bg-primary-100 focus-visible:ring-2 focus-visible:ring-primary-300'
-      )}
+      className="relative flex h-24 w-full items-center overflow-hidden rounded-16 bg-neutral-00 px-4 text-body-01-semibold text-neutral-700 outline-none transition-colors active:bg-primary-100 focus-visible:ring-2 focus-visible:ring-primary-300"
       to={to}
     >
       <span className="relative z-report-content">{children}</span>
-      <img alt="" aria-hidden className="absolute right-0 bottom-0 h-21 w-auto" src={image} />
+      <img
+        alt=""
+        aria-hidden
+        data-analytics-public=""
+        className="absolute right-0 bottom-0 h-21 w-auto"
+        src={image}
+      />
     </Link>
   );
 }

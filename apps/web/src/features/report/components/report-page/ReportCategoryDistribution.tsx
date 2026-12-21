@@ -22,8 +22,15 @@ export default function ReportCategoryDistribution() {
   const visibleCategories = isExpanded ? CATEGORIES : CATEGORIES.slice(0, 4);
 
   return (
-    <section className="rounded-16 bg-neutral-00 px-3 py-4" aria-label="카테고리 분포도">
-      <h2 className="text-body-01-semibold text-neutral-700">카테고리 분포도</h2>
+    <section
+      data-analytics-public=""
+      data-analytics-private=""
+      className="rounded-16 bg-neutral-00 px-3 py-4"
+      aria-label="카테고리 분포도"
+    >
+      <h2 data-analytics-public="" className="text-body-01-semibold text-neutral-700">
+        카테고리 분포도
+      </h2>
       <div
         className="mt-5.5 flex h-5.5 overflow-hidden rounded-full"
         role="img"
@@ -62,6 +69,7 @@ export default function ReportCategoryDistribution() {
       </ul>
       <div className="relative mt-4 h-1.25">
         <button
+          data-analytics-public=""
           type="button"
           aria-expanded={isExpanded}
           aria-controls={detailsId}

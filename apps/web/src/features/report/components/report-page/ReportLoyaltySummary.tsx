@@ -3,11 +3,17 @@ import { ReportLoyaltyRankingImage } from '@/shared/assets/images/report-page';
 /** 단골력 순위와 재방문 가게 요약을 보여줍니다. */
 export default function ReportLoyaltySummary() {
   return (
-    <section aria-label="단골력 요약" className="rounded-16 bg-neutral-00 px-3 py-4">
+    <section
+      data-analytics-public=""
+      data-analytics-private=""
+      aria-label="단골력 요약"
+      className="rounded-16 bg-neutral-00 px-3 py-4"
+    >
       <div className="flex items-center gap-4">
         <img
           alt=""
           aria-hidden
+          data-analytics-public=""
           className="h-10 shrink-0 object-contain"
           src={ReportLoyaltyRankingImage}
         />
