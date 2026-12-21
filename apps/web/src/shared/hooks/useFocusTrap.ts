@@ -62,7 +62,7 @@ export function useFocusTrap(
         return;
       }
 
-      if (!container?.contains(document.activeElement)) {
+      if (!focusableElements.some((element) => element === document.activeElement)) {
         event.preventDefault();
         (event.shiftKey ? lastFocusableElement : firstFocusableElement).focus();
         return;

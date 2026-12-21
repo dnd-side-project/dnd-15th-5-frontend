@@ -1,28 +1,57 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { useRef } from 'react';
 
 import { useFocusTrap } from './useFocusTrap';
 
 type TestDialogProps = {
   onEscape?: () => void;
+  hasStaticInitialFocus?: boolean;
 };
 
-function TestDialog({ onEscape }: TestDialogProps) {
+function TestDialog({ onEscape, hasStaticInitialFocus = false }: TestDialogProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   useFocusTrap(containerRef, { initialFocusSelector: '[data-initial]', onEscape });
 
   return (
     <div ref={containerRef}>
       <button type="button">첫 번째</button>
-      <button type="button" data-initial>
-        초기 포커스
-      </button>
+      {hasStaticInitialFocus ? (
+        <section tabIndex={-1} data-initial aria-label="초기 포커스">
+          내용
+        </section>
+      ) : (
+        <button type="button" data-initial>
+          초기 포커스
+        </button>
+      )}
       <button type="button">마지막</button>
     </div>
   );
 }
 
 describe('useFocusTrap', () => {
+  it.each([
+    { shift: false, target: '첫 번째' },
+    { shift: true, target: '마지막' },
+  ])(
+    '탭 순환 대상이 아닌 초기 요소에서 Tab 이동을 내부로 제한한다 ($shift)',
+    async ({ shift, target }) => {
+      const user = userEvent.setup();
+      render(
+        <>
+          <TestDialog hasStaticInitialFocus />
+          <button>바깥 버튼</button>
+        </>
+      );
+      expect(screen.getByRole('region', { name: '초기 포커스' })).toHaveFocus();
+
+      await user.tab({ shift });
+
+      expect(screen.getByRole('button', { name: target })).toHaveFocus();
+    }
+  );
+
   it('초기 요소에 포커스하고 Tab 포커스를 컨테이너 안에서 순환시킨다', () => {
     render(<TestDialog />);
 
