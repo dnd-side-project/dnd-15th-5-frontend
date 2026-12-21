@@ -7,11 +7,20 @@ import { useFocusTrap } from './useFocusTrap';
 type TestDialogProps = {
   onEscape?: () => void;
   hasStaticInitialFocus?: boolean;
+  captureOutsideFocus?: boolean;
 };
 
-function TestDialog({ onEscape, hasStaticInitialFocus = false }: TestDialogProps) {
+function TestDialog({
+  onEscape,
+  hasStaticInitialFocus = false,
+  captureOutsideFocus,
+}: TestDialogProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  useFocusTrap(containerRef, { initialFocusSelector: '[data-initial]', onEscape });
+  useFocusTrap(containerRef, {
+    initialFocusSelector: '[data-initial]',
+    onEscape,
+    captureOutsideFocus,
+  });
 
   return (
     <div ref={containerRef}>
@@ -51,6 +60,25 @@ describe('useFocusTrap', () => {
       expect(screen.getByRole('button', { name: target })).toHaveFocus();
     }
   );
+
+  it('비모달 시트는 내부 초기 포커스를 처리하되 배경의 Tab과 Shift+Tab을 가로채지 않는다', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <TestDialog hasStaticInitialFocus captureOutsideFocus={false} />
+        <button>배경 첫 번째</button>
+        <button>배경 두 번째</button>
+      </>
+    );
+    await user.tab();
+    expect(screen.getByRole('button', { name: /^첫 번째$/ })).toHaveFocus();
+
+    screen.getByRole('button', { name: '배경 첫 번째' }).focus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: '배경 두 번째' })).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(screen.getByRole('button', { name: '배경 첫 번째' })).toHaveFocus();
+  });
 
   it('초기 요소에 포커스하고 Tab 포커스를 컨테이너 안에서 순환시킨다', () => {
     render(<TestDialog />);

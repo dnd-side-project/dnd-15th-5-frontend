@@ -29,6 +29,8 @@ export default function ReportDailyRecordsSheet({
   useFocusTrap(sheetRef, {
     initialFocusSelector: '[data-daily-records-content]',
     onEscape: onClose,
+    captureOutsideFocus: false,
+    restoreFocus: false,
   });
 
   return (
