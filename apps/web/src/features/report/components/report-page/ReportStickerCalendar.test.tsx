@@ -79,3 +79,40 @@ it('기록이 있는 날짜를 누르면 그날 방문한 가게 목록을 보�
   expect(screen.getByText('한정선 서울역점')).toBeInTheDocument();
   expect(screen.getByText('윤이네김치찌개')).toBeInTheDocument();
 });
+
+it('날짜를 변경한 뒤 닫으면 최신 날짜로 포커스를 복원하고 선택을 해제한다', () => {
+  jest.useFakeTimers().setSystemTime(new Date(2026, 11, 20));
+  renderCalendar();
+  const firstDate = screen.getByRole('button', { name: /12월 1일.*기록/ });
+  firstDate.focus();
+  fireEvent.click(firstDate);
+  const latestDate = screen.getByRole('button', { name: /12월 5일.*기록/ });
+  latestDate.focus();
+  fireEvent.click(latestDate);
+  expect(screen.getByRole('gridcell', { selected: true })).toContainElement(latestDate);
+
+  const handle = screen.getByRole('button', { name: '바텀시트 높이 조절' });
+  handle.focus();
+  fireEvent.keyDown(handle, { key: 'Escape' });
+
+  expect(latestDate).toHaveFocus();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(screen.queryByRole('gridcell', { selected: true })).not.toBeInTheDocument();
+});
+
+it('주 이동으로 최신 날짜 버튼이 사라지면 이전 주 버튼으로 포커스를 복원한다', () => {
+  jest.useFakeTimers().setSystemTime(new Date(2026, 11, 20));
+  renderCalendar();
+  fireEvent.click(screen.getByRole('button', { name: 'W' }));
+  const date = screen.getByRole('button', { name: /12월 20일.*기록/ });
+  date.focus();
+  fireEvent.click(date);
+  const previous = screen.getByRole('button', { name: '이전 주' });
+  fireEvent.click(previous);
+  expect(date).not.toBeInTheDocument();
+  const handle = screen.getByRole('button', { name: '바텀시트 높이 조절' });
+  handle.focus();
+  fireEvent.keyDown(handle, { key: 'Escape' });
+
+  expect(previous).toHaveFocus();
+});

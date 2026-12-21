@@ -181,11 +181,11 @@ export default function ReportStickerCalendar() {
           disabled={{ after: endMonth }}
           onMonthChange={updateCursor}
           selected={sheetDate}
-          onDayClick={(date, _modifiers, event) => {
+          onSelect={setSheetDate}
+          onDayClick={(_date, _modifiers, event) => {
             if (event.currentTarget instanceof HTMLButtonElement) {
               sheetTrigger.current = event.currentTarget;
             }
-            setSheetDate(date);
           }}
           onDayFocus={updateCursor}
           showOutsideDays={view === 'week'}
