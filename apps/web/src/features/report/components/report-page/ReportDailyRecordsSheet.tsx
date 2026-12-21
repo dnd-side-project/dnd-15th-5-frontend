@@ -1,44 +1,40 @@
 import { useRef } from 'react';
 
+import type { ReportDailyRecord } from '@/features/report/types';
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
 import { useFocusTrap } from '@/shared/hooks/useFocusTrap';
 import { BottomSheet } from '@/shared/ui/bottom-sheet';
 import { StateView } from '@/shared/ui/state-view';
-import { formatDateLabel } from '@/shared/utils/formatDate';
-
-type DailyRecord = {
-  image: string;
-  shopName: string;
-  category: string;
-  visitLabel: string;
-};
+import { formatDateWithWeekdayLabel } from '@/shared/utils/formatDate';
 
 type ReportDailyRecordsSheetProps = {
   date: Date;
-  records: DailyRecord[];
+  records: readonly ReportDailyRecord[];
   onClose: () => void;
 };
 
+/**
+ * 달력에서 고른 날짜의 소비 기록을 바텀시트로 보여줍니다.
+ * 디자인상 배경 딤 없이 달력 위에 띄우는 비모달 시트라 뒤의 달력을 계속 스크롤하고 눌러 날짜를 바꿀 수 있습니다.
+ * 핸들 탭·Escape·아래로 당기기로 닫습니다.
+ */
 export default function ReportDailyRecordsSheet({
   date,
   records,
   onClose,
 }: ReportDailyRecordsSheetProps) {
-  const dateLabel = formatDateLabel(date);
+  const dateLabel = formatDateWithWeekdayLabel(date);
   const sheetRef = useRef<HTMLDivElement>(null);
+
   useFocusTrap(sheetRef, {
     initialFocusSelector: '[data-daily-records-content]',
     onEscape: onClose,
   });
 
   return (
-    <div
-      className="fixed z-dialog"
-      ref={sheetRef}
-      role="dialog"
-      aria-label={`${dateLabel} 소비 기록`}
-    >
+    <div className="fixed z-dialog">
       <BottomSheet
+        rootRef={sheetRef}
         snapPoint="medium"
         snapPoints={['hidden', 'medium']}
         onSnapPointChange={(point) => {
@@ -48,6 +44,9 @@ export default function ReportDailyRecordsSheet({
         onContentPullDown={onClose}
       >
         <section
+          data-analytics-public=""
+          data-analytics-private=""
+          role="dialog"
           aria-label={`${dateLabel} 소비 기록`}
           className="flex min-h-full flex-col"
           tabIndex={-1}

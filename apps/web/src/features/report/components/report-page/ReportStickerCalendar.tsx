@@ -11,6 +11,7 @@ import { DayButton, DayPicker, Week } from 'react-day-picker';
 import { ko } from 'react-day-picker/locale';
 
 import { useReportCalendarNavigation } from '@/features/report/hooks/useReportCalendarNavigation';
+import type { ReportCalendarView } from '@/features/report/types';
 import {
   getSampleDailyRecords,
   getSampleRecord,
@@ -24,26 +25,43 @@ import ReportDailyRecordsSheet from './ReportDailyRecordsSheet';
 
 import type { DayButtonProps, DayProps, WeekProps } from 'react-day-picker';
 
-const CalendarContext = createContext<{
+type CalendarContextValue = {
   cursor: Date;
   sampleMonth: Date;
-  view: 'week' | 'month';
-} | null>(null);
+  view: ReportCalendarView;
+};
+
+const CalendarContext = createContext<CalendarContextValue | null>(null);
+
+const useCalendarContext = () => {
+  const context = useContext(CalendarContext);
+  if (!context) {
+    throw new Error('useCalendarContext는 ReportStickerCalendar 안에서만 사용할 수 있습니다.');
+  }
+  return context;
+};
+
+const isSameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
+
+/** 월 보기는 커서의 연·월을, 주 보기는 커서가 속한 일요일 시작 주의 첫 날짜 기준 연·월을 표시합니다. */
+const formatCalendarPeriodLabel = (view: ReportCalendarView, cursor: Date) => {
+  const baseDate = new Date(cursor);
+  if (view === 'week') baseDate.setDate(cursor.getDate() - cursor.getDay());
+  return `${baseDate.getFullYear()}년 ${baseDate.getMonth() + 1}월`;
+};
 
 function StickerDayButton({ day, modifiers, children, className, ...props }: DayButtonProps) {
-  const context = useContext(CalendarContext)!;
+  const context = useCalendarContext();
   const record = getSampleRecord(day.date, context.sampleMonth);
   return (
     <DayButton
       {...props}
+      data-analytics-public=""
+      data-analytics-private=""
       day={day}
       modifiers={modifiers}
       tabIndex={
-        context.view === 'week'
-          ? day.date.toDateString() === context.cursor.toDateString()
-            ? 0
-            : -1
-          : props.tabIndex
+        context.view === 'week' ? (isSameDay(day.date, context.cursor) ? 0 : -1) : props.tabIndex
       }
       aria-label={`${props['aria-label']}, 기록 ${record?.count ?? 0}개`}
       className={cn(
@@ -54,6 +72,7 @@ function StickerDayButton({ day, modifiers, children, className, ...props }: Day
       )}
     >
       <span
+        data-analytics-public=""
         className={cn(
           'flex items-center justify-center rounded-full',
           modifiers.today ? 'size-4.5 bg-primary-500 text-neutral-00' : 'size-5'
@@ -72,10 +91,8 @@ function StickerDayButton({ day, modifiers, children, className, ...props }: Day
 }
 
 function CalendarWeekRow(props: WeekProps) {
-  const { cursor, view } = useContext(CalendarContext)!;
-  const containsCursor = props.week.days.some(
-    ({ date }) => date.toDateString() === cursor.toDateString()
-  );
+  const { cursor, view } = useCalendarContext();
+  const containsCursor = props.week.days.some(({ date }) => isSameDay(date, cursor));
   if (view === 'week' && !containsCursor) {
     // DayPicker가 이동 대상으로 지정한 날짜를 먼저 렌더링해야 버튼이 포커스를 받을 수 있다.
     const containsFocusTarget = Children.toArray(props.children).some(
@@ -88,12 +105,12 @@ function CalendarWeekRow(props: WeekProps) {
 
 /** 월·주 단위로 스티커 기록을 확인하는 달력입니다. 현재 월에 시안 예시 기록을 표시합니다. */
 export default function ReportStickerCalendar() {
-  const { today, cursor, view, setView, year, month, endMonth, getNavigationDate, updateCursor } =
+  const { today, cursor, view, setView, endMonth, getNavigationDate, updateCursor } =
     useReportCalendarNavigation();
-  const [selectedDate, setSelectedDate] = useState<Date>();
   const [sheetDate, setSheetDate] = useState<Date>();
   const sheetTrigger = useRef<HTMLButtonElement>(null);
   const previousButtonRef = useRef<HTMLButtonElement>(null);
+  const nextDate = getNavigationDate(1);
   const handleSheetClose = useCallback(() => {
     setSheetDate(undefined);
     if (sheetTrigger.current?.isConnected) {
@@ -104,10 +121,16 @@ export default function ReportStickerCalendar() {
   }, []);
 
   return (
-    <section aria-label="스티커 기록 달력" className="rounded-16 bg-neutral-00 px-3 py-4">
+    <section
+      data-analytics-public=""
+      data-analytics-private=""
+      aria-label="스티커 기록 달력"
+      className="rounded-16 bg-neutral-00 px-3 py-4"
+    >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1">
           <button
+            data-analytics-public=""
             type="button"
             ref={previousButtonRef}
             aria-label={view === 'month' ? '이전 달' : '이전 주'}
@@ -116,42 +139,48 @@ export default function ReportStickerCalendar() {
           >
             <ChevronRightIcon aria-hidden className="size-5 rotate-180 [&>path]:stroke-2" />
           </button>
-          <h2 aria-live="polite" className="text-body-01-medium text-neutral-700">
-            {year}년 {month + 1}월
+          <h2
+            data-analytics-public=""
+            aria-live="polite"
+            className="text-body-01-medium text-neutral-700"
+          >
+            {formatCalendarPeriodLabel(view, cursor)}
           </h2>
           <button
+            data-analytics-public=""
             type="button"
             aria-label={view === 'month' ? '다음 달' : '다음 주'}
-            onClick={() => updateCursor(getNavigationDate(1))}
-            disabled={getNavigationDate(1) > endMonth}
+            onClick={() => updateCursor(nextDate)}
+            disabled={nextDate > endMonth}
             className="flex size-8 items-center justify-center text-neutral-600 focus-visible:outline-2 focus-visible:outline-primary-500 disabled:cursor-default disabled:text-neutral-300"
           >
             <ChevronRightIcon aria-hidden className="size-5 [&>path]:stroke-2" />
           </button>
         </div>
-        <SegmentedToggle
-          options={[
-            { label: 'W', value: 'week' },
-            { label: 'M', value: 'month' },
-          ]}
-          value={view}
-          onValueChange={setView}
-          ariaLabel="달력 보기 방식"
-          variant="compact"
-          className="w-18 shrink-0"
-        />
+        <div data-analytics-public="" className="w-18 shrink-0">
+          <SegmentedToggle
+            options={[
+              { label: 'W', value: 'week' },
+              { label: 'M', value: 'month' },
+            ]}
+            value={view}
+            onValueChange={setView}
+            ariaLabel="달력 보기 방식"
+            variant="compact"
+          />
+        </div>
       </div>
       <CalendarContext.Provider value={{ cursor, sampleMonth: today, view }}>
         <DayPicker
           mode="single"
+          required
           locale={ko}
           weekStartsOn={0}
           month={cursor}
           endMonth={endMonth}
           disabled={{ after: endMonth }}
           onMonthChange={updateCursor}
-          selected={selectedDate}
-          onSelect={setSelectedDate}
+          selected={sheetDate}
           onDayClick={(date, _modifiers, event) => {
             if (event.currentTarget instanceof HTMLButtonElement) {
               sheetTrigger.current = event.currentTarget;
@@ -174,7 +203,7 @@ export default function ReportStickerCalendar() {
             hidden: 'invisible',
             footer: 'sr-only',
           }}
-          footer={selectedDate ? `${formatDateLabel(selectedDate)} 선택됨` : undefined}
+          footer={sheetDate ? `${formatDateLabel(sheetDate)} 선택됨` : undefined}
         />
       </CalendarContext.Provider>
       {sheetDate && (
