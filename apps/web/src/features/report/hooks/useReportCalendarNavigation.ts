@@ -1,10 +1,12 @@
 import { useState } from 'react';
 
+import type { ReportCalendarView } from '@/features/report/types';
+
 /** 주·월 이동을 관리하며 마지막 허용 월의 남은 주까지 탐색할 수 있습니다. */
 export const useReportCalendarNavigation = () => {
   const [today] = useState(() => new Date());
   const [cursor, setCursor] = useState(today);
-  const [view, setView] = useState<'week' | 'month'>('month');
+  const [view, setView] = useState<ReportCalendarView>('month');
   const year = cursor.getFullYear();
   const month = cursor.getMonth();
   const endMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);

@@ -111,3 +111,14 @@ export type SpendingRecordGroup = {
 
 /** 단골 가게 집계 기간 필터입니다. */
 export type FrequentShopPeriod = 'currentMonth' | 'all';
+
+/** 스티커 기록 달력의 표시 단위입니다. */
+export type ReportCalendarView = 'week' | 'month';
+
+/** 달력에서 선택한 날짜의 소비 기록 한 건입니다. */
+export type ReportDailyRecord = {
+  image: string;
+  shopName: string;
+  category: string;
+  visitLabel: string;
+};
