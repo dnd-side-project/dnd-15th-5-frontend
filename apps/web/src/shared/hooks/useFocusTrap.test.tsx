@@ -80,6 +80,30 @@ describe('useFocusTrap', () => {
     expect(screen.getByRole('button', { name: '배경 첫 번째' })).toHaveFocus();
   });
 
+  it.each([
+    { shift: false, initialTarget: '첫 번째', outsideTarget: '배경 다음' },
+    { shift: true, initialTarget: '마지막', outsideTarget: '배경 이전' },
+  ])(
+    '비모달 시트는 초기 포커스 처리 후 경계에서 배경으로 이동한다 ($shift)',
+    async ({ shift, initialTarget, outsideTarget }) => {
+      const user = userEvent.setup();
+      render(
+        <>
+          <button>배경 이전</button>
+          <TestDialog hasStaticInitialFocus captureOutsideFocus={false} />
+          <button>배경 다음</button>
+        </>
+      );
+      await user.tab({ shift });
+      expect(screen.getByRole('button', { name: initialTarget })).toHaveFocus();
+
+      screen.getByRole('button', { name: shift ? '첫 번째' : '마지막' }).focus();
+      await user.tab({ shift });
+
+      expect(screen.getByRole('button', { name: outsideTarget })).toHaveFocus();
+    }
+  );
+
   it('초기 요소에 포커스하고 Tab 포커스를 컨테이너 안에서 순환시킨다', () => {
     render(<TestDialog />);
 

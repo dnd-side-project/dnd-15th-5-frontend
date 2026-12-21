@@ -15,7 +15,7 @@ type UseFocusTrapOptions = {
   enabled?: boolean;
   initialFocusSelector?: string;
   onEscape?: () => void;
-  /** 배경에서 시작한 Tab도 컨테이너 내부로 이동시킵니다. 비모달 시트는 false로 지정합니다. */
+  /** true이면 배경 포커스를 가져오고 내부 Tab을 순환시킵니다. false이면 기본 Tab 순서를 허용합니다. */
   captureOutsideFocus?: boolean;
   /** 해제 시 마운트 당시 포커스로 복원합니다. 호출자가 최신 트리거를 관리하면 false로 지정합니다. */
   restoreFocus?: boolean;
@@ -79,6 +79,8 @@ export function useFocusTrap(
         (event.shiftKey ? lastFocusableElement : firstFocusableElement).focus();
         return;
       }
+
+      if (!captureOutsideFocus) return;
 
       if (event.shiftKey && document.activeElement === firstFocusableElement) {
         event.preventDefault();
