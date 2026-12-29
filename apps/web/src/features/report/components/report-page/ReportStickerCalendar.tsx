@@ -75,7 +75,7 @@ function StickerDayButton({ day, modifiers, children, className, ...props }: Day
         data-analytics-public=""
         className={cn(
           'flex items-center justify-center rounded-full',
-          modifiers.today ? 'size-4.5 bg-primary-500 text-neutral-00' : 'size-5'
+          modifiers.today ? 'size-5 bg-primary-500 text-neutral-00' : 'size-5'
         )}
       >
         {children}
