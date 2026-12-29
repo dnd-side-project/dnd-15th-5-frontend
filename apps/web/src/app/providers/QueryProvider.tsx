@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 
+import { trackVisitedPlaceMarkersFetch } from '@/features/map/apis/services/visitedPlaceMarkersFetch';
 import { isConsumptionRelatedQuery } from '@/shared/apis/isConsumptionRelatedQuery';
 import { useNativeAppActive } from '@/shared/hooks/useNativeAppActive';
 import { isNativeApp } from '@/shared/lib/bridge';
@@ -17,6 +18,7 @@ const queryClient = new QueryClient({
     },
   },
 });
+queryClient.getQueryCache().subscribe(trackVisitedPlaceMarkersFetch);
 
 type QueryProviderProps = PropsWithChildren;
 

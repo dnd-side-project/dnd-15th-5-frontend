@@ -6,7 +6,10 @@ import {
   useGetVisitedPlaceMarkers,
 } from '@/features/map/apis/queries';
 import { getGetVisitedPlaceMarkersQueryKey } from '@/features/map/apis/queryKeys';
+import { getVisitedPlaceMarkersFetchedAt } from '@/features/map/apis/services/visitedPlaceMarkersFetch';
 import { toLikedPlaceRecommendations, toMapStickers } from '@/features/map/utils/placeAdapters';
+
+const VISITED_PLACE_MARKERS_QUERY_KEY = getGetVisitedPlaceMarkersQueryKey();
 
 /** 방문 장소 조회 결과를 지도 스티커 모델과 월간 장소 수로 제공합니다. */
 export const useVisitedPlaceStickersQuery = () => {
@@ -18,15 +21,20 @@ export const useVisitedPlaceStickersQuery = () => {
   const refetch = query.refetch;
   const refetchStickers = useCallback(
     async (savedAt?: number) => {
-      const key = getGetVisitedPlaceMarkersQueryKey();
-      const cached = queryClient.getQueryState<GetVisitedPlaceMarkersQueryResult>(key);
-      if (
-        savedAt !== undefined &&
-        cached?.data &&
-        !cached.isInvalidated &&
-        cached.dataUpdatedAt >= savedAt
-      ) {
-        return toMapStickers(cached.data.data?.places);
+      if (savedAt !== undefined) {
+        const cached = queryClient.getQueryCache().find<GetVisitedPlaceMarkersQueryResult>({
+          queryKey: VISITED_PLACE_MARKERS_QUERY_KEY,
+        });
+        const fetchedAt = cached && getVisitedPlaceMarkersFetchedAt(cached);
+        if (
+          fetchedAt !== undefined &&
+          fetchedAt >= savedAt &&
+          cached?.state.data &&
+          !cached.state.isInvalidated &&
+          cached.state.fetchStatus === 'idle'
+        ) {
+          return toMapStickers(cached.state.data.data?.places);
+        }
       }
       const result = await refetch({ cancelRefetch: false, throwOnError: true });
       return toMapStickers(result.data?.data?.places);

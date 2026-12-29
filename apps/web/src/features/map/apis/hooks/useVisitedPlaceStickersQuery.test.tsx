@@ -1,14 +1,22 @@
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 
 import { useGetVisitedPlaceMarkers } from '@/features/map/apis/queries';
 import { getGetVisitedPlaceMarkersQueryKey } from '@/features/map/apis/queryKeys';
+import { updateCachedLikeState } from '@/features/map/apis/services/likeMutationCache';
+import { trackVisitedPlaceMarkersFetch } from '@/features/map/apis/services/visitedPlaceMarkersFetch';
 
 import { useVisitedPlaceStickersQuery } from './useVisitedPlaceStickersQuery';
 
 import type { ReactNode } from 'react';
 
-const setup = (client = new QueryClient()) => {
+const createQueryClient = () => {
+  const client = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000 } } });
+  client.getQueryCache().subscribe(trackVisitedPlaceMarkersFetch);
+  return client;
+};
+
+const setup = (client = createQueryClient()) => {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
@@ -43,47 +51,67 @@ describe('useVisitedPlaceStickersQuery', () => {
 
     expect(result.current.monthlyPlaceCount).toBe(0);
   });
+
   it('저장 후 홈 마운트에서 갱신한 데이터를 다시 요청하지 않는다', async () => {
-    const client = new QueryClient();
-    const refetch = jest.fn();
-    client.setQueryData(
-      getGetVisitedPlaceMarkersQueryKey(),
-      { data: { places: [] } },
-      { updatedAt: 11 }
-    );
-    mockedUseGetVisitedPlaceMarkers.mockReturnValue({ refetch } as unknown as ReturnType<
-      typeof useGetVisitedPlaceMarkers
-    >);
-
-    const { result } = setup(client);
-    await expect(result.current.refetchStickers(10)).resolves.toEqual([]);
-    expect(refetch).not.toHaveBeenCalled();
-  });
-
-  it('홈 마운트에서 진행 중인 마커 조회를 저장 완료 처리와 공유한다', async () => {
-    const client = new QueryClient();
+    const client = createQueryClient();
     const queryKey = getGetVisitedPlaceMarkersQueryKey();
-    const payload = { data: { places: [] } };
-    client.setQueryData(queryKey, payload, { updatedAt: 1 });
-    let finish!: (value: typeof payload) => void;
-    const queryFn = jest.fn(
-      () =>
-        new Promise<typeof payload>((resolve) => {
-          finish = resolve;
-        })
-    );
+    const savedAt = Date.now();
+    const queryFn = jest.fn().mockResolvedValue({ data: { places: [] } });
+    await client.fetchQuery({ queryKey, queryFn });
     mockedUseGetVisitedPlaceMarkers.mockImplementation(
       () =>
         useQuery({ queryKey, queryFn }) as unknown as ReturnType<typeof useGetVisitedPlaceMarkers>
     );
 
     const { result } = setup(client);
-    const completion = result.current.refetchStickers(2);
-    expect(queryFn).toHaveBeenCalledTimes(1);
-    finish(payload);
-    await expect(completion).resolves.toEqual([]);
+    await expect(result.current.refetchStickers(savedAt)).resolves.toEqual([]);
     expect(queryFn).toHaveBeenCalledTimes(1);
   });
+
+  it.each(['마운트 전', '조회 중'])(
+    '좋아요가 %s 캐시를 바꿔도 저장 이후 조회의 방문 횟수를 반환한다',
+    async (likeUpdateTiming) => {
+      const client = createQueryClient();
+      const queryKey = getGetVisitedPlaceMarkersQueryKey();
+      const place = {
+        placeId: 1,
+        placeName: '기록 장소',
+        latitude: 37.5,
+        longitude: 127,
+        visitCount: 1,
+        liked: false,
+      };
+      const cachedResponse = { data: { places: [place] } };
+      await client.fetchQuery({ queryKey, queryFn: async () => cachedResponse });
+      const savedAt = Date.now();
+      await client.invalidateQueries({ queryKey, refetchType: 'none' });
+
+      let finish!: (value: typeof cachedResponse) => void;
+      const queryFn = jest.fn(
+        () => new Promise<typeof cachedResponse>((resolve) => (finish = resolve))
+      );
+      mockedUseGetVisitedPlaceMarkers.mockImplementation(
+        () =>
+          useQuery({ queryKey, queryFn }) as unknown as ReturnType<typeof useGetVisitedPlaceMarkers>
+      );
+
+      if (likeUpdateTiming === '마운트 전')
+        updateCachedLikeState(client, place.placeId, () => true);
+      const { result } = setup(client);
+      if (likeUpdateTiming === '조회 중') {
+        expect(queryFn).toHaveBeenCalledTimes(1);
+        act(() => updateCachedLikeState(client, place.placeId, () => true));
+      }
+
+      const completion = result.current.refetchStickers(savedAt);
+      expect(queryFn).toHaveBeenCalledTimes(1);
+      await act(async () =>
+        finish({ data: { places: [{ ...place, visitCount: 2, liked: true }] } })
+      );
+      await expect(completion).resolves.toMatchObject([{ visitCount: 2 }]);
+      expect(queryFn).toHaveBeenCalledTimes(1);
+    }
+  );
 
   it('마커 갱신 실패를 호출자에게 전달한다', async () => {
     const refetch = jest.fn().mockRejectedValue(new Error('갱신 실패'));
