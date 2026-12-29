@@ -18,7 +18,7 @@ export default function GoogleLoginButton(props: GoogleLoginButtonProps) {
       {...props}
     >
       <GoogleIcon className="absolute left-4 size-7" aria-hidden="true" />
-      Google 로그인
+      <span>Google 로그인</span>
     </Button>
   );
 }

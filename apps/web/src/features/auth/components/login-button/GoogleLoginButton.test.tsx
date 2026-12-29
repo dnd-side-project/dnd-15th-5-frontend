@@ -21,4 +21,20 @@ describe('<GoogleLoginButton />', () => {
     expect(login).toHaveBeenCalledTimes(1);
     expect(mockUseSocialLogin).toHaveBeenCalledWith('google');
   });
+
+  it('브라우저가 버튼 문구를 번역한 뒤에도 로딩 상태로 전환한다', () => {
+    const login = jest.fn();
+    mockUseSocialLogin.mockReturnValue({ login, isLoading: false });
+    const { rerender } = render(<GoogleLoginButton />);
+    const label = screen.getByText('Google 로그인');
+    const labelText = Array.from(label.childNodes).find((node) => node.nodeType === Node.TEXT_NODE);
+    const translatedLabel = document.createElement('font');
+    translatedLabel.textContent = 'Sign in with Google';
+    label.replaceChild(translatedLabel, labelText!);
+
+    mockUseSocialLogin.mockReturnValue({ login, isLoading: true });
+    rerender(<GoogleLoginButton />);
+
+    expect(screen.getByRole('button', { name: 'Google 로그인', busy: true })).toBeInTheDocument();
+  });
 });
