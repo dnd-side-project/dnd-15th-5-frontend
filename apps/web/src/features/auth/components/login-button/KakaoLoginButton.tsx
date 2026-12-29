@@ -18,7 +18,7 @@ export default function KakaoLoginButton(props: KakaoLoginButtonProps) {
       {...props}
     >
       <KakaoIcon className="absolute left-4 size-7" aria-hidden="true" />
-      Kakao 로그인
+      <span>Kakao 로그인</span>
     </Button>
   );
 }
