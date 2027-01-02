@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 
 import ReportStickerCalendar from './ReportStickerCalendar';
@@ -113,4 +114,16 @@ it('주 이동으로 최신 날짜 버튼이 사라지면 이전 주 버튼으�
   fireEvent.keyDown(handle, { key: 'Escape' });
 
   expect(previous).toHaveFocus();
+});
+
+it('월 경계를 포함한 주의 이전 달 날짜를 한 번 클릭하면 같은 주에서 시트가 열린다', async () => {
+  jest.useFakeTimers().setSystemTime(new Date(2026, 11, 2));
+  const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+  renderCalendar();
+  await user.click(screen.getByRole('button', { name: 'W' }));
+
+  await user.click(screen.getByRole('button', { name: /11월 30일.*기록/ }));
+
+  expect(screen.getByRole('dialog', { name: '2026년 11월 30일 소비 기록' })).toBeVisible();
+  expect(screen.getByRole('button', { name: /12월 2일.*기록/ })).toBeInTheDocument();
 });

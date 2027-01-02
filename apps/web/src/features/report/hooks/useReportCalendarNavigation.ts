@@ -6,7 +6,8 @@ import type { ReportCalendarView } from '@/features/report/types';
 export const useReportCalendarNavigation = () => {
   const [today] = useState(() => new Date());
   const [cursor, setCursor] = useState(today);
-  const [view, setView] = useState<ReportCalendarView>('month');
+  const [calendarMonth, setCalendarMonth] = useState(today);
+  const [view, setViewState] = useState<ReportCalendarView>('month');
   const year = cursor.getFullYear();
   const month = cursor.getMonth();
   const endMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
@@ -22,8 +23,36 @@ export const useReportCalendarNavigation = () => {
     return candidate;
   };
   const updateCursor = (date: Date) => {
-    if (date <= endMonth) setCursor(date);
+    if (date > endMonth) return;
+    setCursor(date);
+    const weekStart = new Date(year, month, cursor.getDate() - cursor.getDay());
+    const nextWeekStart = new Date(
+      weekStart.getFullYear(),
+      weekStart.getMonth(),
+      weekStart.getDate() + 7
+    );
+    if (view === 'month' || date < weekStart || date >= nextWeekStart) setCalendarMonth(date);
+  };
+  const handleMonthChange = (date: Date) => {
+    setCalendarMonth(date);
+    if (view === 'month') updateCursor(date);
+  };
+  const setView = (nextView: ReportCalendarView) => {
+    setViewState(nextView);
+    setCalendarMonth(cursor);
   };
 
-  return { today, cursor, view, setView, year, month, endMonth, getNavigationDate, updateCursor };
+  return {
+    today,
+    cursor,
+    calendarMonth,
+    view,
+    setView,
+    year,
+    month,
+    endMonth,
+    getNavigationDate,
+    updateCursor,
+    handleMonthChange,
+  };
 };

@@ -105,8 +105,17 @@ function CalendarWeekRow(props: WeekProps) {
 
 /** 월·주 단위로 스티커 기록을 확인하는 달력입니다. 현재 월에 시안 예시 기록을 표시합니다. */
 export default function ReportStickerCalendar() {
-  const { today, cursor, view, setView, endMonth, getNavigationDate, updateCursor } =
-    useReportCalendarNavigation();
+  const {
+    today,
+    cursor,
+    calendarMonth,
+    view,
+    setView,
+    endMonth,
+    getNavigationDate,
+    updateCursor,
+    handleMonthChange,
+  } = useReportCalendarNavigation();
   const [sheetDate, setSheetDate] = useState<Date>();
   const sheetTrigger = useRef<HTMLButtonElement>(null);
   const previousButtonRef = useRef<HTMLButtonElement>(null);
@@ -176,10 +185,10 @@ export default function ReportStickerCalendar() {
           required
           locale={ko}
           weekStartsOn={0}
-          month={cursor}
+          month={calendarMonth}
           endMonth={endMonth}
           disabled={{ after: endMonth }}
-          onMonthChange={updateCursor}
+          onMonthChange={handleMonthChange}
           selected={sheetDate}
           onSelect={setSheetDate}
           onDayClick={(_date, _modifiers, event) => {
