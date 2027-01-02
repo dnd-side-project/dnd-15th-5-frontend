@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 import { useHomeBottomSheetStore } from '@/features/map';
 import HomeBottomSheet from '@/features/map/components/HomeBottomSheet';
+import ReportStickerCalendar from '@/features/report/components/report-page/ReportStickerCalendar';
 import { isNativeApp } from '@/shared/lib/bridge';
 
 import AppMainLayout from './AppMainLayout';
@@ -24,12 +25,12 @@ const renderHomeLayout = () =>
     </MemoryRouter>
   );
 
-const renderReportLayout = () =>
+const renderReportLayout = (content = <main>리포트 화면</main>) =>
   render(
     <MemoryRouter initialEntries={['/report']}>
       <Routes>
         <Route element={<AppMainLayout />}>
-          <Route path="/report" element={<main>리포트 화면</main>} />
+          <Route path="/report" element={content} />
           <Route path="/home" element={<main>홈 화면</main>} />
         </Route>
       </Routes>
@@ -156,5 +157,29 @@ describe('AppMainLayout', () => {
     });
 
     expect(screen.queryByRole('navigation', { name: '주요 메뉴' })).not.toBeInTheDocument();
+  });
+
+  it('일별 기록 시트가 덮는 동안 하단 탭만 비활성화하고 닫거나 벗어나면 복원한다', () => {
+    jest.useFakeTimers().setSystemTime(new Date(2026, 11, 2));
+    try {
+      const view = renderReportLayout(<ReportStickerCalendar />);
+      const nav = screen.getByRole('navigation', { name: '주요 메뉴' });
+      const date = screen.getByRole('button', { name: /12월 2일.*기록/ });
+      fireEvent.click(date);
+      expect(nav).toHaveAttribute('inert');
+      expect(nav).toHaveAttribute('aria-hidden', 'true');
+      expect(screen.getByRole('button', { name: '이전 달' })).toBeEnabled();
+
+      fireEvent.click(screen.getByRole('button', { name: '바텀시트 높이 조절' }));
+      expect(nav).not.toHaveAttribute('inert');
+      expect(nav).not.toHaveAttribute('aria-hidden');
+
+      fireEvent.click(date);
+      view.unmount();
+      renderReportLayout();
+      expect(screen.getByRole('navigation', { name: '주요 메뉴' })).not.toHaveAttribute('inert');
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });

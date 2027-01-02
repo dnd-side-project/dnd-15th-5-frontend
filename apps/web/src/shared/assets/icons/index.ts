@@ -21,6 +21,7 @@ import CaretRightIcon from './ic-caret-right.svg?react';
 import CheckIcon from './ic-check.svg?react';
 import ChevronRightThinIcon from './ic-chevron-right-thin.svg?react';
 import ChevronRightIcon from './ic-chevron-right.svg?react';
+import ChevronUpIcon from './ic-chevron-up.svg?react';
 import CircleWarningIcon from './ic-circle-warning.svg?react';
 import ContactIcon from './ic-contact.svg?react';
 import CrownIcon from './ic-crown.svg?react';
@@ -90,6 +91,7 @@ export {
   CircleWarningIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  ChevronUpIcon,
   ChevronRightThinIcon,
   CloseIcon,
   ContactIcon,

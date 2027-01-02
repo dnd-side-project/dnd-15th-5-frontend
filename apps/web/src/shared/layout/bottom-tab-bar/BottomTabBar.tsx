@@ -4,6 +4,7 @@ import { LiquidGlass } from 'simple-liquid-glass';
 import { NavigationHomeIcon, NavigationAddIcon, NavigationReportIcon } from '@/shared/assets/icons';
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
 import { cn } from '@/shared/lib/cn';
+import { useBottomTabBarStore } from '@/shared/stores/bottomTabBarStore';
 
 import type { ComponentProps, ComponentType, SVGProps } from 'react';
 
@@ -97,10 +98,13 @@ type BottomTabBarProps = {
  * @param props.onHomeClick - "홈" 탭을 눌렀을 때 호출됩니다. 선택 사항입니다.
  */
 export default function BottomTabBar({ onHomeClick }: BottomTabBarProps) {
+  const isFocusLocked = useBottomTabBarStore((state) => state.focusLockCount > 0);
   return (
     <nav
       data-analytics-public=""
       aria-label="주요 메뉴"
+      inert={isFocusLocked}
+      aria-hidden={isFocusLocked || undefined}
       className="mobile-frame pointer-events-none fixed right-0 bottom-0 left-0 z-bottom-navigation flex items-center justify-center gap-4 px-5 pb-[calc(var(--bottom-tab-bar-gap,32px)+env(safe-area-inset-bottom))]"
       style={{ minHeight: BOTTOM_TAB_BAR_HEIGHT_CSS }}
     >
