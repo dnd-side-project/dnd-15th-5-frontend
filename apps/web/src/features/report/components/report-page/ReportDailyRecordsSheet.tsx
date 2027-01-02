@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import type { ReportDailyRecord } from '@/features/report/types';
 import { ROUTE_PATHS } from '@/shared/constants/routePaths';
 import { useFocusTrap } from '@/shared/hooks/useFocusTrap';
+import { useBottomTabBarFocusLock } from '@/shared/layout/bottom-tab-bar';
 import { BottomSheet } from '@/shared/ui/bottom-sheet';
 import { StateView } from '@/shared/ui/state-view';
 import { formatDateLabel, formatDottedDate } from '@/shared/utils/formatDate';
@@ -25,6 +26,8 @@ export default function ReportDailyRecordsSheet({
 }: ReportDailyRecordsSheetProps) {
   const dateLabel = formatDateLabel(date);
   const sheetRef = useRef<HTMLDivElement>(null);
+
+  useBottomTabBarFocusLock();
 
   useFocusTrap(sheetRef, {
     initialFocusSelector: '[data-daily-records-content]',
