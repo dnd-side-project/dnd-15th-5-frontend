@@ -1,3 +1,5 @@
+export const VISITED_PLACE_MARKERS_QUERY_PATH = '/v1/consumptions/visited-places';
+
 type QueryWithKey = {
   queryKey: readonly unknown[];
 };

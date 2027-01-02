@@ -36,10 +36,13 @@ function ConsumptionEditor({
   const formScrollTopRef = useRef(0);
   const blocker = useUnsavedChangesBlocker(hasChanges);
   const { scanReceipt, isOpeningReceipt, receiptError } = useScanReceipt();
-  const { submit, isSubmitting, submitError } = useUpdateConsumptionRecord(consumptionId, () => {
-    blocker.allowNextNavigation();
-    onClose();
-  });
+  const { submit, isSubmitting, isSubmitBlocked, submitError } = useUpdateConsumptionRecord(
+    consumptionId,
+    () => {
+      blocker.allowNextNavigation();
+      onClose();
+    }
+  );
   // NOTE: 가게 검색은 URL이 바뀌지 않으므로 스크롤도 화면 교체와 함께 직접 전환합니다.
   useLayoutEffect(() => {
     window.scrollTo(0, isShopSearchOpen ? 0 : formScrollTopRef.current);
@@ -78,7 +81,7 @@ function ConsumptionEditor({
           onScanReceipt={scanReceipt}
           isOpeningReceipt={isOpeningReceipt}
           receiptError={receiptError}
-          onSubmit={(media, draft) => void submit(media, draft)}
+          onSubmit={isSubmitBlocked ? undefined : (media, draft) => void submit(media, draft)}
           isSubmitting={isSubmitting}
           submitError={submitError}
         />
