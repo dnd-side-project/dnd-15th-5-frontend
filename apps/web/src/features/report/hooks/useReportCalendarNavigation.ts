@@ -48,8 +48,6 @@ export const useReportCalendarNavigation = () => {
     calendarMonth,
     view,
     setView,
-    year,
-    month,
     endMonth,
     getNavigationDate,
     updateCursor,
